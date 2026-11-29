@@ -520,7 +520,7 @@ function renderExpenseInsightsPanel(filteredTxs,fromDate,toDate,originalStats){
   const effFrom=fromDate||dates[0]||firstOfMonthISO();
   const effTo=toDate||dates[dates.length-1]||todayISO();
   const days=getPeriodDays(effFrom,effTo);
-  const userSetBoth=Boolean(fromDate&&dateTo);
+  const userSetBoth=Boolean(fromDate&&toDate);
   const rangeNote=userSetBoth?`${days} يوم`:`${days} يوم (من بيانات التقرير)`;
   panel.innerHTML=`
     <div style="font-weight:900;color:var(--sky-val);font-size:11.5px">📊 ملخص المصروفات ومعدلات الحرق</div>
@@ -1262,18 +1262,18 @@ function numberToArabicWords(val){
   const ones=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"];
   const tens=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
   const huns=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
-  const c3=n=>{
+  const c3=(n,isConstruct=false)=>{
     if(!n||n<0||n>=1000)return"";
     const h=Math.floor(n/100),r=n%100;
-    let s=huns[h]||"";
+    let s=(h===2&&r===0&&isConstruct)?"مائتا":(huns[h]||"");
     if(r){if(s)s+=" و";s+=r<20?ones[r]:`${ones[r%10]?ones[r%10]+" و":""}${tens[Math.floor(r/10)]}`;}
     return s;
   };
   // فكّك بالفلس لتفادي أخطاء الفاصلة العائمة
   const fils=Math.round(abs*1000),intP=Math.floor(fils/1000),frac=fils%1000;
   const m=Math.floor(intP/1e6),k=Math.floor((intP%1e6)/1e3),rem=intP%1000,parts=[];
-  if(m)parts.push(m===1?"مليون":m===2?"مليونان":`${m<=10?ones[m]+" ملايين":c3(m)+" مليوناً"}`);
-  if(k)parts.push(k===1?"ألف":k===2?"ألفان":`${k<=10?ones[k]+" آلاف":c3(k)+" ألفاً"}`);
+  if(m)parts.push(m===1?"مليون":m===2?"مليونان":`${m<=10?ones[m]+" ملايين":c3(m,true)+" مليوناً"}`);
+  if(k)parts.push(k===1?"ألف":k===2?"ألفان":`${k<=10?ones[k]+" آلاف":c3(k,true)+" ألفاً"}`);
   if(rem&&c3(rem))parts.push(c3(rem));
   let out=parts.length?parts.join(" و")+" دينار كويتي":"";
   if(frac)out+=(out?" و":"")+c3(frac)+" فلس";
