@@ -211,15 +211,15 @@ const fmtDate=iso=>{if(!iso)return"";const p=iso.split("-");return p.length<3?is
 // FIX #20: كشف التسويات
 const isReconciliationTx=tx=>Boolean(tx&&(tx.isReconciliation||/تسوية\s*رصيد/.test(tx.notes||"")));
 
-// ============ نظام المديونيات المختصر والموحّد ============
-// رصيد أول المدة (دين قديم) يُحسب دين عليك ويقل بالسداد فقط
-// أخذت منه / ليه عندي -> دين عليك
-// أعطيته / ليا عنده -> دين ليك
+// ============ نظام المديونيات المختصر والموحّد (من جهتك أنت) ============
+// رصيد أول المدة (مستحق عليك) يُحسب دين عليك ويقل بالسداد فقط
+// مبلغ مستلم كدين (مستحق عليك) -> دين عليك
+// مبلغ مُسلَّم كدين (مستحق لك) -> دين لك
 const DEBT_TYPES={
-  opening:{label:"رصيد أول المدة (دين قديم)",needsDirection:false,fixedDirection:"debtor",cashImpact:0},
+  opening:{label:"رصيد أول المدة (مستحق عليك)",needsDirection:false,fixedDirection:"debtor",cashImpact:0},
   repay_opening:{label:"سداد رصيد أول المدة",needsDirection:false,fixedDirection:"debtor",cashImpact:-1},
-  taken:{label:"أخذت منه / ليه عندي",needsDirection:false,fixedDirection:"debtor",cashImpact:1},
-  given:{label:"أعطيته / ليا عنده",needsDirection:false,fixedDirection:"creditor",cashImpact:-1}
+  taken:{label:"مبلغ مستلم كدين (مستحق عليك)",needsDirection:false,fixedDirection:"debtor",cashImpact:1},
+  given:{label:"مبلغ مُسلَّم كدين (مستحق لك)",needsDirection:false,fixedDirection:"creditor",cashImpact:-1}
 };
 const DEBT_LEGACY_MAP={
   opening_balance:{debtType:"opening",debtDirection:"debtor"},
@@ -362,11 +362,11 @@ function renderEditFields(rec){
   }else if(rec.type==="debt"){
     const n=normalizeDebtTx(rec)||{debtType:"taken",debtDirection:"debtor",isLegacy:false};
     const isLegacy=Boolean(n.isLegacy);
-    const legacyNote=isLegacy?`<div class="small" style="color:var(--amber-val);margin-bottom:4px">⚠️ حركة قديمة — سيتم حفظها بالنظام المختصر المحدّث.</div>`:"";
+    const legacyNote=isLegacy?`<div class="small" style="color:var(--amber-val);margin-bottom:4px">⚠️ حركة قديمة — سيتم حفظها بالنظام الموحّد المحدّث.</div>`:"";
     const typeOpts=Object.keys(DEBT_TYPES).map(k=>`<option value="${k}" ${n.debtType===k?"selected":""}>${DEBT_TYPES[k].label}</option>`).join("");
     html+=legacyNote
       +`<div><label>المبلغ (د.ك)</label><input type="number" step="0.001" id="edit-amount" value="${safeNum(rec.amount)}"></div>`
-      +`<div><label>الشخص / الجهة</label><input type="text" id="edit-person" value="${escapeHTML(rec.person||"")}"></div>`
+      +`<div><label>الطرف / الشخص</label><input type="text" id="edit-person" value="${escapeHTML(rec.person||"")}"></div>`
       +`<div><label>نوع الحركة</label><select id="edit-debt-type">${typeOpts}</select></div>`
       +`<div><label>الحساب</label><select id="edit-account">${accOpts}</select></div>`;
   }else if(rec.type==="transfer"){
@@ -504,7 +504,7 @@ function renderExpenseInsightsPanel(filteredTxs,fromDate,toDate,originalStats){
   const effTo=toDate||dates[dates.length-1]||todayISO();
   const days=getPeriodDays(effFrom,effTo);
   const userSetBoth=Boolean(fromDate&&toDate);
-  const rangeNote=userSetBoth?`${days} يوم`:`${days} يوم (من بيانات التقرير)`;
+  const rangeNote=userSetBoth?`${days} يوم`:`${days} يوم (من واقع الحركات)`;
   panel.innerHTML=`
     <div style="font-weight:900;color:var(--sky-val);font-size:11.5px">📊 ملخص المصروفات ومعدلات الحرق</div>
     <div class="row-between" style="border-bottom:1px dashed var(--border-subtle);padding-bottom:4px;margin-bottom:4px">
@@ -526,18 +526,18 @@ function renderExpenseInsightsPanel(filteredTxs,fromDate,toDate,originalStats){
 
 // ============ حساب إحصاءات الدخل ============
 function computeIncomeStats(records){
-  let total=0,recoveryTotal=0;
+  let total=0,recoveryTotal=0,reconciliationCount=0;
   const byCategory={};
   records.forEach(x=>{
     if(x.type!=="income")return;
-    if(isReconciliationTx(x))return;
+    if(isReconciliationTx(x)){reconciliationCount++;return;}
     const amt=safeNum(x.amount);
     total+=amt;
     const cat=x.category||"أخرى";
     byCategory[cat]=(byCategory[cat]||0)+amt;
     if(cat==="دخل السلف والاسترداد الديون")recoveryTotal+=amt;
   });
-  return{total,recoveryTotal,byCategory};
+  return{total,recoveryTotal,reconciliationCount,byCategory};
 }
 
 // ============ تقرير الدخل: ملخص + تفصيل بالمصدر + معدلات ============
@@ -552,7 +552,7 @@ function renderIncomeSummaryPanel(records,fromDate,toDate,originalStats){
   const days=getPeriodDays(effFrom,effTo);
   const months=getPeriodMonths(effFrom,effTo);
   const userSetBoth=Boolean(fromDate&&toDate);
-  const rangeNote=userSetBoth?`${days} يوم / ${months} شهر`:`${days} يوم / ${months} شهر (من بيانات التقرير)`;
+  const rangeNote=userSetBoth?`${days} يوم / ${months} شهر`:`${days} يوم / ${months} شهر (من واقع الحركات)`;
   const catEntries=Object.entries(stats.byCategory).sort((a,b)=>b[1]-a[1]);
   const catRows=catEntries.map(([cat,amt])=>{
     const pct=stats.total>0?((amt/stats.total)*100).toFixed(1):"0.0";
@@ -561,20 +561,21 @@ function renderIncomeSummaryPanel(records,fromDate,toDate,originalStats){
   panel.innerHTML=`
     <div style="font-weight:900;color:var(--green-val);font-size:11.5px">📊 ملخص الدخل ومعدلاته</div>
     <div class="row-between" style="border-bottom:1px dashed var(--border-subtle);padding-bottom:4px;margin-bottom:4px">
-      <span>📥 <strong>إجمالي الدخل</strong>:</span>
+      <span>📥 <strong>إجمالي الدخل الفعلي</strong>:</span>
       <strong style="font-size:14px;color:var(--green-val)">${money(stats.total)}${faded(stats.total,orig.total)}</strong>
     </div>
     <div style="font-weight:900;color:var(--ink-muted);font-size:11px">💼 التفصيل حسب المصدر:</div>
-    ${catRows||'<div class="small" style="color:var(--ink-muted);text-align:center;padding:4px">لا يوجد دخل</div>'}
+    ${catRows||'<div class="small" style="color:var(--ink-muted);text-align:center;padding:4px">لا يوجد دخل فعلي</div>'}
     ${stats.recoveryTotal>0?`<div class="row-between small" style="padding-right:8px;border-top:1px dashed var(--border-subtle);padding-top:4px;margin-top:4px"><span>🔄 منها استرداد سلف/ديون:</span><strong style="color:var(--amber-val)">${money(stats.recoveryTotal)}</strong></div>`:""}
+    ${stats.reconciliationCount>0?`<div class="small" style="color:var(--amber-val)">ℹ️ تم استبعاد ${stats.reconciliationCount} حركة تسوية رصيد من إجمالي الدخل الفعلي.</div>`:""}
     <div style="border-top:1px dashed var(--border-subtle);padding-top:4px;margin-top:4px;font-weight:900;color:var(--sky-val);font-size:11px">💵 معدلات الدخل (${rangeNote}):</div>
     <div class="row-between" style="padding-right:8px"><span>📅 المعدل اليومي:</span><strong style="color:var(--green-val)">${money(stats.total/days)} / يوم</strong></div>
-    <div class="row-between" style="padding-right:8px"><span>📆 المعدل الشهري:</span><strong style="color:var(--green-val)">${money(stats.total/months)} / شهر</strong></div>
+    <div class="row-between" style="padding-right:8px"><span>📆 المعدل الشهري التقريبي:</span><strong style="color:var(--green-val)">${money(stats.total/months)} / شهر</strong></div>
   `;
   panel.classList.remove("hidden");
 }
 
-// ============ حساب إحصاءات الديون (النظام المختصر بالدينار الكويتي) ============
+// ============ حساب إحصاءات الديون (النظام الموحّد من جهتك أنت بالدينار الكويتي) ============
 function computeDebtStats(records){
   const byPerson={};
   let totalOwed=0,totalDue=0,totalCash=0;
@@ -607,7 +608,7 @@ function computeDebtStats(records){
   };
 }
 
-// ============ تقرير الديون المختصر (ملخص للطرف الآخر أو ملخص عام للديون) ============
+// ============ تقرير الديون الموحّد (ملخص للطرف أو ملخص عام للديون) ============
 function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVal,originalStats){
   const panel=$("debt-summary-panel");
   const debtTxs=records.filter(x=>x.type==="debt");
@@ -618,7 +619,7 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
   const net=stats.net;
   const netLabel=Math.abs(net)<0.001
     ?"متوازن (0.000 د.ك)"
-    :(net>0?`${money(net)} (ليه عندك / عليك)`:`${money(-net)} (ليك عنده)`);
+    :(net>0?`${money(net)} (مستحق عليك)`:`${money(-net)} (مستحق لك)`);
   const netColor=Math.abs(net)<0.001?"var(--ink-muted)":(net>0?"var(--red-val)":"var(--green-val)");
 
   if(beneficiaryVal!=="all"){
@@ -628,7 +629,9 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
         <span>⚖️ <strong>صافي الحساب النهائي</strong>:</span>
         <strong style="font-size:14px;color:${netColor}">${netLabel}${faded(net,orig.net)}</strong>
       </div>
-      <div class="small" style="color:var(--ink-muted)">جميع المعاملات التفصيلية (رصيد أول المدة، سداد رصيد أول المدة، أخذت منه، أعطيته) موضحة في الجدول أدناه.</div>
+      <div class="row-between small"><span>📥 إجمالي المستحق عليك:</span><strong style="color:var(--red-val)">${money(stats.totalOwed)}</strong></div>
+      <div class="row-between small"><span>📤 إجمالي المستحق لك:</span><strong style="color:var(--green-val)">${money(stats.totalDue)}</strong></div>
+      <div class="small" style="color:var(--ink-muted)">جميع الحركات التفصيلية (رصيد أول المدة، سداد رصيد أول المدة، مستلم كدين، مُسلَّم كدين) موضحة في الجدول أدناه.</div>
     `;
     panel.classList.remove("hidden");
     return;
@@ -640,7 +643,7 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
   const personRows=personEntries.map(p=>{
     const pNetLabel=Math.abs(p.net)<0.001
       ?"متوازن"
-      :(p.net>0?`${money(p.net)} عليه ليك / عليك`:`${money(-p.net)} ليك عنده`);
+      :(p.net>0?`${money(p.net)} (مستحق عليك)`:`${money(-p.net)} (مستحق لك)`);
     const pNetColor=Math.abs(p.net)<0.001?"var(--ink-muted)":(p.net>0?"var(--red-val)":"var(--green-val)");
     return `<tr>
       <td><strong>${escapeHTML(p.name)}</strong></td>
@@ -656,17 +659,17 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
       <table style="min-width:100%">
         <thead><tr>
           <th>الطرف / الشخص</th>
-          <th class="amount">إجمالي عليه</th>
-          <th class="amount">إجمالي ليه</th>
+          <th class="amount">مستحق عليك</th>
+          <th class="amount">مستحق لك</th>
           <th class="amount">الصافي</th>
         </tr></thead>
         <tbody>${personRows||'<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:8px">لا توجد ديون</td></tr>'}</tbody>
       </table>
     </div>
     <div style="border-top:2px solid var(--red-val);padding-top:6px;margin-top:6px;display:flex;flex-direction:column;gap:4px">
-      <div class="row-between small"><span>📌 رصيد أول المدة المتبقي (دين قديم عليك):</span><strong style="color:var(--amber-val)">${money(stats.openingBalanceRemaining)}</strong></div>
-      <div class="row-between"><span>📥 إجمالي ما عليك:</span><strong style="color:var(--red-val)">${money(stats.totalOwed)}${faded(stats.totalOwed,orig.totalOwed)}</strong></div>
-      <div class="row-between"><span>📤 إجمالي ما ليك:</span><strong style="color:var(--green-val)">${money(stats.totalDue)}${faded(stats.totalDue,orig.totalDue)}</strong></div>
+      <div class="row-between small"><span>📌 رصيد أول المدة المتبقي (مستحق عليك):</span><strong style="color:var(--amber-val)">${money(stats.openingBalanceRemaining)}</strong></div>
+      <div class="row-between"><span>📥 إجمالي المستحق عليك:</span><strong style="color:var(--red-val)">${money(stats.totalOwed)}${faded(stats.totalOwed,orig.totalOwed)}</strong></div>
+      <div class="row-between"><span>📤 إجمالي المستحق لك:</span><strong style="color:var(--green-val)">${money(stats.totalDue)}${faded(stats.totalDue,orig.totalDue)}</strong></div>
       <div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>⚖️ <strong>صافي الحساب النهائي العام</strong>:</span><strong style="font-size:14px;color:${netColor}">${netLabel}${faded(net,orig.net)}</strong></div>
     </div>
   `;
@@ -734,14 +737,18 @@ function renderTransferBeneficiariesPanel(txs,fromDate,toDate,targetBeneficiary=
 }
 
 // ============ حساب إحصاءات التحويلات الداخلية ============
-function computeInternalStats(records){
-  let total=0,count=0;
+function computeInternalStats(records,accFilter="all"){
+  let total=0,count=0,outgoing=0,incoming=0;
   const routes={};
   records.forEach(x=>{
     if(x.type!=="internal_transfer")return;
     const amt=safeNum(x.totalKwd??x.amount);
     total+=amt;
     count++;
+    if(accFilter&&accFilter!=="all"){
+      if(x.account===accFilter)outgoing+=amt;
+      if(x.toAccount===accFilter)incoming+=amt;
+    }
     const from=getAccountById(x.account).name;
     const to=getAccountById(x.toAccount).name;
     const route=`${from} ← ${to}`;
@@ -749,15 +756,18 @@ function computeInternalStats(records){
   });
   let topRoute=null,topCount=0;
   for(const[r,c]of Object.entries(routes)){if(c>topCount){topCount=c;topRoute=r;}}
-  return{total,count,topRoute,topCount,routes};
+  return{total,count,outgoing,incoming,topRoute,topCount,routes};
 }
 
 // ============ تقرير التحويلات الداخلية ============
-function renderInternalSummaryPanel(records,originalStats){
+function renderInternalSummaryPanel(records,originalStats,accFilter="all"){
   const panel=$("internal-summary-panel");
-  const stats=computeInternalStats(records);
+  const stats=computeInternalStats(records,accFilter);
   const orig=originalStats||{};
   const faded=makeFadedHelper();
+  const accDetail=(accFilter&&accFilter!=="all")
+    ?`<div class="row-between small"><span>📤 صادر من ${escapeHTML(getAccountById(accFilter).name)}:</span><strong class="bad">${money(stats.outgoing)}</strong></div><div class="row-between small"><span>📥 وارد إلى ${escapeHTML(getAccountById(accFilter).name)}:</span><strong class="good">${money(stats.incoming)}</strong></div>`
+    :"";
   panel.innerHTML=`
     <div style="font-weight:900;color:var(--sky-val);font-size:11.5px">📊 ملخص التحويلات الداخلية</div>
     <div class="row-between" style="border-bottom:1px dashed var(--border-subtle);padding-bottom:4px;margin-bottom:4px">
@@ -765,6 +775,7 @@ function renderInternalSummaryPanel(records,originalStats){
       <strong style="font-size:14px;color:var(--sky-val)">${money(stats.total)}${faded(stats.total,orig.total)}</strong>
     </div>
     <div class="row-between"><span>🔢 عدد التحويلات:</span><strong>${stats.count}</strong></div>
+    ${accDetail}
     ${stats.topRoute?`<div class="row-between"><span>🏆 أكثر مسار:</span><strong style="color:var(--emerald-neon)">${escapeHTML(stats.topRoute)} (${stats.topCount})</strong></div>`:""}
   `;
   panel.classList.remove("hidden");
@@ -820,8 +831,9 @@ function renderAllSummaryDashboard(filteredTxs,accFilter="all",beneficiaryFilter
     else expStats.regular+=effectiveAmount(x,beneficiaryFilter);
   });
   const debtNet=stats.debtNet;
-  const debtNetLabel=Math.abs(debtNet)<0.001?"متوازن":(debtNet>0?`${money(debtNet)} عليّ`:`${money(-debtNet)} ليّ`);
+  const debtNetLabel=Math.abs(debtNet)<0.001?"متوازن":(debtNet>0?`${money(debtNet)} مستحق عليك`:`${money(-debtNet)} مستحق لك`);
   const debtNetColor=Math.abs(debtNet)<0.001?"var(--ink-muted)":(debtNet>0?"var(--red-val)":"var(--green-val)");
+  const filterNote=(beneficiaryFilter&&beneficiaryFilter!=="all")?` (وفق الطرف: ${escapeHTML(beneficiaryFilter)})`:"";
   panel.innerHTML=`
     <div style="font-weight:900;color:var(--emerald-neon);font-size:12px">🏦 ملخص كل المعاملات</div>
     <div class="row-between" style="border-bottom:1px dashed var(--border-subtle);padding-bottom:4px;margin-bottom:4px">
@@ -829,14 +841,14 @@ function renderAllSummaryDashboard(filteredTxs,accFilter="all",beneficiaryFilter
       <strong style="font-size:14px;color:${stats.net>=0?'var(--green-val)':'var(--red-val)'}">${stats.net>=0?'+':''}${money(stats.net)}${faded(stats.net,orig.net)}</strong>
     </div>
     <div class="row-between"><span>📥 إجمالي السيولة الداخلة:</span><strong class="good">${money(stats.inflows)}</strong></div>
-    <div class="row-between small" style="padding-right:10px"><span>• دخل: ${money(stats.inc)}</span><span>• استلام ديون: ${money(stats.debtCashIn)}</span></div>
+    <div class="row-between small" style="padding-right:10px"><span>• دخل فعلي: ${money(stats.inc)}</span><span>• استلام ديون: ${money(stats.debtCashIn)}</span></div>
     <div class="row-between"><span>📤 إجمالي السيولة الخارجة:</span><strong class="bad">${money(stats.outflows)}</strong></div>
     <div class="row-between small" style="padding-right:10px"><span>• ثابتة: ${money(stats.fix)} | عادية: ${money(stats.reg)} | شخصية: ${money(stats.pers)}</span></div>
     <div class="row-between small" style="padding-right:10px"><span>• حوالات: ${money(stats.trKwd)} (${moneyEGP(stats.trEgp)})</span><span>• سداد ديون: ${money(stats.debtCashOut)}</span></div>
     <div class="row-between small" style="color:var(--ink-muted)"><span>🔄 تحويلات داخلية (محايدة):</span><strong>${money(stats.intTr)}</strong></div>
     <div style="border-top:1px dashed var(--border-subtle);padding-top:4px;margin-top:4px;font-weight:900;color:var(--red-val);font-size:11px">💳 وضع المديونيات:</div>
-    <div class="row-between small" style="padding-right:8px"><span>📥 إجمالي ديون عليّ:</span><strong style="color:var(--red-val)">${money(stats.debtOwed)}</strong></div>
-    <div class="row-between small" style="padding-right:8px"><span>📤 إجمالي ديون ليّ:</span><strong style="color:var(--green-val)">${money(stats.debtDue)}</strong></div>
+    <div class="row-between small" style="padding-right:8px"><span>📥 إجمالي المستحق عليك:</span><strong style="color:var(--red-val)">${money(stats.debtOwed)}</strong></div>
+    <div class="row-between small" style="padding-right:8px"><span>📤 إجمالي المستحق لك:</span><strong style="color:var(--green-val)">${money(stats.debtDue)}</strong></div>
     <div class="row-between small" style="padding-right:8px"><span>⚖️ صافي المديونية:</span><strong style="color:${debtNetColor}">${debtNetLabel}</strong></div>
     <div style="border-top:1px dashed var(--border-subtle);padding-top:4px;margin-top:4px;font-weight:900;color:var(--sky-val);font-size:11px">📂 الإجمالي حسب نوع الحركة:</div>
     <div class="row-between small" style="padding-right:8px"><span>📥 دخل:</span><strong>${money(typeTotals.income)}</strong></div>
@@ -849,7 +861,7 @@ function renderAllSummaryDashboard(filteredTxs,accFilter="all",beneficiaryFilter
     <div class="row-between small" style="padding-right:8px"><span>📊 عادية:</span><strong class="bad">${money(expStats.regular)}</strong></div>
     <div class="row-between small" style="padding-right:8px"><span>🛍️ شخصية:</span><strong class="bad">${money(expStats.personal)}</strong></div>
     <div style="background:rgba(16,185,129,.08);border:1px solid var(--border-neon);border-radius:10px;padding:8px;margin-top:6px;display:flex;flex-direction:column;gap:4px">
-      <div style="font-weight:900;color:var(--emerald-neon);font-size:11.5px">💰 صافي الأرصدة وفق الفلتر:</div>
+      <div style="font-weight:900;color:var(--emerald-neon);font-size:11.5px">💰 صافي الأرصدة وفق الفلتر${filterNote}:</div>
       <div class="row-between"><span>💵 الكاش:</span><strong>${money(bal.cash)}</strong></div>
       <div class="row-between"><span>🏦 البنك:</span><strong>${money(bal.bank)}</strong></div>
       <div class="row-between" style="border-top:1px dashed var(--border-neon);padding-top:4px"><span>💎 الإجمالي:</span><strong class="good">${money(bal.total)}</strong></div>
@@ -858,7 +870,7 @@ function renderAllSummaryDashboard(filteredTxs,accFilter="all",beneficiaryFilter
   panel.classList.remove("hidden");
 }
 
-// ============ حساب أرصدة الحسابات (مع النظام الجديد) ============
+// ============ حساب أرصدة الحسابات (مع النظام الموحّد) ============
 function computeFilteredAccountBalances(filteredTxs,accFilter="all",beneficiaryFilter="all"){
   let cash=0,bank=0;
   filteredTxs.forEach(x=>{
@@ -931,7 +943,7 @@ function renderAllPanels(records,originalRecords,fromDate,toDate,beneficiaryVal,
   }else if(typeVal==="transfer"){
     renderTransferBeneficiariesPanel(records,fromDate,toDate,beneficiaryVal,originalRecords?computeTransferStats(originalRecords,beneficiaryVal):null);
   }else if(typeVal==="internal_transfer"){
-    renderInternalSummaryPanel(records,originalRecords?computeInternalStats(originalRecords):null);
+    renderInternalSummaryPanel(records,originalRecords?computeInternalStats(originalRecords,accFilter):null,accFilter);
   }else if(typeVal==="all"){
     renderAllSummaryDashboard(records,accFilter,beneficiaryVal,originalRecords?computeAllStats(originalRecords,beneficiaryVal):null);
   }
@@ -980,7 +992,7 @@ async function generateReport(isRestoring=false){
   if($("display-report-name"))$("display-report-name").textContent=reportName;
   if($("display-report-date"))$("display-report-date").textContent=issueDate;
   const rnd=new Uint32Array(1);window.crypto.getRandomValues(rnd);
-  $("report-number").textContent=`رقم المرجع: FIN-${new Date().getFullYear()}-${(rnd[0]%9000)+1000} | تاريخ الاصدار: ${issueDate}`;
+  $("report-number").textContent=`رقم المرجع: FIN-${new Date().getFullYear()}-${(rnd[0]%9000)+1000} | تاريخ الإصدار: ${issueDate}`;
   const filtered=allTxs.filter(x=>matchesUnifiedFilter(x,{typeVal,subtypeVal,beneficiaryVal,accFilter,dateFrom,dateTo}));
   cachedReportRecords=[...filtered];
   const notes=($("report-notes")?.value||"").trim();
@@ -1001,7 +1013,7 @@ function renderReportTableRows(records){
     internal_transfer:'<tr><th>التاريخ</th><th>من حساب</th><th>إلى حساب</th><th class="amount">المبلغ</th><th class="no-print">إجراءات</th></tr>',
     income:'<tr><th>التاريخ</th><th>مصدر الدخل / التصنيف</th><th>الحساب</th><th class="amount">المبلغ</th><th class="no-print">إجراءات</th></tr>',
     transfer:'<tr><th>التاريخ</th><th>البيان</th><th>المستفيد</th><th class="amount">بالجنيه</th><th class="amount">حصته بالد.ك</th><th class="amount">سعر / 1,000 ج.م</th><th class="no-print">إجراءات</th></tr>',
-    debt:'<tr><th>التاريخ</th><th>الشخص</th><th>نوع الحركة</th><th>الاتجاه</th><th>الحساب</th><th class="amount">المبلغ (د.ك)</th><th class="no-print">إجراءات</th></tr>',
+    debt:'<tr><th>التاريخ</th><th>الطرف</th><th>نوع الحركة</th><th>الموقف</th><th>الحساب</th><th class="amount">المبلغ (د.ك)</th><th class="no-print">إجراءات</th></tr>',
     all:'<tr><th>التاريخ</th><th>البيان</th><th>الطرف</th><th class="amount">المبلغ</th><th class="no-print">إجراءات</th></tr>'
   };
   head.innerHTML=heads[typeVal]||heads.all;
@@ -1025,8 +1037,8 @@ function renderReportTableRows(records){
       const n=normalizeDebtTx(x);
       if(!n){html+=`<tr><td colspan="7" style="text-align:center;color:var(--ink-muted)">حركة دين غير صالحة</td></tr>`;return;}
       const typeLabel=debtTypeLabel(n.debtType);
-      const dirLabel=n.debtDirection==="debtor"?'<span style="color:var(--red-val);font-weight:700">عليّ</span>':'<span style="color:var(--green-val);font-weight:700">ليّ</span>';
-      const openingNote=n.debtType==="opening"?' <small style="color:var(--amber-val);font-weight:700">(رصيد أول المدة)</small>':"";
+      const dirLabel=n.debtDirection==="debtor"?'<span style="color:var(--red-val);font-weight:700">مستحق عليك</span>':'<span style="color:var(--green-val);font-weight:700">مستحق لك</span>';
+      const openingNote=n.debtType==="opening"?' <small style="color:var(--amber-val);font-weight:700">(رصيد افتتاحي)</small>':"";
       html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(n.person||"غير محدد")}</strong>${openingNote}<br><small>${escapeHTML(x.notes||"")}</small></td><td>${escapeHTML(typeLabel)}</td><td>${dirLabel}</td><td><small>${escapeHTML(acc)}</small></td><td class="amount">${money(amt)}</td><td class="no-print">${act}</td></tr>`;
     }else if(typeVal==="transfer"){
       const allB=x.beneficiaries||[],benefs=getFilteredBeneficiaries(x,beneficiaryVal);
@@ -1060,7 +1072,7 @@ function renderReportTableRows(records){
     html+=`<tr style="background:rgba(16,185,129,.08);font-weight:900;border-top:2px solid var(--emerald-neon)"><td>الإجمالي الكلي</td><td colspan="2"></td><td class="amount">${moneyEGP(totEgp)}</td><td class="amount" style="color:var(--emerald-neon)">${money(totKwd)}</td><td class="amount" style="color:var(--sky-val)">${ratePer1000EGP(totKwd,totEgp)}</td><td class="no-print"></td></tr>`;
   }else if(typeVal==="debt"){
     const netSum=records.reduce((s,x)=>{const imp=debtImpact(x);return s+imp.owed-imp.due;},0);
-    const netText=Math.abs(netSum)<0.001?"متوازن":(netSum>0?`${money(netSum)} عليه / ليه عندك`:`${money(-netSum)} ليك عنده`);
+    const netText=Math.abs(netSum)<0.001?"متوازن":(netSum>0?`${money(netSum)} مستحق عليك`:`${money(-netSum)} مستحق لك`);
     const netColor=Math.abs(netSum)<0.001?"var(--ink-muted)":(netSum>0?"var(--red-val)":"var(--green-val)");
     html+=`<tr style="background:rgba(251,113,133,.08);font-weight:900;border-top:2px solid var(--red-val)"><td>صافي الحساب النهائي</td><td colspan="4"></td><td class="amount" style="color:${netColor}">${netText}</td><td class="no-print"></td></tr>`;
   }else{
@@ -1084,7 +1096,7 @@ function updateReportSummaries(txs,originalTxs=null){
     txs.forEach(x=>{const imp=debtImpact(x);owed+=imp.owed;due+=imp.due;});
     const net=owed-due;
     totals=Math.abs(net);
-    lbl=net>0.001?"صافي الحساب النهائي (ليه عندك / عليك):":(net<-0.001?"صافي الحساب النهائي (ليك عنده):":"صافي الحساب النهائي:");
+    lbl=net>0.001?"صافي الحساب النهائي (مستحق عليك):":(net<-0.001?"صافي الحساب النهائي (مستحق لك):":"صافي الحساب النهائي (متوازن):");
     cls=net>0.001?"bad":(net<-0.001?"good":"");
   }else{
     // باقي التقارير: مجموع عادي (بدون التحويلات الداخلية)
@@ -1124,7 +1136,7 @@ function exportReportExcel(){
     headers=["التاريخ","مصدر الدخل","الحساب","المبلغ (د.ك)"];
     records.forEach(r=>dataRows.push([clean(fmtDate(r.date)),clean(r.category),getAccountById(r.account).name,effectiveAmount(r,beneficiaryVal)]));
   }else if(typeVal==="debt"){
-    headers=["التاريخ","الشخص","نوع الحركة","الاتجاه","الحساب","المبلغ (د.ك)"];
+    headers=["التاريخ","الطرف","نوع الحركة","الموقف","الحساب","المبلغ (د.ك)"];
     records.forEach(r=>{
       const n=normalizeDebtTx(r);
       if(!n)return;
@@ -1132,7 +1144,7 @@ function exportReportExcel(){
         clean(fmtDate(r.date)),
         clean(n.person||"—"),
         clean(debtTypeLabel(n.debtType)),
-        n.debtDirection==="debtor"?"عليّ":"ليّ",
+        n.debtDirection==="debtor"?"مستحق عليك":"مستحق لك",
         getAccountById(r.account).name,
         effectiveAmount(r,beneficiaryVal)
       ]);
@@ -1163,7 +1175,7 @@ function toggleCaptureStyle(enable,container){
   if(enable){
     const s=document.createElement("style");
     s.id="pf-print-styles";
-    s.textContent=`#capture-area,#capture-area .report-head,#capture-area .report-meta,#capture-area .report-summary,#capture-area .panel,#capture-area td,#capture-area .table-wrap{background:#fff!important;color:#0f172a!important;border-color:#cbd5e1!important}#capture-area .report-head *{color:#0f172a!important}#capture-area th{background:#f1f5f9!important;color:#0f172a!important}`;
+    s.textContent=`#capture-area,#capture-area .report-head,#capture-area .report-meta,#capture-area .report-summary,#capture-area .panel,#capture-area td,#capture-area .table-wrap{background:#fff!important;color:#0f172a!important;border-color:#cbd5e1!important}#capture-area .report-head{background:#f1f5f9!important}#capture-area .report-head *{color:#0f172a!important}#capture-area th{background:#f1f5f9!important;color:#0f172a!important}`;
     document.head.appendChild(s);
     const restores=[];
     container.querySelectorAll(".no-print").forEach(n=>{restores.push([n,"display",n.style.display]);n.style.display="none";});
@@ -1217,7 +1229,9 @@ async function shareAsImageSafe(captureId){
 
 function shareReport(){
   const records=visibleReportRecords,beneficiaryVal=$("beneficiary-select")?.value||"all",rName=$("report-title")?.textContent.trim()||"كشف حساب",rDate=$("display-report-date")?.textContent.trim()||fmtDate(todayISO());
-  let msg=`📄 *${rName}*\n🗓️ *تاريخ التقرير:* ${rDate}\n📅 *الفترة:* ${$("display-date-range")?.textContent.trim()||"—"}\n🔢 *العدد:* $display-count`.replace("$display-count",$("display-count")?.textContent.trim()||"0")+"\n\n";
+  const countTxt=$("display-count")?.textContent.trim()||`${records.length} حركة`;
+  const rangeTxt=($("display-date-range")?.textContent||"—").replace(/\s+/g," ").trim();
+  let msg=`📄 *${rName}*\n🗓️ *تاريخ التقرير:* ${rDate}\n📅 *الفترة:* ${rangeTxt}\n🔢 *العدد:* ${countTxt}\n\n`;
   records.slice(0,10).forEach((x,i)=>{
     const debtLabel=x.type==="debt"?debtTypeLabel(normalizeDebtTx(x)?.debtType):null;
     const label=debtLabel||x.category||x.person||getFilteredBeneficiaries(x,beneficiaryVal).map(b=>b.name).join(" • ")||x.type||"حركة";
@@ -1228,7 +1242,7 @@ function shareReport(){
     let owed=0,due=0;
     records.forEach(x=>{const imp=debtImpact(x);owed+=imp.owed;due+=imp.due;});
     const net=owed-due;
-    const netLine=Math.abs(net)<0.001?"متوازن":(net>0?`${money(net)} (ليه عندك / عليك)`:`${money(-net)} (ليك عنده)`);
+    const netLine=Math.abs(net)<0.001?"متوازن":(net>0?`${money(net)} (مستحق عليك)`:`${money(-net)} (مستحق لك)`);
     msg+=`\n⚖️ *صافي الحساب النهائي:* ${netLine}`;
   }
   if(msg.length>1500)msg=msg.slice(0,1400)+"\n\n*(تم تقصير الرسالة)*";
