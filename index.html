@@ -325,7 +325,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 <div class="acc-header" onclick="toggleAccordion('acc-reconciliation')"><span>⚖️ تسوية الأرصدة الفورية</span><span class="acc-icon">▼</span></div>
 <div class="acc-body stack">
 <div class="field-note">قارن الرصيد الفعلي الواقعي برصيد النظام، وسيقوم النظام تلقائياً بتسجيل فرق الزيادة أو العجز لتطابق الواقع.</div>
-<div><label>اختر الحساب للتسوية</label><select id="reconcile-account-select" onchange="updateReconcileCurrentBalance()"></select></div>
+<div><label>اختر الحساب للتسوية</label><select id="reconcile-account-select" onchange="updateReconcileCurrentBalance(true)"></select></div>
 <div class="row-between"><span>الرصيد الحالي بالحاسبة:</span><strong id="reconcile-system-val">0.000 د.ك</strong></div>
 <div><label>الرصيد الفعلي الواقعي (د.ك)</label><input id="reconcile-actual-val" type="number" step="0.001" inputmode="decimal" placeholder="0.000"></div>
 <button type="button" class="btn btn-primary" onclick="executeReconciliation()" style="padding:6px">تنفيذ التسوية ⚖️</button>
@@ -418,7 +418,6 @@ const SUB_LABEL={fixed:"ثابتة",regular:"عادية",personal:"شخصية و
 const BUDGETS=[{key:"living",icon:"🏠",short:"المعيشة"},{key:"transfer",icon:"✈️",short:"التحويلات"},{key:"debt",icon:"🤝",short:"الديون والادخار"},{key:"emergency",icon:"📋",short:"الملخص"}];
 const BUDGET_MAP=Object.fromEntries(BUDGETS.map(b=>[b.key,b]));
 
-// ============ نظام الديون المبسّط (4 أنواع) ============
 const DEBT_TYPES={
   opening:{label:"رصيد أول المدة (مستحق عليك)",needsDirection:false,fixedDirection:"debtor",cashImpact:0},
   repay_opening:{label:"سداد رصيد أول المدة",needsDirection:false,fixedDirection:"debtor",cashImpact:-1},
@@ -435,7 +434,7 @@ const DEBT_LEGACY_MAP={
   writeoff:{debtType:"repay_opening",debtDirection:"debtor"},
   lend:{debtType:"given",debtDirection:"creditor"},
   collect:{debtType:"given",debtDirection:"creditor"},
-  forgive:{debtType:"repay_opening",debtDirection:"debtor"}
+  forgive:{debtType:"given",debtDirection:"creditor"}
 };
 
 function normalizeDebtTx(tx){
@@ -457,6 +456,7 @@ function normalizeDebtTx(tx){
 function debtImpact(tx){
   const n=normalizeDebtTx(tx);
   if(!n||!n.meta)return{cash:0,owed:0,due:0};
+  if(n.isLegacy&&n.debtType==="given"&&tx.debtType==="forgive")return{cash:0,owed:0,due:0};
   const amt=toNum(n.amount),meta=n.meta;
   let cash=meta.cashImpact*amt,owed=0,due=0;
   switch(n.debtType){
@@ -504,15 +504,6 @@ const visibleAccounts=()=>getAccounts().filter(a=>!a.hidden&&a.id!==OUTSIDE&&a.i
 const transferableAccounts=()=>getAccounts().filter(a=>a.id!==OUTSIDE&&a.id!==DUMMY);
 
 const realAmt=tx=>!tx?0:(tx.type==="transfer"||tx.type==="internal_transfer")?toNum(tx.totalKwd??tx.amount):toNum(tx.amount);
-const isDebtKind=(tx,k)=>{
-  if(!tx||tx.type!=="debt")return false;
-  const n=normalizeDebtTx(tx);
-  if(!n)return false;
-  if(k==="creditor")return n.debtDirection==="creditor";
-  if(k==="debtor")return n.debtDirection==="debtor";
-  if(k==="opening_balance")return n.debtType==="opening";
-  return n.debtType===k;
-};
 const isReconciliationTx=tx=>Boolean(tx&&(tx.isReconciliation||/تسوية\s*رصيد/.test(tx.notes||"")));
 
 function getAccountBalance(txs,accId){
@@ -531,23 +522,29 @@ function getActualLiquidSavings(txs){const bankBal=getAccountBalance(txs,"bank_d
 
 function getTxBudgetId(tx){
   if(!tx)return null;
-  if(tx.type==="expense"){if(["fixed","regular","personal"].includes(tx.budgetId))return tx.budgetId;if(tx.isFixed)return"fixed";if(tx.isPersonalPurchase||tx.category==="أدوات ومشتريات شخصية"||tx.category==="نثريات ومتفرقات")return"personal";return"regular"}
+  if(tx.type==="expense"){
+    if(isReconciliationTx(tx)&&realAmt(tx)>0)return null;
+    if(["fixed","regular","personal"].includes(tx.budgetId))return tx.budgetId;
+    if(tx.isFixed)return"fixed";
+    if(tx.isPersonalPurchase||tx.category==="أدوات ومشتريات شخصية"||tx.category==="نثريات ومتفرقات")return"personal";
+    return"regular";
+  }
   if(tx.type==="transfer")return"transfer";
   if(tx.type==="debt"){const n=normalizeDebtTx(tx);if(n&&(n.debtType==="repay_opening"||n.debtType==="given"||debtImpact(tx).cash<0))return"debt"}
   return null;
 }
 
 const inPeriod=(tx,cyc)=>{const iso=normIso(tx?.date);return Boolean(iso&&cyc&&iso>=cyc.start&&iso<=cyc.end)};
-const totalIncome=(txs,cyc)=>(txs||[]).filter(x=>inPeriod(x,cyc)&&x.type==="income").reduce((s,x)=>s+realAmt(x),0);
+const totalIncome=(txs,cyc)=>(txs||[]).filter(x=>inPeriod(x,cyc)&&x.type==="income"&&!isReconciliationTx(x)).reduce((s,x)=>s+realAmt(x),0);
 
-function baseSalaryIncome(txs,cyc){const incTxs=(txs||[]).filter(x=>inPeriod(x,cyc)&&x.type==="income");const baseTx=incTxs.find(x=>x.isSalaryBase);return baseTx?realAmt(baseTx):totalIncome(txs,cyc)}
-function secondaryIncome(txs,cyc){const incTxs=(txs||[]).filter(x=>inPeriod(x,cyc)&&x.type==="income");if(!incTxs.some(x=>x.isSalaryBase))return 0;return incTxs.filter(x=>!x.isSalaryBase).reduce((s,x)=>s+realAmt(x),0)}
+function baseSalaryIncome(txs,cyc){const incTxs=(txs||[]).filter(x=>inPeriod(x,cyc)&&x.type==="income"&&!isReconciliationTx(x));const baseTx=incTxs.find(x=>x.isSalaryBase);return baseTx?realAmt(baseTx):totalIncome(txs,cyc)}
+function secondaryIncome(txs,cyc){const incTxs=(txs||[]).filter(x=>inPeriod(x,cyc)&&x.type==="income"&&!isReconciliationTx(x));if(!incTxs.some(x=>x.isSalaryBase))return 0;return incTxs.filter(x=>!x.isSalaryBase).reduce((s,x)=>s+realAmt(x),0)}
 
 function getAllCycles(txs){
   const today=todayISO();
   const arr=(txs||[]).map(x=>({...x,date:normIso(x?.date)})).filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date));
   if(!arr.length){const start=firstOfMonthISO();return[{id:`c_${start}_${today}`,start,end:today,isCurrent:true,cycleIndex:1}]}
-  const salaryDates=arr.filter(x=>x.type==="income"&&x.isSalaryBase).map(x=>x.date);
+  const salaryDates=arr.filter(x=>x.type==="income"&&x.isSalaryBase&&!isReconciliationTx(x)).map(x=>x.date);
   const allStarts=[...new Set([salaryDates[0]||arr[0].date,...salaryDates])].sort().filter(d=>d<=today);
   if(!allStarts.length){const start=firstOfMonthISO();return[{id:`c_${start}_${today}`,start,end:today,isCurrent:true,cycleIndex:1}]}
   return allStarts.map((start,i)=>{const nextStart=allStarts[i+1];const end=nextStart?dateAdd(nextStart,-1):today;return{id:`c_${start}_${end}`,start,end,isCurrent:i===allStarts.length-1,cycleIndex:i+1}});
@@ -620,7 +617,6 @@ async function allTx(){if(!db)await openDB();return new Promise((res,rej)=>{cons
 const putTx=tx=>new Promise((res,rej)=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).put(tx);t.oncomplete=res;t.onerror=()=>rej(t.error)});
 const deleteTxById=id=>new Promise((res,rej)=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)});
 
-// ============ ترحيل الديون القديمة للنظام المبسّط ============
 async function migrateLegacyDebts(){
   try{
     const txs=await allTx();
@@ -658,9 +654,9 @@ function populateAccountSelects(){
 
 function populatePeopleSelects(){const opts=getPeople().map(p=>({v:p,l:p}));fillSelect($("debt-person-select"),opts,"v","l");document.querySelectorAll(".beneficiary-name-select").forEach(s=>fillSelect(s,opts,"v","l"));renderPeopleHints()}
 
-function populateCategorySelects(){const cats=getCats();fillSelect($("expense-category"),cats.map(c=>({n:c.name})),"n","n");fillSelect($("income-category"),["راتب أساسي","عمل إضافي","أرباح / عوائد","أخرى"]);const hint=$("expense-cat-hint");if(hint){hint.className=cats.length?"field-note":"field-note warn";hint.textContent=cats.length?"":"لا توجد تصنيفات. أضف تصنيفًا من الإعدادات أولاً."}updateExpenseBudgetHint()}
+function populateCategorySelects(){const cats=getCats();fillSelect($("expense-category"),cats.map(c=>({n:c.name})),"n","n");fillSelect($("income-category"),["راتب أساسي","عمل إضافي","أرباح / عوائد","دخل السلف والاسترداد الديون","أخرى"]);const hint=$("expense-cat-hint");if(hint){hint.className=cats.length?"field-note":"field-note warn";hint.textContent=cats.length?"":"لا توجد تصنيفات. أضف تصنيفًا من الإعدادات أولاً."}updateExpenseBudgetHint()}
 
-function populateReconcileSelect(){const sel=$("reconcile-account-select");if(!sel)return;fillSelect(sel,visibleAccounts().map(a=>({id:a.id,label:`${a.icon} ${a.name}`})),"id","label");updateReconcileCurrentBalance()}
+function populateReconcileSelect(){const sel=$("reconcile-account-select");if(!sel)return;fillSelect(sel,visibleAccounts().map(a=>({id:a.id,label:`${a.icon} ${a.name}`})),"id","label");updateReconcileCurrentBalance(true)}
 
 function renderPeopleHints(){const has=getPeople().length>0;const dh=$("debt-people-hint"),th=$("transfer-people-hint");if(dh){dh.className=has?"field-note":"field-note warn";dh.textContent=has?"":"لسه مفيش أسماء. اضغط زر ➕ لإضافة أول اسم."}if(th){th.className=has?"field-note":"field-note warn";th.textContent=has?"لو الاسم مش موجود، دوس زر ➕ جنبه لإضافته للقائمة.":"لسه مفيش أسماء. اضغط زر ➕ جنب الصف لإضافة أول مستفيد."}}
 
@@ -743,11 +739,11 @@ async function openFundDetailModal(budgetId){
     const personMap={};
     txs.filter(t=>t.type==="debt").forEach(dt=>{const p=dt.person||"غير محدد";if(!personMap[p])personMap[p]={owed:0,due:0};const imp=debtImpact(dt);personMap[p].owed+=imp.owed;personMap[p].due+=imp.due});
     html+=`<div style="font-weight:800;color:var(--emerald-neon);margin-top:6px">📑 سجل الأشخاص والجهات:</div>`;
-    html+=Object.keys(personMap).length?Object.entries(personMap).map(([name,vals])=>{const net=vals.owed-vals.due,absNet=Math.abs(net),dailyRate=d.daysRemaining>0?Math.max(0,absNet/d.daysRemaining):0;const netTxt=absNet<0.001?"متوازن":(net>0?`${money(net)} عليّ`:`${money(absNet)} ليّ`);return`<div class="stack" style="background:rgba(255,255,255,.02);padding:6px;border-radius:8px;margin-bottom:4px;gap:2px"><div style="font-weight:900">• ${esc(name)}</div><div class="row-between small"><span>إجمالي عليّ:</span><strong>${money(vals.owed)}</strong></div><div class="row-between small"><span>إجمالي ليّ:</span><strong class="good">${money(vals.due)}</strong></div><div class="row-between small"><span>الصافي:</span><strong class="${net>0.001?"bad":"good"}">${netTxt}</strong></div><div class="row-between small"><span>المعدل اليومي المتبقي:</span><strong>${money(dailyRate)} / يوم</strong></div></div>`}).join(""):`<span class="small">لا توجد ديون مسجلة.</span>`;
+    html+=Object.keys(personMap).length?Object.entries(personMap).map(([name,vals])=>{const net=vals.owed-vals.due,absNet=Math.abs(net),dailyRate=d.daysRemaining>0?Math.max(0,absNet/d.daysRemaining):0;const netTxt=absNet<0.001?"متوازن":(net>0?`${money(net)} (مستحق عليك)`:`${money(absNet)} (مستحق لك)`);return`<div class="stack" style="background:rgba(255,255,255,.02);padding:6px;border-radius:8px;margin-bottom:4px;gap:2px"><div style="font-weight:900">• ${esc(name)}</div><div class="row-between small"><span>إجمالي مستحق عليك:</span><strong>${money(vals.owed)}</strong></div><div class="row-between small"><span>إجمالي مستحق لك:</span><strong class="good">${money(vals.due)}</strong></div><div class="row-between small"><span>الصافي:</span><strong class="${net>0.001?"bad":"good"}">${netTxt}</strong></div><div class="row-between small"><span>المعدل اليومي المتبقي:</span><strong>${money(dailyRate)} / يوم</strong></div></div>`}).join(""):`<span class="small">لا توجد ديون مسجلة.</span>`;
   }else if(budgetId==="emergency"){
     const totalCycleDays=(d.elapsed||0)+(d.daysRemaining||0);
     html+=`<div class="stack" style="background:rgba(16,185,129,.05);border:1px solid var(--border-neon);padding:6px;border-radius:8px;gap:3px"><div style="font-weight:900;color:var(--emerald-neon)">📊 ملخص الدورة:</div><div class="row-between small"><span>مدة الدورة:</span><strong>${totalCycleDays} يوم (متبقي ${d.daysRemaining||0} يوم)</strong></div><div class="row-between small"><span>الراتب الأساسي:</span><strong>${money(d.baseSalary||0)}</strong></div><div class="row-between small"><span>الدخل الثانوي:</span><strong class="good">+${money(d.secInc||0)}</strong></div><div class="row-between small"><span>إجمالي المصروف الفعلي:</span><strong class="bad">${money(d.spent)}</strong></div><div class="row-between small"><span>صافي المتبقي بالدورة:</span><strong class="${d.remaining<0?"bad":"good"}">${money(d.remaining)}</strong></div><div class="row-between small"><span>الادخار المستهدف (${d.savingsPct||0}%):</span><strong>${money(d.savingsTarget||0)}</strong></div><div class="row-between small"><span>الادخار الفعلي:</span><strong class="good">${money(d.actualSavings||0)}</strong></div></div>`;
-    const activeDays=new Set(txs.filter(t=>inPeriod(t,cyc)&&t.type==="expense").map(t=>normIso(t.date)));
+    const activeDays=new Set(txs.filter(t=>inPeriod(t,cyc)&&t.type==="expense"&&!isReconciliationTx(t)).map(t=>normIso(t.date)));
     const missing=[];let curr=cyc.start;const today=todayISO();
     while(curr<=cyc.end&&curr<=today){if(!activeDays.has(curr))missing.push(curr);curr=dateAdd(curr,1)}
     html+=`<div style="font-weight:800;color:var(--emerald-neon);margin-top:4px">📅 أيام بدون مصروفات مسجلة: <strong class="warning">${missing.length} يوم</strong></div>`;
@@ -821,12 +817,12 @@ async function renderDashBudget(txs){
 }
 
 async function refreshDashboard(txs){const t=txs||await allTx();renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);await renderDashBudget(t)}
-async function refreshAllViews(txs){const t=txs||await allTx();if($("backup-count"))$("backup-count").textContent=t.length;if($("last-saved"))$("last-saved").textContent=new Date().toLocaleTimeString("en-US");await refreshDashboard(t);renderTargetValuesPreview();updateReconcileCurrentBalance()}
+async function refreshAllViews(txs){const t=txs||await allTx();if($("backup-count"))$("backup-count").textContent=t.length;if($("last-saved"))$("last-saved").textContent=new Date().toLocaleTimeString("en-US");await refreshDashboard(t);renderTargetValuesPreview();updateReconcileCurrentBalance(false)}
 
 function readDate(prefix){const d=$(prefix+"-day")?.value,m=$(prefix+"-month")?.value,y=$(prefix+"-year")?.value;if(!d||!m||!y)return"";const dn=Number(d),mn=Number(m),yn=Number(y);if(!(yn>=2000&&yn<=2100&&mn>=1&&mn<=12&&dn>=1&&dn<=31))return"";const dt=new Date(Date.UTC(yn,mn-1,dn));return dt.getUTCFullYear()===yn&&dt.getUTCMonth()===mn-1&&dt.getUTCDate()===dn?isoDate(yn,mn,dn):""}
 function writeDate(prefix,iso){if(!iso)return;const[y,m,d]=iso.split("-");if($(prefix+"-day"))$(prefix+"-day").value=Number(d);if($(prefix+"-month"))$(prefix+"-month").value=Number(m);if($(prefix+"-year"))$(prefix+"-year").value=Number(y)}
 
-function initDates(){writeDate("tx",todayISO());const t=$("tx-time");if(t&&!t.value){const d=new Date;t.value=`${pad2(d.getHours())}:${pad2(d.getMinutes())}`}}
+function initDates(){writeDate("tx",todayISO());const t=$("tx-time");if(t){const d=new Date;t.value=`${pad2(d.getHours())}:${pad2(d.getMinutes())}`}}
 
 async function translateStoreOnline(name){
   const clean=(name||"").trim();
@@ -886,7 +882,6 @@ async function applyBankSms(){
 
 function onDebtTypeChange(){
   const type=$("debt-type")?.value||"opening";
-  const meta=DEBT_TYPES[type]||DEBT_TYPES.opening;
   const hint=$("debt-type-hint");
   if(hint){
     const map={
@@ -897,26 +892,35 @@ function onDebtTypeChange(){
     };
     hint.textContent=map[type]||"";
   }
-  const wrap=$("debt-direction-wrap");
-  if(wrap)wrap.classList.add("hidden");
+}
+
+function clearEditMode(){
+  editId=null;
+  if(window.location.search.includes("edit="))history.replaceState(null,"",window.location.pathname+window.location.search.replace(/([?&])edit=[^&]*(&|$)/,(m,p1,p2)=>p2?p1:"").replace(/[?&]$/,""));
+  $("edit-banner").classList.add("hidden");
+  $("save-transaction").textContent="حفظ المعاملة 💾";
 }
 
 function switchInputTab(type,opts={}){
-  if(!opts.force&&editId&&type!==inputTab){if(!confirm("سيتم إلغاء تعديل المعاملة الحالية والانتقال لتبويب آخر. متابعة؟"))return false;editId=null;$("edit-banner").classList.add("hidden");$("save-transaction").textContent="حفظ المعاملة 💾"}
+  if(!opts.force&&editId&&type!==inputTab){if(!confirm("سيتم إلغاء تعديل المعاملة الحالية والانتقال لتبويب آخر. متابعة؟"))return false;clearEditMode()}
   inputTab=type;
   ["expense","income","transfer","debt","internal_transfer"].forEach(t=>{$("subtab-"+t).classList.toggle("active",t===type);$("section-"+t).classList.toggle("hidden",t!==type)});
   if(type==="debt")onDebtTypeChange();
   return true;
 }
 
-function openInputForm(type){if(editId&&!confirm("سيتم إلغاء تعديل المعاملة الحالية والانتقال لتسجيل جديد. متابعة؟"))return;if(editId)resetInputForm();$("view-input").classList.remove("hidden");switchInputTab(type,{force:true})}
+function openInputForm(type){
+  if(editId&&!confirm("سيتم إلغاء تعديل المعاملة الحالية والانتقال لتسجيل جديد. متابعة؟"))return;
+  if(editId)clearEditMode();
+  initDates();
+  $("view-input").classList.remove("hidden");
+  switchInputTab(type,{force:true});
+}
 
 function resetInputForm(){
-  editId=null;lastSmsEnStore="";
-  if(window.location.search.includes("edit="))history.replaceState(null,"",window.location.pathname);
-  $("edit-banner").classList.add("hidden");
-  $("save-transaction").textContent="حفظ المعاملة 💾";
-  ["expense-amount","income-amount","total-kwd","debt-amount","int-amount","tx-notes","tx-time","bank-sms-input"].forEach(id=>{if($(id))$(id).value=""});
+  clearEditMode();
+  lastSmsEnStore="";
+  ["expense-amount","income-amount","total-kwd","debt-amount","int-amount","tx-notes","bank-sms-input"].forEach(id=>{if($(id))$(id).value=""});
   if($("debt-type"))$("debt-type").value="opening";
   onDebtTypeChange();
   $("is-salary-base").checked=false;
@@ -1050,7 +1054,7 @@ function openPersonModal(btn){personCb=btn?.closest?.(".person-picker, .benefici
 function closePersonModal(){$("person-modal").classList.add("hidden");personCb=null}
 function confirmAddPerson(){const name=$("person-modal-input").value.trim();if(!name)return void toast("أدخل اسمًا صحيحًا");const arr=getPeople();if(arr.includes(name))toast("الاسم موجود بالفعل — تم اختياره");else{arr.push(name);savePeople(arr);toast("تمت إضافة الاسم بنجاح")}populatePeopleSelects();if(personCb&&[...personCb.options].some(o=>o.value===name))personCb.value=name;closePersonModal()}
 
-async function updateReconcileCurrentBalance(){const sel=$("reconcile-account-select"),sys=$("reconcile-system-val"),act=$("reconcile-actual-val");if(!sel||!sys)return;const bal=getAccountBalance(await allTx(),sel.value);sys.textContent=money(bal);if(act&&!act.value)act.value=bal.toFixed(3)}
+async function updateReconcileCurrentBalance(syncActual=false){const sel=$("reconcile-account-select"),sys=$("reconcile-system-val"),act=$("reconcile-actual-val");if(!sel||!sys)return;const bal=getAccountBalance(await allTx(),sel.value);sys.textContent=money(bal);if(act&&(syncActual||!act.value))act.value=bal.toFixed(3)}
 
 async function executeReconciliation(){
   const sel=$("reconcile-account-select"),act=$("reconcile-actual-val");
@@ -1061,11 +1065,11 @@ async function executeReconciliation(){
   if(Math.abs(diff)<0.0005)return void toast("الرصيد مطابق تماماً، لا حاجة للتسوية.");
   const now=new Date,tx={id:`tx_recon_${Date.now()}`,date:todayISO(),time:`${pad2(now.getHours())}:${pad2(now.getMinutes())}`,account:sel.value,isReconciliation:true};
   if(diff>0)Object.assign(tx,{type:"income",category:"أخرى",amount:diff,notes:"تسوية رصيد (زيادة / فائض)"});
-  else Object.assign(tx,{type:"expense",category:"نثريات ومتفرقات",amount:Math.abs(diff),budgetId:"regular",notes:"تسوية رصيد (عجز / نقص)"});
+  else Object.assign(tx,{type:"expense",category:"تسوية عجز رصيد",amount:Math.abs(diff),budgetId:"regular",notes:"تسوية رصيد (عجز / نقص)"});
   if(!db)await openDB();
   await putTx(tx);
   toast(`تمت التسوية بنجاح! الفرق: ${money(diff)} ✅`);
-  await refreshAllViews();updateReconcileCurrentBalance();
+  await refreshAllViews();updateReconcileCurrentBalance(true);
 }
 
 const backupPayload=txs=>({version:18,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets()});
@@ -1128,7 +1132,9 @@ const toggleAccordion=id=>$(id)?.classList.toggle("open");
 
 async function loadTransactionForEdit(id){
   const t=(await allTx()).find(x=>x.id===id);if(!t)return;
-  openInputForm(t.type);
+  if(editId)clearEditMode();
+  $("view-input").classList.remove("hidden");
+  switchInputTab(t.type,{force:true});
   editId=t.id;
   writeDate("tx",t.date);
   $("tx-time").value=t.time||"00:00";
@@ -1186,7 +1192,9 @@ window.addEventListener("DOMContentLoaded",async()=>{
     await openDB();
     await migrateLegacyDebts();
     await refreshAllViews();
-    const editQ=new URLSearchParams(window.location.search).get("edit");
+    const params=new URLSearchParams(window.location.search);
+    if(params.get("view")==="backup")switchMainView("backup");
+    const editQ=params.get("edit");
     if(editQ)await loadTransactionForEdit(editQ);
   }catch(e){console.warn("Init:",e)}
 });
