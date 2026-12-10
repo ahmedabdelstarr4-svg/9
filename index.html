@@ -306,8 +306,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     <div id="section-debt" class="stack hidden">
       <div><label>اسم الشخص / الجهة</label><div class="person-picker"><select id="debt-person-select"></select><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button></div><div class="field-note" id="debt-people-hint"></div></div>
       <div><label>المبلغ (د.ك)</label><input id="debt-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"></div>
-      <div><label>نوع الحركة</label><select id="debt-type" onchange="onDebtTypeChange()"><option value="opening">إثبات مديونية افتتاحية</option><option value="borrow">استلام مديونية</option><option value="repay">سداد مديونية</option><option value="lend">منح مديونية</option><option value="collect">تحصيل مديونية</option><option value="settle">تسوية مديونية</option><option value="forgive">إعفاء من مديونية</option><option value="writeoff">شطب مديونية</option></select></div>
-      <div id="debt-direction-wrap" class="hidden"><label>اتجاه الدين</label><select id="debt-direction"><option value="debtor">عليّ (أنا مدين)</option><option value="creditor">ليّ (الناس مدينة لي)</option></select></div>
+      <div><label>نوع الحركة</label><select id="debt-type"><option value="borrow">📥 استلام سلفة / دين (عليّ)</option><option value="repay">💸 سداد دين (سددت ما عليّ)</option><option value="lend">📤 منح سلفة / دين (ليّ)</option><option value="collect">💰 تحصيل سلفة / دين (استرددت ما لي)</option></select></div>
     </div>
     <div id="section-internal_transfer" class="stack hidden">
       <div><label>من حساب</label><select id="int-from-account"></select></div>
@@ -413,64 +412,42 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 const DB_NAME="PersonalFinanceDB",DB_VER=1,STORE="transactions";
 const K_PEOPLE="pf_people_list",K_CATS="pf_expense_cats_list",K_TARGET="pf_target_percentages",K_STORE_MEM="pf_store_memory";
 const K_THEME="pf_theme_pref",K_PRIVACY="pf_privacy_hidden",K_EDIT_TX="pf_edit_tx_id";
-const OUTSIDE="outside",DUMMY="dummy_account";
+const OUTSIDE="outside";
 const CYCLE_DAYS_FALLBACK=35;
 const SUB_ITEMS=[{key:"fixed",label:"📌 المصروفات الثابتة"},{key:"regular",label:"📊 المصروفات العادية"},{key:"personal",label:"🛍️ المشتريات والنثريات"}];
 const SUB_LABEL={fixed:"ثابتة",regular:"عادية",personal:"شخصية ونثريات"};
 const BUDGETS=[{key:"living",icon:"🏠",short:"المعيشة"},{key:"transfer",icon:"✈️",short:"التحويلات"},{key:"debt",icon:"🤝",short:"الديون والادخار"},{key:"emergency",icon:"📋",short:"الملخص"}];
 const BUDGET_MAP=Object.fromEntries(BUDGETS.map(b=>[b.key,b]));
 
+// نظام ديون مبسط (4 حركات فقط: استلام، سداد، منح، تحصيل)
 const DEBT_TYPES={
-  opening:{label:"إثبات مديونية افتتاحية",needsDirection:true,cashImpact:0},
-  borrow:{label:"استلام مديونية",needsDirection:false,fixedDirection:"debtor",cashImpact:1},
-  repay:{label:"سداد مديونية",needsDirection:false,fixedDirection:"debtor",cashImpact:-1},
-  lend:{label:"منح مديونية",needsDirection:false,fixedDirection:"creditor",cashImpact:-1},
-  collect:{label:"تحصيل مديونية",needsDirection:false,fixedDirection:"creditor",cashImpact:1},
-  settle:{label:"تسوية مديونية",needsDirection:true,cashImpact:0},
-  forgive:{label:"إعفاء من مديونية",needsDirection:false,fixedDirection:"creditor",cashImpact:0},
-  writeoff:{label:"شطب مديونية",needsDirection:true,cashImpact:0}
-};
-const DEBT_LEGACY_MAP={
-  creditor:{debtType:"borrow",debtDirection:"debtor"},
-  debtor:{debtType:"repay",debtDirection:"debtor"},
-  opening_balance:{debtType:"opening",debtDirection:"debtor"},
-  repay_opening:{debtType:"repay",debtDirection:"debtor"},
-  taken:{debtType:"borrow",debtDirection:"debtor"},
-  given:{debtType:"lend",debtDirection:"creditor"}
+  borrow:{label:"استلام سلفة / دين (عليّ)",dir:"debtor",cashImpact:1},
+  repay:{label:"سداد دين (سددت ما عليّ)",dir:"debtor",cashImpact:-1},
+  lend:{label:"منح سلفة / دين (ليّ)",dir:"creditor",cashImpact:-1},
+  collect:{label:"تحصيل سلفة / دين (استرددت ما لي)",dir:"creditor",cashImpact:1}
 };
 
 function normalizeDebtTx(tx){
   if(!tx||tx.type!=="debt")return null;
-  let dt=tx.debtType,dir=tx.debtDirection,isLegacy=false;
-  if(DEBT_LEGACY_MAP[dt]){
-    const mapped=DEBT_LEGACY_MAP[dt];
-    dt=mapped.debtType;dir=mapped.debtDirection;isLegacy=true;
-  }
+  let dt=tx.debtType;
+  if(dt==="taken"||dt==="creditor"||dt==="opening"||dt==="opening_balance")dt="borrow";
+  else if(dt==="repay_opening"||dt==="debtor"||dt==="settle"||dt==="writeoff")dt="repay";
+  else if(dt==="given")dt="lend";
+  else if(dt==="forgive")dt="collect";
+  if(!DEBT_TYPES[dt])dt=(tx.debtDirection==="creditor")?"lend":"borrow";
   const meta=DEBT_TYPES[dt];
-  if(!meta)return{...tx,debtType:dt,debtDirection:dir,isLegacy,meta:null};
-  if(!dir){
-    if(meta.needsDirection)dir="debtor";
-    else dir=meta.fixedDirection;
-  }
-  return{...tx,debtType:dt,debtDirection:dir,isLegacy,meta};
+  return{...tx,debtType:dt,debtDirection:meta.dir,meta};
 }
 
 function debtImpact(tx){
   const n=normalizeDebtTx(tx);
-  if(!n||!n.meta)return{cash:0,owed:0,due:0};
-  const amt=toNum(n.amount),meta=n.meta,dir=n.debtDirection;
-  let cash=meta.cashImpact*amt,owed=0,due=0;
-  switch(n.debtType){
-    case"opening":if(dir==="debtor")owed=amt;else due=amt;break;
-    case"borrow":owed=amt;break;
-    case"repay":owed=-amt;break;
-    case"lend":due=amt;break;
-    case"collect":due=-amt;break;
-    case"settle":if(dir==="debtor")owed=-amt;else due=-amt;break;
-    case"forgive":due=-amt;break;
-    case"writeoff":if(dir==="debtor")owed=-amt;else due=-amt;break;
-  }
-  return{cash,owed,due};
+  if(!n)return{cash:0,owed:0,due:0};
+  const amt=toNum(n.amount);
+  if(n.debtType==="borrow")return{cash:amt,owed:amt,due:0};
+  if(n.debtType==="repay")return{cash:-amt,owed:-amt,due:0};
+  if(n.debtType==="lend")return{cash:-amt,owed:0,due:amt};
+  if(n.debtType==="collect")return{cash:amt,owed:0,due:-amt};
+  return{cash:0,owed:0,due:0};
 }
 
 let db=null,inputTab="expense",editId=null,personCb=null,toastT=null,privacyHidden=false,lastSmsEnStore="";
@@ -503,10 +480,10 @@ function initTheme(){const t=localStorage.getItem(K_THEME)||"dark";document.docu
 function toggleTheme(){const next=(document.documentElement.getAttribute("data-theme")||"dark")==="dark"?"light":"dark";localStorage.setItem(K_THEME,next);initTheme();}
 function togglePrivacy(){privacyHidden=!privacyHidden;localStorage.setItem(K_PRIVACY,privacyHidden?"1":"0");const b=$("privacy-toggle-btn");if(b)b.textContent=privacyHidden?"🙈":"👁️";refreshDashboard();}
 
-const getAccounts=()=>[{id:"cash_default",name:"الكاش",icon:"💵"},{id:"bank_default",name:"الحساب البنكي",icon:"🏦"},{id:DUMMY,name:"حساب وهمي (ديون أول المدة)",icon:"🌐"},{id:OUTSIDE,name:"خارج النظام (بداية)",icon:"🌐",hidden:true}];
+const getAccounts=()=>[{id:"cash_default",name:"الكاش",icon:"💵"},{id:"bank_default",name:"الحساب البنكي",icon:"🏦"},{id:OUTSIDE,name:"خارج النظام",icon:"🌐",hidden:true}];
 const accById=id=>getAccounts().find(a=>a.id===id)||getAccounts()[0];
-const visibleAccounts=()=>getAccounts().filter(a=>!a.hidden&&a.id!==OUTSIDE&&a.id!==DUMMY);
-const transferableAccounts=()=>getAccounts().filter(a=>a.id!==OUTSIDE&&a.id!==DUMMY);
+const visibleAccounts=()=>getAccounts().filter(a=>!a.hidden&&a.id!==OUTSIDE);
+const transferableAccounts=()=>getAccounts().filter(a=>a.id!==OUTSIDE);
 
 const realAmt=tx=>!tx?0:(tx.type==="transfer"||tx.type==="internal_transfer")?toNum(tx.totalKwd??tx.amount):toNum(tx.amount);
 const isReconciliationTx=tx=>Boolean(tx&&(tx.isReconciliation||/تسوية\s*رصيد/.test(tx.notes||"")));
@@ -529,7 +506,7 @@ function getTxBudgetId(tx){
   if(!tx)return null;
   if(tx.type==="expense"){if(["fixed","regular","personal"].includes(tx.budgetId))return tx.budgetId;if(tx.isFixed)return"fixed";if(tx.isPersonalPurchase||tx.category==="أدوات ومشتريات شخصية"||tx.category==="نثريات ومتفرقات")return"personal";return"regular";}
   if(tx.type==="transfer")return"transfer";
-  if(tx.type==="debt"){const n=normalizeDebtTx(tx);if(n&&(n.debtType==="repay"||n.debtType==="lend"||debtImpact(tx).cash<0))return"debt";}
+  if(tx.type==="debt"&&debtImpact(tx).cash<0)return"debt";
   return null;
 }
 
@@ -720,7 +697,7 @@ async function openFundDetailModal(budgetId){
     const personMap={};
     txs.filter(t=>t.type==="debt").forEach(dt=>{const p=dt.person||"غير محدد";if(!personMap[p])personMap[p]={owed:0,due:0};const imp=debtImpact(dt);personMap[p].owed+=imp.owed;personMap[p].due+=imp.due;});
     html+=`<div style="font-weight:800;color:var(--emerald-neon);margin-top:6px">📑 سجل الأشخاص والجهات:</div>`;
-    html+=Object.keys(personMap).length?Object.entries(personMap).map(([name,vals])=>{const net=vals.owed-vals.due,absNet=Math.abs(net),dailyRate=d.daysRemaining>0?Math.max(0,absNet/d.daysRemaining):0;const netTxt=absNet<0.001?"متوازن":(net>0?`${money(net)} عليّ`:`${money(absNet)} ليّ`);return`<div class="stack" style="background:rgba(255,255,255,.02);padding:6px;border-radius:8px;margin-bottom:4px;gap:2px"><div style="font-weight:900">• ${esc(name)}</div><div class="row-between small"><span>إجمالي عليّ:</span><strong>${money(vals.owed)}</strong></div><div class="row-between small"><span>إجمالي ليّ:</span><strong class="good">${money(vals.due)}</strong></div><div class="row-between small"><span>الصافي:</span><strong class="${net>0.001?"bad":"good"}">${netTxt}</strong></div><div class="row-between small"><span>المعدل اليومي المتبقي:</span><strong>${money(dailyRate)} / يوم</strong></div></div>`;}).join(""):`<span class="small">لا توجد ديون مسجلة.</span>`;
+    html+=Object.keys(personMap).length?Object.entries(personMap).map(([name,vals])=>{const net=vals.owed-vals.due,absNet=Math.abs(net),dailyRate=d.daysRemaining>0?Math.max(0,absNet/d.daysRemaining):0;const netTxt=absNet<0.001?"متوازن":(net>0?`${money(net)} عليّ`:`${money(absNet)} ليّ`);return`<div class="stack" style="background:rgba(255,255,255,.02);padding:6px;border-radius:8px;margin-bottom:4px;gap:2px"><div style="font-weight:900">• ${esc(name)}</div><div class="row-between small"><span>عليّ:</span><strong>${money(vals.owed)}</strong></div><div class="row-between small"><span>ليّ:</span><strong class="good">${money(vals.due)}</strong></div><div class="row-between small"><span>الصافي:</span><strong class="${net>0.001?"bad":"good"}">${netTxt}</strong></div><div class="row-between small"><span>المعدل اليومي المتبقي:</span><strong>${money(dailyRate)} / يوم</strong></div></div>`;}).join(""):`<span class="small">لا توجد ديون مسجلة.</span>`;
   }else if(budgetId==="emergency"){
     const totalCycleDays=(d.elapsed||0)+(d.daysRemaining||0);
     html+=`<div class="stack" style="background:rgba(16,185,129,.05);border:1px solid var(--border-neon);padding:6px;border-radius:8px;gap:3px"><div style="font-weight:900;color:var(--emerald-neon)">📊 ملخص الدورة:</div><div class="row-between small"><span>مدة الدورة:</span><strong>${totalCycleDays} يوم (متبقي ${d.daysRemaining||0} يوم)</strong></div><div class="row-between small"><span>الراتب الأساسي:</span><strong>${money(d.baseSalary||0)}</strong></div><div class="row-between small"><span>الدخل الثانوي:</span><strong class="good">+${money(d.secInc||0)}</strong></div><div class="row-between small"><span>إجمالي المصروف الفعلي:</span><strong class="bad">${money(d.spent)}</strong></div><div class="row-between small"><span>صافي المتبقي بالدورة:</span><strong class="${d.remaining<0?"bad":"good"}">${money(d.remaining)}</strong></div><div class="row-between small"><span>الادخار المستهدف (${d.savingsPct||0}%):</span><strong>${money(d.savingsTarget||0)}</strong></div><div class="row-between small"><span>الادخار الفعلي:</span><strong class="good">${money(d.actualSavings||0)}</strong></div></div>`;
@@ -864,19 +841,10 @@ async function applyBankSms(){
   toast("تمت الترجمة والتعبئة — اختر نوع المعاملة ثم احفظ ✅");
 }
 
-function onDebtTypeChange(){
-  const dt=$("debt-type")?.value||"opening";
-  const meta=DEBT_TYPES[dt]||DEBT_TYPES.opening;
-  const wrap=$("debt-direction-wrap"),dirSel=$("debt-direction");
-  if(wrap)wrap.classList.toggle("hidden",!meta.needsDirection);
-  if(!meta.needsDirection&&dirSel&&meta.fixedDirection)dirSel.value=meta.fixedDirection;
-}
-
 function switchInputTab(type,opts={}){
   if(!opts.force&&editId&&type!==inputTab){if(!confirm("سيتم إلغاء تعديل المعاملة الحالية والانتقال لتبويب آخر. متابعة؟"))return false;editId=null;localStorage.removeItem(K_EDIT_TX);$("edit-banner").classList.add("hidden");$("save-transaction").textContent="حفظ المعاملة 💾";}
   inputTab=type;
   ["expense","income","transfer","debt","internal_transfer"].forEach(t=>{$("subtab-"+t).classList.toggle("active",t===type);$("section-"+t).classList.toggle("hidden",t!==type);});
-  if(type==="debt")onDebtTypeChange();
   return true;
 }
 
@@ -889,9 +857,7 @@ function resetInputForm(){
   $("edit-banner").classList.add("hidden");
   $("save-transaction").textContent="حفظ المعاملة 💾";
   ["expense-amount","income-amount","total-kwd","debt-amount","int-amount","tx-notes","tx-time","bank-sms-input"].forEach(id=>{if($(id))$(id).value=""});
-  if($("debt-type"))$("debt-type").value="opening";
-  if($("debt-direction"))$("debt-direction").value="debtor";
-  onDebtTypeChange();
+  if($("debt-type"))$("debt-type").value="borrow";
   $("is-salary-base").checked=false;
   $("beneficiaries-list").innerHTML="";
   $("view-input").classList.add("hidden");
@@ -924,7 +890,7 @@ async function saveTransaction(){
     const date=readDate("tx");if(!date)return void toast("أدخل تاريخ المعاملة بشكل صحيح.");
     const time=$("tx-time").value||"00:00",notes=$("tx-notes").value.trim();
     const id=editId||`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
-    let acc=$("tx-account")?.value;if(!acc||acc===DUMMY)acc="cash_default";
+    const acc=$("tx-account")?.value||"cash_default";
     const tx={id,date,time,notes,type:inputTab};
 
     if(inputTab==="expense"){
@@ -950,13 +916,8 @@ async function saveTransaction(){
       const amt=toNum($("debt-amount").value),person=$("debt-person-select").value,debtType=$("debt-type").value;
       if(!person)return void toast("حدد الشخص أو الجهة.");
       if(amt<=0)return void toast("أدخل مبلغًا صحيحًا.");
-      const meta=DEBT_TYPES[debtType]||DEBT_TYPES.opening;
-      const debtDirection=meta.needsDirection?($("debt-direction")?.value||"debtor"):meta.fixedDirection;
-      if(debtType==="opening"){
-        const exists=(await allTx()).some(x=>x.id!==editId&&x.type==="debt"&&normalizeDebtTx(x)?.debtType==="opening"&&x.person===person);
-        if(exists)return void toast(`"${person}" عنده رصيد أول المدة مسجّل بالفعل.`);
-      }
-      Object.assign(tx,{amount:amt,person,debtType,debtDirection,account:debtType==="opening"?DUMMY:acc,...(meta.cashImpact<0?{budgetId:"debt"}:{})});
+      const meta=DEBT_TYPES[debtType]||DEBT_TYPES.borrow;
+      Object.assign(tx,{amount:amt,person,debtType,debtDirection:meta.dir,account:acc,...(meta.cashImpact<0?{budgetId:"debt"}:{})});
     }else if(inputTab==="internal_transfer"){
       const from=$("int-from-account").value,to=$("int-to-account").value,amt=toNum($("int-amount").value);
       if(!from||!to)return void toast("اختر الحسابين.");
@@ -1041,7 +1002,7 @@ async function executeReconciliation(){
   await refreshAllViews();updateReconcileCurrentBalance();
 }
 
-const backupPayload=txs=>({version:17,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets()});
+const backupPayload=txs=>({version:18,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets()});
 
 async function downloadBackup(){
   try{
@@ -1119,11 +1080,8 @@ async function loadTransactionForEdit(id){
     $("debt-amount").value=t.amount;
     if([...$("debt-person-select").options].some(o=>o.value===t.person))$("debt-person-select").value=t.person;
     const norm=normalizeDebtTx(t);
-    const dtVal=norm?.debtType||t.debtType||"opening";
+    const dtVal=norm?.debtType||"borrow";
     if([...$("debt-type").options].some(o=>o.value===dtVal))$("debt-type").value=dtVal;
-    onDebtTypeChange();
-    const dirVal=norm?.debtDirection||t.debtDirection||"debtor";
-    if($("debt-direction")&&[...$("debt-direction").options].some(o=>o.value===dirVal))$("debt-direction").value=dirVal;
   }
   else if(t.type==="internal_transfer"){$("int-amount").value=t.amount;if([...$("int-from-account").options].some(o=>o.value===t.account))$("int-from-account").value=t.account;if([...$("int-to-account").options].some(o=>o.value===t.toAccount))$("int-to-account").value=t.toAccount;}
   $("edit-banner").classList.remove("hidden");
@@ -1154,7 +1112,7 @@ window.addEventListener("DOMContentLoaded",async()=>{
     initTheme();
     privacyHidden=localStorage.getItem(K_PRIVACY)==="1";
     if($("privacy-toggle-btn"))$("privacy-toggle-btn").textContent=privacyHidden?"🙈":"👁️";
-    initDates();loadTargetPercentages();onDebtTypeChange();
+    initDates();loadTargetPercentages();
     fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");
     populateCategorySelects();populatePeopleSelects();populateAccountSelects();
     renderPeopleList();renderCatsList();addBeneficiary();
