@@ -84,6 +84,7 @@ select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var
   </main>
 </div>
 
+<script src="finance-core.js"></script>
 <script>
 const DB_NAME="PersonalFinanceDB",DB_VERSION=1,STORE_NAME="transactions";
 const TARGET_PCT_KEY="pf_target_percentages";
@@ -149,12 +150,12 @@ function getAllSalaryCycles(arr){
 function getTargetPercentages(){
   const e=localStorage.getItem(TARGET_PCT_KEY);
   if(e)try{return JSON.parse(e)}catch(e){}
-  return{fixed:30,regular:30,personal:10,transfer:20,debt:10};
+  return{fixed:30,regular:30,personal:10,transfer:20,debt:0,savings:0};
 }
 
 function realAmount(e){return e?(e.type==="transfer"||e.type==="internal_transfer")?Number(e.totalKwd??e.amount)||0:Number(e.amount)||0:0}
-function isCreditorEntry(e){return e.type==="debt"&&e.debtType==="creditor"}
-function isDebtorEntry(e){return e.type==="debt"&&e.debtType==="debtor"}
+function isCreditorEntry(e){return e.type==="debt"&&window.FinanceCore.debtImpact(e).cash>0}
+function isDebtorEntry(e){return e.type==="debt"&&window.FinanceCore.debtImpact(e).cash<0}
 
 function getTxBudgetId(tx){
   if(!tx)return null;
@@ -165,7 +166,7 @@ function getTxBudgetId(tx){
     return "regular";
   }
   if(tx.type==="transfer")return "transfer";
-  if(tx.type==="debt"&&tx.debtType==="debtor")return "debt";
+  if(tx.type==="debt"&&window.FinanceCore.debtImpact(tx).cash<0)return "debt";
   return null;
 }
 
@@ -200,12 +201,12 @@ function onCycleChange(){
 }
 
 function calculateAndRenderStats(txs, cycle){
-  const daysCount=dateDiffDays(cycle.start, cycle.end);
+  const daysCount=dateDiffDays(cycle.start, cycle.end)+1;
   const totalInc=txs.filter(x=>inPeriod(x,cycle)).reduce((s,x)=>(x.type==="income"||isCreditorEntry(x))?s+realAmount(x):s,0);
   const totalExp=txs.filter(x=>inPeriod(x,cycle)).reduce((s,x)=>(x.type==="expense"||x.type==="transfer"||isDebtorEntry(x))?s+realAmount(x):s,0);
   
   // القوانين الإحصائية والرياضية
-  const burnRate=daysCount>0?(totalExp/daysCount):0; // معدل الحرق اليومي
+  const burnRate=daysCount>0?(totalExp/daysCount):0; // المعدل اليومي للمنصرف
   const depletionDay=burnRate>0?Math.round(totalInc/burnRate):daysCount; // يوم النفاد الافتراضي
   const savingsRate=totalInc>0?((totalInc-totalExp)/totalInc)*100:0; // نسبة الفائض/الادخار
   
@@ -214,7 +215,7 @@ function calculateAndRenderStats(txs, cycle){
     <div class="stat-card"><span class="stat-title">⏱️ مدة الدورة</span><span class="stat-val">${daysCount} يوم</span></div>
     <div class="stat-card"><span class="stat-title">📥 إجمالي الدخل</span><span class="stat-val good">${money(totalInc)}</span></div>
     <div class="stat-card"><span class="stat-title">📤 إجمالي المنصرف</span><span class="stat-val bad">${money(totalExp)}</span></div>
-    <div class="stat-card"><span class="stat-title">🔥 معدل الحرق اليومي</span><span class="stat-val">${money(burnRate)} / يوم</span></div>
+    <div class="stat-card"><span class="stat-title">🔥 المعدل اليومي للمنصرف</span><span class="stat-val">${money(burnRate)} / يوم</span></div>
     <div class="stat-card"><span class="stat-title">⚡ يوم نفاد السيولة الافتراضي</span><span class="stat-val">اليوم الـ ${depletionDay}</span></div>
     <div class="stat-card"><span class="stat-title">🛡️ نسبة الفائض / الادخار</span><span class="stat-val ${savingsRate>=0?"good":"bad"}">${savingsRate.toFixed(1)}%</span></div>
   `;
