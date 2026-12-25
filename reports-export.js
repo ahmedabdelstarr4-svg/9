@@ -75,7 +75,8 @@ function toggleCaptureStyle(enable,container){
 
 async function exportPDF(captureId,orientation="p"){
   if(!window.jspdf||!window.html2canvas)return showToast("مكتبات PDF غير متوفرة");
-  const container=$(captureId);if(!container)return;
+  const clean=buildCleanExportArea();
+  const container=clean||$(captureId);if(!container)return;
   showToast("جاري تجهيز PDF...");
   const origTheme=document.documentElement.getAttribute("data-theme")||"dark";
   document.documentElement.setAttribute("data-theme","light");
@@ -93,12 +94,13 @@ async function exportPDF(captureId,orientation="p"){
     pdf.save(getSmartFilename("pdf"));
     showToast("تم تصدير PDF ✅");
   }catch(err){console.error(err);showToast("فشل تصدير PDF");}
-  finally{restore();document.documentElement.setAttribute("data-theme",origTheme);}
+  finally{restore();document.documentElement.setAttribute("data-theme",origTheme);clean?.remove();}
 }
 
 async function shareAsImageSafe(captureId){
   if(!window.html2canvas)return showToast("مكتبة الصور غير متوفرة");
-  const container=$(captureId);if(!container)return;
+  const clean=buildCleanExportArea();
+  const container=clean||$(captureId);if(!container)return;
   showToast("جاري إنشاء الصورة...");
   const origTheme=document.documentElement.getAttribute("data-theme")||"dark";
   document.documentElement.setAttribute("data-theme","light");
@@ -112,7 +114,7 @@ async function shareAsImageSafe(captureId){
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:$("report-title")?.textContent||"تقرير مالي",files:[file]});showToast("تمت المشاركة بنجاح ✅");}
     else{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=getSmartFilename("png");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("تم حفظ الصورة 📥");}
   }catch(err){if(err&&err.name!=="AbortError"){console.error(err);showToast("فشل إنشاء الصورة");}}
-  finally{restore();document.documentElement.setAttribute("data-theme",origTheme);}
+  finally{restore();document.documentElement.setAttribute("data-theme",origTheme);clean?.remove();}
 }
 
 async function shareReport(){
@@ -148,3 +150,40 @@ function numberToArabicWords(num){
   return(kdWords||filsWords?[kdWords,filsWords].filter(Boolean).join(" و "):"صفر دينار كويتي")+" فقط لا غير";
 }
 
+
+function buildCleanExportArea(){
+  const typeVal=$("report-type").value,sub=$("report-subtype")?.value||"all",ben=$("beneficiary-select")?.value||"all";
+  const title=$("report-title")?.textContent||"تقرير مالي";
+  const outstanding=typeVal==="debt"&&(sub==="outstanding_owed"||sub==="outstanding_due");
+  let rows="",totalLine="";
+  if(outstanding){
+    const owedMode=sub==="outstanding_owed",entries=outstandingEntries(visibleReportRecords,sub);
+    rows=entries.map(e=>`<tr><td>${escapeHTML(e.name)}</td><td style="text-align:left;font-weight:700">${money(e.amount)}</td></tr>`).join("");
+    totalLine=`الإجمالي اللي لسه ${owedMode?"عليك":"ليك"}: ${money(entries.reduce((a,e)=>a+e.amount,0))}`;
+    rows=`<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:right">الشخص</th><th style="text-align:left">الباقي (د.ك)</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }else if((typeVal==="debt"||typeVal==="all")&&ben!=="all"){
+    const recs=sortByDate(visibleReportRecords.filter(x=>x.type==="debt"),"asc");
+    let bal=0;
+    rows=recs.map(x=>{const imp=debtImpact(x);bal+=imp.owed-imp.due;const n=normalizeDebtTx(x);
+      return `<tr><td>${fmtDate(x.date)}</td><td>${escapeHTML(n?debtTypeLabel(n.debtType):"")}</td><td style="text-align:left">${money(x.amount)}</td><td style="text-align:left;font-weight:700">${Math.abs(bal)<0.001?"متوازن":bal>0?money(bal)+" عليك":money(-bal)+" ليك"}</td></tr>`;}).join("");
+    totalLine=Math.abs(bal)<0.001?"الحساب متوازن":bal>0?`الباقي عليك: ${money(bal)}`:`الباقي ليك: ${money(-bal)}`;
+    rows=`<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:right">التاريخ</th><th style="text-align:right">الحركة</th><th style="text-align:left">المبلغ</th><th style="text-align:left">الرصيد بعدها</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }else{
+    return null;
+  }
+  const div=document.createElement("div");
+  div.id="clean-export-area";
+  div.style.cssText="background:#fff;color:#0f172a;padding:28px;font-family:inherit;direction:rtl;width:950px";
+  div.innerHTML=`
+    <div style="text-align:center;border-bottom:3px solid #059669;padding-bottom:14px;margin-bottom:16px">
+      <div style="font-size:20px;font-weight:900;color:#059669">النظام المالي الشخصي</div>
+      <div style="font-size:16px;font-weight:800;margin-top:6px">${escapeHTML(title)}</div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px">تاريخ الإصدار: ${fmtDate(todayISO())}</div>
+    </div>
+    <style>#clean-export-area th{background:#ecfdf5;color:#065f46;padding:10px;border:1px solid #d1fae5;font-size:13px}#clean-export-area td{padding:10px;border:1px solid #e5e7eb;font-size:13px}</style>
+    ${rows}
+    <div style="margin-top:16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:14px;font-size:15px;font-weight:900;color:#065f46;text-align:center">${escapeHTML(totalLine)}</div>
+    <div style="margin-top:14px;font-size:11px;color:#94a3b8;text-align:center">تم إصدار هذا الكشف إلكترونياً من النظام المالي الشخصي</div>`;
+  document.body.appendChild(div);
+  return div;
+}
