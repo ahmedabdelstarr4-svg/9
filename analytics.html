@@ -234,6 +234,11 @@ select:focus {
   color: var(--emerald-neon);
   border: 1px solid var(--border-neon);
 }
+.badge-warn {
+  background: rgba(251, 191, 36, 0.14);
+  color: var(--amber-val);
+  border-color: rgba(251, 191, 36, 0.35);
+}
 .track {
   height: 5px;
   border-radius: 999px;
@@ -263,6 +268,10 @@ select:focus {
   font-weight: 700;
   background: rgba(16, 185, 129, 0.08);
   border: 1px solid var(--border-neon);
+}
+.insight-warn {
+  background: rgba(251, 191, 36, 0.09);
+  border-color: rgba(251, 191, 36, 0.35);
 }
 .toast {
   position: fixed;
@@ -304,7 +313,7 @@ select:focus {
       <select id="cycle-select"><option value="">جاري تحميل الدورات...</option></select>
       <div class="row">
         <span id="cycle-meta" class="muted">—</span>
-        <span id="data-source" class="badge">جاهز</span>
+        <span id="cycle-status" class="badge">جاهز</span>
       </div>
     </section>
 
@@ -375,7 +384,7 @@ select:focus {
 
     <section class="panel">
       <div class="panel-title">
-        <span class="emerald">💡 ملاحظات ذكية</span>
+        <span class="emerald">💡 ملاحظات ذكية وفحص البيانات</span>
       </div>
       <div class="stack" id="insights-box"></div>
     </section>
@@ -404,7 +413,7 @@ select:focus {
   ];
   const BUDGET_MAP = Object.fromEntries(BUDGET_ITEMS.map(b => [b.key, b]));
   const WEEKDAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-  const WEEKDAY_ORDER = [6, 0, 1, 2, 3, 4, 5]; // السبت -> الجمعة
+  const WEEKDAY_ORDER = [6, 0, 1, 2, 3, 4, 5];
 
   let allTxs = [];
   let latestReportText = "";
@@ -485,13 +494,12 @@ select:focus {
   async function loadTxs() {
     try {
       const rows = await loadIDB();
-      if (rows.length) { $("data-source").textContent = `IndexedDB (${rows.length})`; return rows; }
+      if (rows.length) return rows;
     } catch (_) {}
     try {
       const raw = JSON.parse(localStorage.getItem(FALLBACK_TX_KEY) || "[]");
-      if (Array.isArray(raw) && raw.length) { $("data-source").textContent = `محلي (${raw.length})`; return raw; }
+      if (Array.isArray(raw) && raw.length) return raw;
     } catch (_) {}
-    $("data-source").textContent = "بدون بيانات";
     return [];
   }
 
@@ -549,14 +557,20 @@ select:focus {
     if (!salaries.length) {
       const dates = txs.map(x => x.date).sort();
       const start = dates[0] || today;
-      return [{ id: `${start}|${today}`, label: "الدورة الحالية", start, end: today }];
+      return [{ id: `${start}|${today}`, label: "الدورة الحالية", start, end: today, isClosed: false }];
     }
     const list = [];
     for (let i = 0; i < salaries.length; i++) {
       const start = salaries[i];
       const isLast = i === salaries.length - 1;
       const end = isLast ? today : shiftDays(salaries[i + 1], -1);
-      list.push({ id: `${start}|${end}`, label: isLast ? `الدورة الحالية (${fmtDate(start)})` : `دورة ${fmtDate(start)}`, start, end });
+      list.push({
+        id: `${start}|${end}`,
+        label: isLast ? `الدورة الحالية (${fmtDate(start)})` : `دورة ${fmtDate(start)}`,
+        start,
+        end,
+        isClosed: !isLast
+      });
     }
     return list.reverse();
   }
@@ -595,10 +609,14 @@ select:focus {
     const prevCycle = cycles[idx + 1] || null;
     const cur = summarizeCycle(cycle, allTxs);
     const prev = prevCycle ? summarizeCycle(prevCycle, allTxs) : null;
+    const isClosed = Boolean(cycle.isClosed);
 
     $("cycle-meta").textContent = `الفترة: ${fmtDate(cycle.start)} ← ${fmtDate(cycle.end)}`;
+    $("cycle-status").textContent = isClosed ? "دورة مقفولة (مرجع)" : "دورة جارية";
+    $("cycle-status").className = isClosed ? "badge badge-warn" : "badge";
     $("cycle-days").textContent = `${cur.days} يوم`;
 
+    const debtNet = cur.debtIn - cur.debtOut;
     const savingsPct = cur.totalIn > 0 ? (cur.net / cur.totalIn) * 100 : 0;
     const depletionDay = cur.opsBurn > 0 ? Math.max(1, Math.round(cur.totalIn / cur.opsBurn)) : cur.days;
 
@@ -606,9 +624,9 @@ select:focus {
       <div class="stat-card"><span class="stat-label">📥 إجمالي الدخل</span><span class="stat-value num good">${money(cur.totalIn)}</span></div>
       <div class="stat-card"><span class="stat-label">🧾 مصروف تشغيلي (بدون ديون)</span><span class="stat-value num bad">${money(cur.opsExpense)}</span></div>
       <div class="stat-card"><span class="stat-label">✈️ حوالات خارجية</span><span class="stat-value num warn">${money(cur.transfers)}</span></div>
-      <div class="stat-card"><span class="stat-label">🔥 معدل الصرف التشغيلي</span><span class="stat-value num">${money(cur.opsBurn)} / يوم</span></div>
+      <div class="stat-card"><span class="stat-label">🤝 حركة الديون (خروج/دخول)</span><span class="stat-value num purple">${money(cur.debtOut)} / ${money(cur.debtIn)}</span></div>
       <div class="stat-card"><span class="stat-label">🛡️ الصافي / نسبة الادخار</span><span class="stat-value num ${cur.net >= 0 ? "good" : "bad"}">${money(cur.net)} (${savingsPct.toFixed(1)}%)</span></div>
-      <div class="stat-card"><span class="stat-label">⚡ نفاد افتراضي (تشغيلي)</span><span class="stat-value num sky">اليوم الـ ${depletionDay}</span></div>
+      <div class="stat-card"><span class="stat-label">🔥 معدل التشغيلي / نفاد افتراضي</span><span class="stat-value num sky">${money(cur.opsBurn)}/يوم • يوم ${depletionDay}</span></div>
     `;
 
     // ملخص الدورة القديمة
@@ -624,10 +642,15 @@ select:focus {
       $("prev-cycle-box").innerHTML = `
         <div class="item-card num">
           <div class="row"><strong>${esc(prevCycle.label)}</strong><span class="badge">${prev.days} يوم</span></div>
-          <div class="row muted"><span>دخل: <strong>${money(prev.totalIn)}</strong></span><span>تشغيلي: <strong class="bad">${money(prev.opsExpense)}</strong></span><span>صافي: <strong class="${prev.net >= 0 ? "good" : "bad"}">${money(prev.net)}</strong></span></div>
+          <div class="row muted">
+            <span>دخل: <strong>${money(prev.totalIn)}</strong></span>
+            <span>تشغيلي: <strong class="bad">${money(prev.opsExpense)}</strong></span>
+            <span>حوالات: <strong class="warn">${money(prev.transfers)}</strong></span>
+            <span>صافي: <strong class="${prev.net >= 0 ? "good" : "bad"}">${money(prev.net)}</strong></span>
+          </div>
           ${topCat ? `<div class="muted">أكبر متهم في الدورة السابقة: <strong>${esc(topCat[0])}</strong> (${money(topCat[1])})</div>` : ""}
           <div class="divider row muted">
-            <span>فرق التشغيلي عن السابقة: <strong class="${diffOps <= 0 ? "good" : "bad"}">${diffOps >= 0 ? "+" : ""}${money(diffOps)}</strong></span>
+            <span>فرق التشغيلي: <strong class="${diffOps <= 0 ? "good" : "bad"}">${diffOps >= 0 ? "+" : ""}${money(diffOps)}</strong></span>
             <span>فرق الصافي: <strong class="${diffNet >= 0 ? "good" : "bad"}">${diffNet >= 0 ? "+" : ""}${money(diffNet)}</strong></span>
           </div>
         </div>
@@ -640,8 +663,9 @@ select:focus {
     const avgIncome = cycles.slice(0, 4).reduce((s, c) => s + summarizeCycle(c, allTxs).income, 0) / Math.max(1, Math.min(4, cycles.length));
     const targets = getTargets();
     const estBudget = avgIncome > 0 ? avgIncome : cur.income;
-    const remDays = Math.max(1, 30 - cur.days);
-    const safeDailyCap = Math.max(0, (estBudget * ((targets.fixed + targets.regular + targets.personal) / 100) - cur.opsExpense) / remDays);
+    const remDays = isClosed ? 0 : Math.max(1, 30 - cur.days);
+    const budgetPool = estBudget * ((targets.fixed + targets.regular + targets.personal) / 100);
+    const safeDailyCap = isClosed ? 0 : Math.max(0, (budgetPool - cur.opsExpense) / remDays);
 
     $("next-plan-box").innerHTML = `
       <div class="item-card num">
@@ -652,7 +676,7 @@ select:focus {
           <span>شخصية (${targets.personal}%): <strong>${money(estBudget * targets.personal / 100)}</strong></span>
         </div>
         <div class="divider row muted">
-          <span>سقف يومي مقترح لباقي 30 يوم: <strong class="good">${money(safeDailyCap)} / يوم</strong></span>
+          <span>${isClosed ? "السقف اليومي: <strong>مقفولة (دورة منتهية)</strong>" : `سقف يومي مقترح (${remDays} يوم): <strong class="good">${money(safeDailyCap)} / يوم</strong>`}</span>
           <span>حوالات مستهدفة (${targets.transfer}%): <strong class="warn">${money(estBudget * targets.transfer / 100)}</strong></span>
         </div>
       </div>
@@ -720,7 +744,7 @@ select:focus {
       return barCard(WEEKDAYS_AR[i], `${money(avg)} / يوم`, (avg / wdMax) * 100, "var(--amber-val)", `إجمالي اليوم: <strong class="num">${money(wdSum[i])}</strong>`);
     }).join("");
 
-    // تحليلات متقدمة: 80/20 + التذبذب + التسريبات
+    // تحليلات متقدمة
     const expRows = cur.rows.filter(x => x.type === "expense");
     const catSorted = Object.entries(expRows.reduce((m, x) => {
       const c = x.category || "أخرى";
@@ -786,24 +810,41 @@ select:focus {
         `<div class="row divider num"><span class="muted">أفضل تكلفة: <strong class="good">${best.toFixed(3)}</strong></span><span class="muted">آخر حوالة: <strong class="warn">${last.toFixed(3)}</strong></span></div>`
       : `<div class="muted">لا توجد حوالات مسجلة.</div>`;
 
-    // ملاحظات ذكية + نص واتساب
+    // فحص التوازن والملاحظات الذكية
+    const expectedNet = cur.totalIn - cur.totalOut;
+    const reconDiff = cur.net - expectedNet;
     const notes = [];
-    notes.push(cur.net >= 0 ? `✅ الدورة الحالية تحقق فائضاً ${money(cur.net)}.` : `⚠️ عجز نقدي في الدورة الحالية قدره ${money(Math.abs(cur.net))}.`);
-    if (peakEntry) notes.push(`🏔️ أعلى يوم صرف كان ${fmtDate(peakEntry[0])} بقيمة ${money(peakEntry[1])}.`);
-    notes.push(`🕊️ سجلت ${zeroDays} أيام صفرية من أصل ${cur.days} يوم.`);
-    if (owed.length) notes.push(`🤝 إجمالي الديون المستحقة عليك ${money(owed.reduce((s, [, v]) => s + v, 0))}.`);
-    $("insights-box").innerHTML = notes.map(n => `<div class="insight num">${n}</div>`).join("");
+    notes.push({
+      warn: cur.net < 0,
+      text: cur.net >= 0 ? `✅ الدورة تحقق فائضاً ${money(cur.net)}.` : `⚠️ عجز نقدي في الدورة قدره ${money(Math.abs(cur.net))} (تأثير الديون الصافي: ${debtNet >= 0 ? "+" : ""}${money(debtNet)}).`
+    });
+    if (Math.abs(reconDiff) > 0.005) {
+      notes.push({ warn: true, text: `🔎 تنبيه فحص بيانات: فرق غير مفسّر قدره ${money(Math.abs(reconDiff))} بين الدخل والخروج.` });
+    }
+    if (peakEntry) {
+      notes.push({ warn: false, text: `🏔️ أعلى يوم صرف كان ${fmtDate(peakEntry[0])} بقيمة ${money(peakEntry[1])} مقابل ${zeroDays} أيام صفرية.` });
+    }
+    if (owed.length) {
+      notes.push({ warn: false, text: `🤝 إجمالي الديون المستحقة عليك ${money(owed.reduce((s, [, v]) => s + v, 0))}.` });
+    }
+    $("insights-box").innerHTML = notes.map(n => `<div class="insight num ${n.warn ? "insight-warn" : ""}">${esc(n.text)}</div>`).join("");
 
-    latestReportText = [
-      `📊 ملخص ${cycle.label} (${fmtDate(cycle.start)} ← ${fmtDate(cycle.end)})`,
+    // نص الواتساب المقفول
+    const lines = [
+      `📊 ملخص ${cycle.label} (${fmtDate(cycle.start)} ← ${fmtDate(cycle.end)})${isClosed ? " [مقفولة]" : ""}`,
       `• الدخل: ${money(cur.totalIn)}`,
       `• المصروف التشغيلي: ${money(cur.opsExpense)} (${money(cur.opsBurn)}/يوم)`,
       `• الحوالات: ${money(cur.transfers)}`,
+      `• حركة الديون: خروج ${money(cur.debtOut)} | دخول ${money(cur.debtIn)}`,
       `• الصافي: ${money(cur.net)}`,
       `• الأيام الصفرية: ${zeroDays}/${cur.days}`,
       `• التوقع (30 يوم): ${money(realNet)}`,
-      `• سقف مقترح لباقي الدورة: ${money(safeDailyCap)}/يوم`
-    ].join("\n");
+      `• السقف المقترح: ${isClosed ? "مقفولة (مرجع فقط)" : `${money(safeDailyCap)}/يوم`}`
+    ];
+    if (Math.abs(reconDiff) > 0.005) {
+      lines.push(`• تنبيه فحص بيانات: فرق ${money(Math.abs(reconDiff))}`);
+    }
+    latestReportText = lines.join("\n");
   }
 
   async function init() {
