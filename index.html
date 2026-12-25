@@ -149,6 +149,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
   <div class="header-actions">
     <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="تبديل المظهر"><span id="theme-toggle-icon">🌙</span> <span id="theme-toggle-text">داكن</span></button>
     <span class="pill" id="hdr-pill">الكويت · د.ك</span>
+    <button type="button" class="theme-toggle-btn" onclick="switchMainView('backup')" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
   </div>
 </header>
 
@@ -399,7 +400,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
   <button type="button" id="nav-dashboard" class="nav-btn active" onclick="switchMainView('dashboard')"><span>🏠</span><span>الرئيسية</span></button>
   <a href="reports.html" class="nav-btn"><span>📜</span><span>التقارير</span></a>
   <a href="analytics.html" class="nav-btn"><span>📈</span><span>التحليل</span></a>
-  <button type="button" id="nav-backup" class="nav-btn" onclick="switchMainView('backup')"><span>⚙️</span><span>الإعدادات</span></button>
 </nav>
 </div>
 
