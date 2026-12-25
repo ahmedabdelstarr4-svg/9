@@ -7,46 +7,27 @@
 <title>التحليل المالي الشامل — النظام المالي الشخصي</title>
 <style>
 :root[data-theme="dark"] {
-  --bg-main: #050806;
-  --bg-app: #090d0b;
-  --bg-card: #0e1612;
-  --bg-card-hover: #14201a;
-  --bg-input: #0a110d;
-  --header-bg: #070c09;
-  --emerald-neon: #10b981;
-  --emerald-glow: rgba(16, 185, 129, 0.35);
+  --bg-main: #050806; --bg-app: #090d0b; --bg-card: #0e1612;
+  --bg-card-hover: #14201a; --bg-input: #0a110d; --header-bg: #070c09;
+  --emerald-neon: #10b981; --emerald-glow: rgba(16, 185, 129, 0.35);
   --border-neon: rgba(16, 185, 129, 0.22);
-  --green-val: #34d399;
-  --red-val: #fb7185;
-  --amber-val: #fbbf24;
-  --sky-val: #38bdf8;
-  --purple-val: #c084fc;
-  --ink: #f8fafc;
-  --ink-muted: #94a3b8;
+  --green-val: #34d399; --red-val: #fb7185; --amber-val: #fbbf24;
+  --sky-val: #38bdf8; --purple-val: #c084fc;
+  --ink: #f8fafc; --ink-muted: #94a3b8;
   --border-subtle: rgba(255, 255, 255, 0.07);
   --shadow-neon: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(16, 185, 129, 0.14);
 }
 :root[data-theme="light"] {
-  --bg-main: #f1f5f9;
-  --bg-app: #ffffff;
-  --bg-card: #f8fafc;
-  --bg-card-hover: #f1f5f9;
-  --bg-input: #ffffff;
-  --header-bg: #0f172a;
-  --emerald-neon: #059669;
-  --emerald-glow: rgba(5, 150, 105, 0.2);
+  --bg-main: #f1f5f9; --bg-app: #ffffff; --bg-card: #f8fafc;
+  --bg-card-hover: #f1f5f9; --bg-input: #ffffff; --header-bg: #0f172a;
+  --emerald-neon: #059669; --emerald-glow: rgba(5, 150, 105, 0.2);
   --border-neon: rgba(5, 150, 105, 0.25);
-  --green-val: #059669;
-  --red-val: #e11d48;
-  --amber-val: #d97706;
-  --sky-val: #0284c7;
-  --purple-val: #7c3aed;
-  --ink: #0f172a;
-  --ink-muted: #64748b;
+  --green-val: #059669; --red-val: #e11d48; --amber-val: #d97706;
+  --sky-val: #0284c7; --purple-val: #7c3aed;
+  --ink: #0f172a; --ink-muted: #64748b;
   --border-subtle: #e2e8f0;
   --shadow-neon: 0 12px 28px rgba(5, 150, 105, 0.12);
 }
-
 *, *::before, *::after {
   box-sizing: border-box;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
@@ -58,12 +39,9 @@ html, body {
 }
 body { padding: 10px; display: flex; justify-content: center; align-items: flex-start; }
 .app {
-  width: 100%; max-width: 480px;
-  background: var(--bg-app);
-  border: 1px solid var(--border-neon);
-  border-radius: 24px;
-  box-shadow: var(--shadow-neon);
-  overflow: hidden; padding-bottom: 20px;
+  width: 100%; max-width: 480px; background: var(--bg-app);
+  border: 1px solid var(--border-neon); border-radius: 24px;
+  box-shadow: var(--shadow-neon); overflow: hidden; padding-bottom: 20px;
 }
 @media (min-width: 640px) { .app { max-width: 640px; } }
 
@@ -90,13 +68,14 @@ body { padding: 10px; display: flex; justify-content: center; align-items: flex-
   font-size: 12.5px; font-weight: 900;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
+.panel[hidden] { display: none !important; }
 
 label { display: block; font-size: 11px; font-weight: 800; color: var(--ink-muted); margin-bottom: 4px; }
 select, input[type="text"] {
-  width: 100%; padding: 9px 11px;
-  border-radius: 12px; border: 1px solid var(--border-subtle);
-  background: var(--bg-input); color: var(--ink);
-  font-size: 12px; font-weight: 800; outline: none; font-family: inherit;
+  width: 100%; padding: 9px 11px; border-radius: 12px;
+  border: 1px solid var(--border-subtle); background: var(--bg-input);
+  color: var(--ink); font-size: 12px; font-weight: 800;
+  outline: none; font-family: inherit;
 }
 select:focus, input[type="text"]:focus {
   border-color: var(--emerald-neon); box-shadow: 0 0 0 3px var(--emerald-glow);
@@ -147,6 +126,18 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
   background: rgba(251, 191, 36, 0.14); color: var(--amber-val);
   border-color: rgba(251, 191, 36, 0.35);
 }
+.badge-sky {
+  background: rgba(56, 189, 248, 0.14); color: var(--sky-val);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+.badge-bad {
+  background: rgba(251, 113, 133, 0.14); color: var(--red-val);
+  border-color: rgba(251, 113, 133, 0.35);
+}
+.badge-purple {
+  background: rgba(192, 132, 252, 0.14); color: var(--purple-val);
+  border-color: rgba(192, 132, 252, 0.35);
+}
 .track { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
 .bar { height: 100%; width: 0; border-radius: 999px; transition: width 0.3s ease; }
 .muted { font-size: 10.5px; color: var(--ink-muted); font-weight: 700; }
@@ -182,8 +173,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
     rgba(148,163,184,0.08) 25%,
     rgba(148,163,184,0.18) 50%,
     rgba(148,163,184,0.08) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
+  background-size: 200% 100%; animation: shimmer 1.4s infinite;
   border-radius: 10px; height: 40px;
 }
 @keyframes shimmer {
@@ -200,6 +190,22 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
 }
 .filter-chip button {
   all: unset; cursor: pointer; font-weight: 900; color: inherit; padding: 0 2px;
+}
+
+.analysis-mode-banner {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 12px; padding: 7px 11px;
+  font-size: 11px; font-weight: 800; color: var(--sky-val);
+}
+.analysis-mode-banner.warn {
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.3); color: var(--amber-val);
+}
+.analysis-mode-banner.emerald {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: var(--border-neon); color: var(--emerald-neon);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -234,22 +240,22 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
 
     <section class="panel">
       <div class="panel-title">
-        <span class="sky">🔎 فلتر ملخص الدورة</span>
+        <span class="sky">🔎 فلتر وتحليل ذكي</span>
         <button type="button" class="btn btn-ghost" id="clear-filters" aria-label="مسح كل الفلاتر">✕ مسح</button>
       </div>
       <div class="grid2">
         <div>
-          <label for="f-type">نوع الحركة</label>
+          <label for="f-type">نوع الحركة (يغيّر التحليل)</label>
           <select id="f-type">
-            <option value="">الكل</option>
-            <option value="income">دخل</option>
-            <option value="expense">مصروف</option>
-            <option value="transfer">حوالة خارجية</option>
-            <option value="debt">دين</option>
+            <option value="">🌟 الكل (شامل)</option>
+            <option value="expense">🧾 مصروف</option>
+            <option value="income">💰 دخل</option>
+            <option value="debt">🤝 دين</option>
+            <option value="transfer">✈️ حوالة</option>
           </select>
         </div>
         <div>
-          <label for="f-budget">التصنيف</label>
+          <label for="f-budget">التصنيف (فلتر إضافي)</label>
           <select id="f-budget">
             <option value="">الكل</option>
             <option value="fixed">ثابتة</option>
@@ -275,7 +281,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
         </div>
       </div>
       <div id="filter-chips" class="row" style="gap:4px"></div>
-      <div id="filter-summary" class="muted num"></div>
+      <div id="filter-summary"></div>
     </section>
 
     <section class="panel">
@@ -286,35 +292,35 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
       <div class="grid2" id="kpi-grid"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="sec-prev">
       <div class="panel-title">
         <span class="sky">⏪ ملخص الدورة القديمة ومقارنتها</span>
       </div>
       <div class="stack" id="prev-cycle-box"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="sec-plan">
       <div class="panel-title">
         <span class="emerald">🧭 خطة الدورة الجديدة (هنعمل إيه؟)</span>
       </div>
       <div class="stack" id="next-plan-box"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="sec-forecast">
       <div class="panel-title">
         <span class="purple">🔮 التوقع والسيناريوهات</span>
       </div>
       <div class="grid3" id="forecast-box"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="sec-boxes">
       <div class="panel-title">
         <span>🎯 أداء الصناديق والنسب</span>
       </div>
       <div class="stack" id="boxes-box"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="sec-time">
       <div class="panel-title">
         <span class="warn">⏱️ الذروة، الأيام الصفرية، وخريطة الأسبوع</span>
       </div>
@@ -322,21 +328,21 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
       <div class="stack" id="weekday-box"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="sec-advanced">
       <div class="panel-title">
-        <span class="sky">🔬 تحليلات متقدمة (80/20، التذبذب، والتسريبات)</span>
+        <span class="sky" id="advanced-title">🔬 تحليلات متقدمة</span>
       </div>
       <div class="stack" id="advanced-box"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="sec-debts">
       <div class="panel-title">
         <span class="bad">🤝 الديون (قسم مستقل)</span>
       </div>
       <div class="stack" id="debts-box"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="sec-transfers">
       <div class="panel-title">
         <span class="warn">✈️ حوالات مصر وتكلفة الألف</span>
       </div>
@@ -365,6 +371,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
   const FALLBACK_TX_KEY = "pf_transactions_fallback";
   const LAST_CYCLE_KEY = "pf_last_cycle_idx";
   const FILTERS_KEY = "pf_filters_v1";
+  const EMERGENCY_TARGET_MONTHS = 6;
 
   const BUDGET_ITEMS = [
     { key: "fixed", label: "المصروفات الثابتة", icon: "📌" },
@@ -372,15 +379,17 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
     { key: "personal", label: "المشتريات الشخصية والنثريات", icon: "🛍️" },
     { key: "transfer", label: "التحويلات الخارجية", icon: "✈️" },
     { key: "debt", label: "تسديد الديون", icon: "🤝" },
-    { key: "emergency", label: "صندوق الأمان والطوارئ", icon: "🛡️", isDynamic: true }
+    { key: "emergency", label: "صندوق الطوارئ", icon: "🛡️", isDynamic: true }
   ];
   const BUDGET_MAP = Object.fromEntries(BUDGET_ITEMS.map(b => [b.key, b]));
   const WEEKDAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   const WEEKDAY_ORDER = [6, 0, 1, 2, 3, 4, 5];
+  const TYPE_LABELS = { income: "دخل", expense: "مصروف", transfer: "حوالة", debt: "دين", internal_transfer: "تحويل داخلي" };
 
   let allTxs = [];
   let latestReportText = "";
   let currentCycles = [];
+  let currentIdx = 0;
   const filters = { type: "", budget: "", range: "all", search: "" };
 
   const $ = id => document.getElementById(id);
@@ -435,8 +444,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
     const saved = localStorage.getItem(THEME_KEY);
     let mode = saved === "light" || saved === "dark" ? saved : null;
     if (!mode) {
-      mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
-        ? "light" : "dark";
+      mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     }
     document.documentElement.setAttribute("data-theme", mode);
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -480,10 +488,8 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
     try {
       const p = JSON.parse(localStorage.getItem(TARGET_PCT_KEY) || "{}");
       return {
-        fixed: Number(p.fixed) || 30,
-        regular: Number(p.regular) || 30,
-        personal: Number(p.personal) || 10,
-        transfer: Number(p.transfer) || 20,
+        fixed: Number(p.fixed) || 30, regular: Number(p.regular) || 30,
+        personal: Number(p.personal) || 10, transfer: Number(p.transfer) || 20,
         debt: Number(p.debt) || 0
       };
     } catch (_) {
@@ -532,9 +538,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
 
   function buildCycles(txs) {
     const today = todayISO();
-    const salaryDates = txs
-      .filter(x => x.type === "income" && x.isSalaryBase)
-      .map(x => x.date).sort();
+    const salaryDates = txs.filter(x => x.type === "income" && x.isSalaryBase).map(x => x.date).sort();
     const salaries = [...new Set(salaryDates)];
     if (salaries.length !== salaryDates.length) {
       console.warn("[buildCycles] تواريخ رواتب مكررة:", salaryDates);
@@ -609,16 +613,19 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
         filters.search = saved.search || "";
       }
     } catch (_) {}
-    if ($("f-type")) $("f-type").value = filters.type;
-    if ($("f-budget")) $("f-budget").value = filters.budget;
-    if ($("f-range")) $("f-range").value = filters.range;
-    if ($("f-search")) $("f-search").value = filters.search;
+    syncUIWithFilters();
   }
   function saveFilters() {
     try { localStorage.setItem(FILTERS_KEY, JSON.stringify(filters)); } catch (_) {}
   }
   function isFilterActive() {
     return Boolean(filters.type || filters.budget || filters.range !== "all" || filters.search);
+  }
+  function syncUIWithFilters() {
+    if ($("f-type")) $("f-type").value = filters.type;
+    if ($("f-budget")) $("f-budget").value = filters.budget;
+    if ($("f-range")) $("f-range").value = filters.range;
+    if ($("f-search")) $("f-search").value = filters.search;
   }
 
   function applyFilters(cycle, txs) {
@@ -645,38 +652,28 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
     const box = $("filter-chips");
     if (!box) return;
     const chips = [];
-    if (filters.type) chips.push({ key: "type", label: `النوع: ${({income:"دخل",expense:"مصروف",transfer:"حوالة",debt:"دين"})[filters.type] || filters.type}` });
-    if (filters.budget) chips.push({ key: "budget", label: `التصنيف: ${(BUDGET_MAP[filters.budget]?.label) || filters.budget}` });
+    if (filters.type) chips.push({ key: "type", label: `النوع: ${TYPE_LABELS[filters.type] || filters.type}` });
+    if (filters.budget) chips.push({ key: "budget", label: `التصنيف: ${BUDGET_MAP[filters.budget]?.label || filters.budget}` });
     if (filters.range !== "all") chips.push({ key: "range", label: `الفترة: آخر ${filters.range} يوم` });
     if (filters.search) chips.push({ key: "search", label: `بحث: "${filters.search}"` });
     box.innerHTML = chips.map(c =>
-      `<span class="filter-chip">${esc(c.label)}<button type="button" data-clear="${c.key}" aria-label="مسح الفلتر">✕</button></span>`
+      `<span class="filter-chip">${esc(c.label)}<button type="button" data-clear="${c.key}" aria-label="مسح">✕</button></span>`
     ).join("");
     box.querySelectorAll("button[data-clear]").forEach(btn => {
       btn.addEventListener("click", () => {
         const k = btn.getAttribute("data-clear");
         filters[k] = k === "range" ? "all" : "";
-        syncUIWithFilters();
-        saveFilters();
-        rerender();
+        syncUIWithFilters(); saveFilters(); rerender();
       });
     });
-  }
-  function syncUIWithFilters() {
-    if ($("f-type")) $("f-type").value = filters.type;
-    if ($("f-budget")) $("f-budget").value = filters.budget;
-    if ($("f-range")) $("f-range").value = filters.range;
-    if ($("f-search")) $("f-search").value = filters.search;
   }
 
   function exportCSV(cycle) {
     const rows = [["التاريخ", "النوع", "التصنيف", "المبلغ", "ملاحظة"]];
     allTxs.filter(x => inCycle(x, cycle)).forEach(x => {
-      rows.push([x.date, x.type, x.category || "", realAmount(x).toFixed(3), x.note || ""]);
+      rows.push([x.date, TYPE_LABELS[x.type] || x.type, x.category || "", realAmount(x).toFixed(3), x.note || ""]);
     });
-    const csv = "\uFEFF" + rows.map(r =>
-      r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")
-    ).join("\n");
+    const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -686,6 +683,261 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
     showToast("تم تصدير CSV");
   }
 
+  // ================= ANALYSIS FUNCTIONS =================
+  function setSectionVisibility(map) {
+    Object.entries(map).forEach(([id, visible]) => {
+      const el = $(id);
+      if (el) el.hidden = !visible;
+    });
+  }
+
+  function renderModeBanner(text, tone = "sky") {
+    const cls = tone === "warn" ? "warn" : tone === "emerald" ? "emerald" : "";
+    return `<span class="analysis-mode-banner ${cls}">🔬 ${esc(text)}</span>`;
+  }
+
+  function computeEmergencyFund() {
+    // رصيد تراكمي تقديري = مجموع الفوائض (net > 0) من كل الدورات
+    let cumulative = 0;
+    currentCycles.forEach(c => {
+      const s = summarizeCycle(c, allTxs);
+      cumulative += Math.max(0, s.net);
+    });
+    // متوسط المصروف الشهري (تشغيلي) لآخر 3 دورات
+    const recent = currentCycles.slice(0, 3).map(c => summarizeCycle(c, allTxs));
+    const opsSum = recent.reduce((s, x) => s + x.opsExpense, 0);
+    const avgMonthlyOps = recent.length ? opsSum / recent.length : 0;
+    return { balance: cumulative, avgMonthlyOps };
+  }
+
+  function renderExpenseAnalysis(cur, cycle) {
+    const expRows = cur.rows.filter(x => x.type === "expense");
+    const catSorted = Object.entries(expRows.reduce((m, x) => {
+      const c = x.category || "أخرى";
+      m[c] = (m[c] || 0) + realAmount(x);
+      return m;
+    }, {})).sort((a, b) => b[1] - a[1]);
+
+    let acc = 0, paretoCount = 0;
+    for (const [, v] of catSorted) {
+      if (cur.opsExpense <= 0) break;
+      acc += v; paretoCount += 1;
+      if (acc / cur.opsExpense >= 0.8) break;
+    }
+    const dailyMap = {};
+    expRows.forEach(x => { dailyMap[x.date] = (dailyMap[x.date] || 0) + realAmount(x); });
+    const peakEntry = Object.entries(dailyMap).sort((a, b) => b[1] - a[1])[0];
+    const activeDays = Object.keys(dailyMap).length;
+    const zeroDays = Math.max(0, cur.days - activeDays);
+
+    const dayVals = Array.from({ length: cur.days }, (_, d) => dailyMap[shiftDays(cycle.start, d)] || 0);
+    const mean = dayVals.reduce((s, v) => s + v, 0) / Math.max(1, dayVals.length);
+    const variance = dayVals.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, dayVals.length);
+    const cv = mean > 0 ? (Math.sqrt(variance) / mean) * 100 : 0;
+    const microSum = expRows.filter(x => realAmount(x) > 0 && realAmount(x) <= 5).reduce((s, x) => s + realAmount(x), 0);
+
+    $("advanced-title").textContent = "🧾 تحليلات المصروفات";
+    $("advanced-box").innerHTML = `
+      <div class="item-card num">
+        <div class="row"><strong>📊 قاعدة باريتو (80/20)</strong><span class="badge sky">${paretoCount} من ${catSorted.length || 1}</span></div>
+        <div class="muted">أعلى ${paretoCount} تصنيفات تستحوذ على ~80% من المصروف التشغيلي.</div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>📈 مؤشر التذبذب (CV)</strong><span class="badge purple">${cv.toFixed(0)}%</span></div>
+        <div class="muted">${cv > 110 ? "صرفك موجات حادة." : "إيقاع صرفك متقارب."}</div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>🔍 كشف التسريبات (≤ 5 د.ك)</strong><span class="badge warn">${money(microSum)}</span></div>
+        <div class="muted">إجمالي النثريات الصغيرة.</div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>🏔️ يوم الذروة</strong><span class="badge badge-bad">${peakEntry ? `${fmtDate(peakEntry[0])} (${money(peakEntry[1])})` : "—"}</span></div>
+        <div class="muted">الأيام الصفرية: <strong>${zeroDays}/${cur.days}</strong></div>
+      </div>
+    `;
+  }
+
+  function renderIncomeAnalysis(cur, cycle) {
+    const rows = cur.rows.filter(x => x.type === "income");
+    const total = rows.reduce((s, x) => s + realAmount(x), 0);
+    const avg = rows.length ? total / rows.length : 0;
+    const catMap = {};
+    rows.forEach(x => {
+      const c = x.category || "دخل آخر";
+      catMap[c] = (catMap[c] || 0) + realAmount(x);
+    });
+    const cats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+    const maxEntry = rows.slice().sort((a, b) => realAmount(b) - realAmount(a))[0];
+
+    const dayMap = {};
+    rows.forEach(x => { dayMap[x.date] = (dayMap[x.date] || 0) + realAmount(x); });
+    const dayVals = Object.values(dayMap);
+    const mean = dayVals.length ? total / dayVals.length : 0;
+    const variance = dayVals.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, dayVals.length);
+    const cv = mean > 0 ? (Math.sqrt(variance) / mean) * 100 : 0;
+
+    $("advanced-title").textContent = "💰 تحليلات الدخل";
+    $("advanced-box").innerHTML = `
+      <div class="item-card num">
+        <div class="row"><strong>💰 إجمالي الدخل</strong><span class="badge emerald">${money(total)}</span></div>
+        <div class="row muted">
+          <span>عدد الحركات: <strong>${rows.length}</strong></span>
+          <span>متوسط الدفعة: <strong>${money(avg)}</strong></span>
+        </div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>🏆 أكبر مصدر دخل</strong><span class="badge sky">${maxEntry ? esc(maxEntry.category || "دخل") : "—"}</span></div>
+        <div class="muted">${maxEntry ? `القيمة: <strong>${money(realAmount(maxEntry))}</strong> بتاريخ ${fmtDate(maxEntry.date)}` : "لا يوجد"}</div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>📊 توزيع مصادر الدخل</strong></div>
+        ${cats.length
+          ? cats.map(([c, v]) => barCard(
+              esc(c), `${((v / total) * 100).toFixed(0)}%`, (v / total) * 100,
+              "var(--emerald-neon)", `<strong>${money(v)}</strong>`
+            )).join("")
+          : `<div class="muted">لا يوجد</div>`}
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>📈 انتظام الدخل (CV)</strong><span class="badge purple">${cv.toFixed(0)}%</span></div>
+        <div class="muted">${cv > 80 ? "الدخل متذبذب — قد يكون هناك دخل غير منتظم." : "الدخل منتظم نسبياً."}</div>
+      </div>
+    `;
+  }
+
+  function renderDebtAnalysis(cur, cycle) {
+    const rows = cur.rows.filter(x => x.type === "debt");
+    const balances = {};
+    rows.forEach(x => {
+      const p = x.person || "غير محدد";
+      const imp = debtImpact(x);
+      balances[p] = (balances[p] || 0) + (imp.owed - imp.due);
+    });
+    const owed = Object.entries(balances).filter(([, v]) => v > 0.001).sort((a, b) => b[1] - a[1]);
+    const due = Object.entries(balances).filter(([, v]) => v < -0.001).sort((a, b) => a[1] - b[1]);
+    const totalOwed = owed.reduce((s, [, v]) => s + v, 0);
+    const totalDue = due.reduce((s, [, v]) => s + Math.abs(v), 0);
+    const borrowed = rows.filter(x => debtImpact(x).cash > 0).reduce((s, x) => s + realAmount(x), 0);
+    const repaid = rows.filter(x => debtImpact(x).cash < 0).reduce((s, x) => s + realAmount(x), 0);
+
+    $("advanced-title").textContent = "🤝 تحليلات الديون";
+    $("advanced-box").innerHTML = `
+      <div class="item-card num">
+        <div class="row"><strong>💸 حركة الديون</strong><span class="badge badge-purple">${rows.length} حركة</span></div>
+        <div class="row muted">
+          <span>اقتراض/استلام: <strong class="good">${money(borrowed)}</strong></span>
+          <span>سداد/إقراض: <strong class="bad">${money(repaid)}</strong></span>
+          <span>الصافي: <strong class="${borrowed - repaid >= 0 ? "good" : "bad"}">${money(borrowed - repaid)}</strong></span>
+        </div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>🔴 أكبر دائن (عليك)</strong></div>
+        ${owed.length
+          ? owed.slice(0, 5).map(([n, v]) => `<div class="row muted"><span>${esc(n)}</span><strong class="bad">${money(v)}</strong></div>`).join("")
+          : `<div class="muted">لا يوجد</div>`}
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>🟢 أكبر مدين (ليك)</strong></div>
+        ${due.length
+          ? due.slice(0, 5).map(([n, v]) => `<div class="row muted"><span>${esc(n)}</span><strong class="good">${money(Math.abs(v))}</strong></div>`).join("")
+          : `<div class="muted">لا يوجد</div>`}
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>📊 صافي المركز</strong><span class="badge ${totalDue >= totalOwed ? "emerald" : "badge-warn"}">${totalDue >= totalOwed ? "دائن" : "مدين"}</span></div>
+        <div class="muted">لك: <strong class="good">${money(totalDue)}</strong> • عليك: <strong class="bad">${money(totalOwed)}</strong> • الصافي: <strong class="${totalDue - totalOwed >= 0 ? "good" : "bad"}">${money(totalDue - totalOwed)}</strong></div>
+      </div>
+    `;
+  }
+
+  function renderTransferAnalysis(cur, cycle) {
+    const rows = cur.rows.filter(x => x.type === "transfer");
+    const rates = rows.map(x => {
+      const egp = (x.beneficiaries || []).reduce((s, b) => s + (Number(b.egp) || 0), 0);
+      const kwd = realAmount(x);
+      return { date: x.date, egp, kwd, rate: egp > 0 ? (kwd / egp) * 1000 : 0, beneficiaries: x.beneficiaries || [] };
+    }).filter(r => r.rate > 0);
+
+    const totalEgp = rates.reduce((s, r) => s + r.egp, 0);
+    const totalKwd = rates.reduce((s, r) => s + r.kwd, 0);
+    const best = rates.length ? Math.min(...rates.map(r => r.rate)) : 0;
+    const worst = rates.length ? Math.max(...rates.map(r => r.rate)) : 0;
+    const avg = rates.length ? rates.reduce((s, r) => s + r.rate, 0) / rates.length : 0;
+
+    const benMap = {};
+    rates.forEach(r => {
+      r.beneficiaries.forEach(b => {
+        const n = b.name || "غير محدد";
+        benMap[n] = (benMap[n] || 0) + (Number(b.egp) || 0);
+      });
+    });
+    const bens = Object.entries(benMap).sort((a, b) => b[1] - a[1]);
+
+    $("advanced-title").textContent = "✈️ تحليلات الحوالات";
+    $("advanced-box").innerHTML = `
+      <div class="item-card num">
+        <div class="row"><strong>✈️ إجمالي الحوالات</strong><span class="badge warn">${rates.length} حوالة</span></div>
+        <div class="row muted">
+          <span>بالدينار: <strong>${money(totalKwd)}</strong></span>
+          <span>بالجنيه: <strong>${totalEgp.toLocaleString("en-US")} ج.م</strong></span>
+        </div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>💱 تحليل تكلفة الألف</strong></div>
+        <div class="row muted">
+          <span>أفضل: <strong class="good">${best.toFixed(3)}</strong></span>
+          <span>المتوسط: <strong class="warn">${avg.toFixed(3)}</strong></span>
+          <span>الأسوأ: <strong class="bad">${worst.toFixed(3)}</strong></span>
+        </div>
+        <div class="muted">${best > 0 ? `لو حولت بنفس إجمالي الجنيه بأفضل سعر، هتوفر <strong class="good">${money((avg - best) * totalEgp / 1000)}</strong>.` : ""}</div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>👥 توزيع المستفيدين</strong></div>
+        ${bens.length
+          ? bens.map(([n, v]) => `<div class="row muted"><span>${esc(n)}</span><strong>${v.toLocaleString("en-US")} ج.م</strong></div>`).join("")
+          : `<div class="muted">لا يوجد</div>`}
+      </div>
+    `;
+  }
+
+  function renderCombinedAnalysis(cur, cycle) {
+    // الوضع الشامل: يعرض ملخص كل الأنواع
+    const expRows = cur.rows.filter(x => x.type === "expense");
+    const incRows = cur.rows.filter(x => x.type === "income");
+    const debtRows = cur.rows.filter(x => x.type === "debt");
+    const trRows = cur.rows.filter(x => x.type === "transfer");
+    const dailyMap = {};
+    expRows.forEach(x => { dailyMap[x.date] = (dailyMap[x.date] || 0) + realAmount(x); });
+    const dayVals = Array.from({ length: cur.days }, (_, d) => dailyMap[shiftDays(cycle.start, d)] || 0);
+    const mean = dayVals.reduce((s, v) => s + v, 0) / Math.max(1, dayVals.length);
+    const variance = dayVals.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, dayVals.length);
+    const cv = mean > 0 ? (Math.sqrt(variance) / mean) * 100 : 0;
+    const microSum = expRows.filter(x => realAmount(x) > 0 && realAmount(x) <= 5).reduce((s, x) => s + realAmount(x), 0);
+
+    $("advanced-title").textContent = "🔬 تحليلات متقدمة (شامل)";
+    $("advanced-box").innerHTML = `
+      <div class="item-card num">
+        <div class="row"><strong>📊 نظرة شاملة على الأنواع</strong></div>
+        <div class="row muted">
+          <span>🧾 مصروفات: <strong>${expRows.length}</strong> (${money(cur.opsExpense)})</span>
+          <span>💰 دخل: <strong>${incRows.length}</strong> (${money(cur.income)})</span>
+        </div>
+        <div class="row muted">
+          <span>✈️ حوالات: <strong>${trRows.length}</strong> (${money(cur.transfers)})</span>
+          <span>🤝 ديون: <strong>${debtRows.length}</strong></span>
+        </div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>📈 تذبذب المصروف (CV)</strong><span class="badge purple">${cv.toFixed(0)}%</span></div>
+        <div class="muted">${cv > 110 ? "صرفك موجات حادة." : "إيقاع صرفك متقارب."}</div>
+      </div>
+      <div class="item-card num">
+        <div class="row"><strong>🔍 كشف التسريبات (≤ 5 د.ك)</strong><span class="badge warn">${money(microSum)}</span></div>
+        <div class="muted">إجمالي النثريات الصغيرة.</div>
+      </div>
+    `;
+  }
+
+  // ================= RENDER ALL =================
   function renderAll(cycles, idx) {
     const cycle = cycles[idx];
     if (!cycle) return;
@@ -704,18 +956,27 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
     $("cycle-status").className = isClosed ? "badge badge-warn" : "badge";
     $("cycle-days").textContent = `${cur.days} يوم`;
 
-    // ملخص الفلتر
+    // ملخص الفلتر (بـ banner واعي)
+    const filterMode = filters.type || "all";
     const fs = $("filter-summary");
     if (isFilterActive()) {
-      fs.innerHTML = `🔎 <strong>${cur.rows.length}</strong> حركة مطابقة • صافي: <strong class="${cur.net >= 0 ? "good" : "bad"}">${money(cur.net)}</strong>`;
+      let bannerText = "";
+      if (filterMode === "income") bannerText = "وضع تحليل الدخل — التحليلات مخصصة للدخل";
+      else if (filterMode === "debt") bannerText = "وضع تحليل الديون — التحليلات مخصصة للديون";
+      else if (filterMode === "transfer") bannerText = "وضع تحليل الحوالات — التحليلات مخصصة للحوالات";
+      else if (filterMode === "expense") bannerText = "وضع تحليل المصروفات — التحليلات مخصصة للمصروفات";
+      else bannerText = "فلتر جزئي نشط — بعض التحليلات قد تتأثر";
+      fs.innerHTML = `<div class="row" style="gap:6px;margin-bottom:4px">
+        ${renderModeBanner(bannerText, filterMode === "all" ? "warn" : "sky")}
+        <span class="muted num">${cur.rows.length} حركة • صافي: <strong class="${cur.net >= 0 ? "good" : "bad"}">${money(cur.net)}</strong></span>
+      </div>`;
     } else {
-      fs.textContent = `إجمالي حركات الدورة: ${cur.rows.length}`;
+      fs.innerHTML = renderModeBanner("الوضع الشامل — كل التحليلات متاحة", "emerald");
     }
     renderFilterChips();
 
     const debtNet = cur.debtIn - cur.debtOut;
     const savingsPct = cur.totalIn > 0 ? (cur.net / cur.totalIn) * 100 : 0;
-
     const depletionDay = cur.opsBurn > 0
       ? (cur.totalIn <= 0 ? 0 : Math.max(1, Math.round(cur.totalIn / cur.opsBurn)))
       : cur.days;
@@ -732,7 +993,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
       <div class="stat-card"><span class="stat-label">🔥 معدل التشغيلي / نفاد افتراضي</span><span class="stat-value num sky">${money(cur.opsBurn)}/يوم • ${depletionHTML}</span></div>
     `;
 
-    // الدورة السابقة (بدون فلتر)
+    // الدورة السابقة
     if (prev) {
       const diffOps = cur.opsExpense - prev.opsExpense;
       const diffNet = cur.net - prev.net;
@@ -751,7 +1012,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
             <span>حوالات: <strong class="warn">${money(prev.transfers)}</strong></span>
             <span>صافي: <strong class="${prev.net >= 0 ? "good" : "bad"}">${money(prev.net)}</strong></span>
           </div>
-          ${topCat ? `<div class="muted">أكبر متهم في الدورة السابقة: <strong>${esc(topCat[0])}</strong> (${money(topCat[1])})</div>` : ""}
+          ${topCat ? `<div class="muted">أكبر متهم: <strong>${esc(topCat[0])}</strong> (${money(topCat[1])})</div>` : ""}
           <div class="divider row muted">
             <span>فرق التشغيلي: <strong class="${diffOps <= 0 ? "good" : "bad"}">${diffOps >= 0 ? "+" : ""}${money(diffOps)}</strong></span>
             <span>فرق الصافي: <strong class="${diffNet >= 0 ? "good" : "bad"}">${diffNet >= 0 ? "+" : ""}${money(diffNet)}</strong></span>
@@ -762,13 +1023,12 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
       $("prev-cycle-box").innerHTML = `<div class="muted">لا توجد دورة سابقة للمقارنة.</div>`;
     }
 
-    // خطة الدورة الجديدة — استبعاد الدورات الصفرية من المتوسط
+    // خطة الدورة الجديدة
     const recentSummaries = cycles.slice(0, 4).map(c => summarizeCycle(c, allTxs));
     const incomeCycles = recentSummaries.filter(s => s.income > 0);
     const avgIncome = incomeCycles.length
       ? incomeCycles.reduce((s, x) => s + x.income, 0) / incomeCycles.length
       : cur.income;
-
     const targets = getTargets();
     const estBudget = avgIncome > 0 ? avgIncome : cur.income;
     const remDays = isClosed ? 0 : Math.max(1, 30 - cur.days);
@@ -784,7 +1044,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
           <span>شخصية (${targets.personal}%): <strong>${money(estBudget * targets.personal / 100)}</strong></span>
         </div>
         <div class="divider row muted">
-          <span>${isClosed ? "السقف اليومي: <strong>مقفولة (دورة منتهية)</strong>" : `سقف يومي مقترح (${remDays} يوم): <strong class="good">${money(safeDailyCap)} / يوم</strong>`}</span>
+          <span>${isClosed ? "السقف اليومي: <strong>مقفولة</strong>" : `سقف يومي مقترح (${remDays} يوم): <strong class="good">${money(safeDailyCap)} / يوم</strong>`}</span>
           <span>حوالات مستهدفة (${targets.transfer}%): <strong class="warn">${money(estBudget * targets.transfer / 100)}</strong></span>
         </div>
       </div>
@@ -796,12 +1056,12 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
     const pesNet = cur.totalIn - (cur.opsExpense * 1.15 + cur.transfers + cur.debtOut);
 
     $("forecast-box").innerHTML = `
-      <div class="stat-card"><span class="stat-label">🟢 متفائل (-15% تشغيلي)</span><span class="stat-value num ${optNet >= 0 ? "good" : "bad"}">${money(optNet)}</span></div>
-      <div class="stat-card"><span class="stat-label">🔵 واقعي (إسقاط 30 يوم)</span><span class="stat-value num ${realNet >= 0 ? "good" : "bad"}">${money(realNet)}</span></div>
-      <div class="stat-card"><span class="stat-label">🔴 متشائم (+15% تشغيلي)</span><span class="stat-value num ${pesNet >= 0 ? "good" : "bad"}">${money(pesNet)}</span></div>
+      <div class="stat-card"><span class="stat-label">🟢 متفائل (-15%)</span><span class="stat-value num ${optNet >= 0 ? "good" : "bad"}">${money(optNet)}</span></div>
+      <div class="stat-card"><span class="stat-label">🔵 واقعي (30 يوم)</span><span class="stat-value num ${realNet >= 0 ? "good" : "bad"}">${money(realNet)}</span></div>
+      <div class="stat-card"><span class="stat-label">🔴 متشائم (+15%)</span><span class="stat-value num ${pesNet >= 0 ? "good" : "bad"}">${money(pesNet)}</span></div>
     `;
 
-    // الصناديق
+    // الصناديق + صندوق الطوارئ التراكمي
     const baseKeys = ["fixed", "regular", "personal", "transfer", "debt"];
     let baseMaxSum = 0, surplusSum = 0;
     const baseVals = {};
@@ -812,11 +1072,30 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
       baseMaxSum += max;
       surplusSum += (max - spent);
     });
+    const ef = computeEmergencyFund();
+    const emergencyCoverage = ef.avgMonthlyOps > 0 ? ef.balance / ef.avgMonthlyOps : 0;
+    const emergencyTarget = ef.avgMonthlyOps * EMERGENCY_TARGET_MONTHS;
+
     $("boxes-box").innerHTML = BUDGET_ITEMS.map(b => {
-      const max = b.isDynamic ? Math.max(0, cur.totalIn - baseMaxSum) + Math.max(0, surplusSum) : baseVals[b.key].max;
-      const spent = b.isDynamic
-        ? cur.rows.filter(x => getBudgetKey(x) === "emergency").reduce((s, x) => s + realAmount(x), 0)
-        : baseVals[b.key].spent;
+      if (b.isDynamic) {
+        const pct = emergencyTarget > 0 ? Math.min(100, (emergencyCoverage / EMERGENCY_TARGET_MONTHS) * 100) : 0;
+        const color = emergencyCoverage >= EMERGENCY_TARGET_MONTHS ? "var(--emerald-neon)"
+          : emergencyCoverage >= 3 ? "var(--amber-val)" : "var(--red-val)";
+        const label = emergencyCoverage >= EMERGENCY_TARGET_MONTHS ? "✅ آمن"
+          : emergencyCoverage >= 3 ? "⚠️ متوسط" : "🔴 ضعيف";
+        return barCard(
+          `🛡️ صندوق الطوارئ (تقديري)`,
+          `${emergencyCoverage.toFixed(1)} شهر`,
+          pct, color,
+          `<div class="row num">
+            <span>الرصيد التراكمي: <strong class="good">${money(ef.balance)}</strong></span>
+            <span>التغطية: <strong>${emergencyCoverage.toFixed(1)} / ${EMERGENCY_TARGET_MONTHS} شهر</strong> ${label}</span>
+            <span>الهدف: <strong>${money(emergencyTarget)}</strong></span>
+          </div>
+          <div class="muted">تقديري = مجموع فوائض الدورات ÷ متوسط المصروف الشهري</div>`
+        );
+      }
+      const { max, spent } = baseVals[b.key];
       const pct = max > 0 ? Math.min(100, (spent / max) * 100) : (spent > 0 ? 100 : 0);
       const color = pct >= 100 ? "var(--red-val)" : pct >= 80 ? "var(--amber-val)" : "var(--emerald-neon)";
       return barCard(`${b.icon} ${esc(b.label)}`, `${pct.toFixed(0)}%`, pct, color,
@@ -836,7 +1115,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
 
     $("time-kpi-box").innerHTML = `
       <div class="stat-card"><span class="stat-label">🏔️ يوم الذروة</span><span class="stat-value num bad">${peakEntry ? `${fmtDate(peakEntry[0])} (${money(peakEntry[1])})` : "لا يوجد"}</span></div>
-      <div class="stat-card"><span class="stat-label">🕊️ أيام صفرية (بدون تشغيلي)</span><span class="stat-value num good">${zeroDays} يوم (${zeroPct.toFixed(0)}%)</span></div>
+      <div class="stat-card"><span class="stat-label">🕊️ أيام صفرية</span><span class="stat-value num good">${zeroDays} يوم (${zeroPct.toFixed(0)}%)</span></div>
     `;
 
     const wdSum = Array(7).fill(0), wdCnt = Array(7).fill(0);
@@ -853,43 +1132,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
         `إجمالي اليوم: <strong class="num">${money(wdSum[i])}</strong>`);
     }).join("");
 
-    // تحليلات متقدمة
-    const expRows = cur.rows.filter(x => x.type === "expense");
-    const catSorted = Object.entries(expRows.reduce((m, x) => {
-      const c = x.category || "أخرى";
-      m[c] = (m[c] || 0) + realAmount(x);
-      return m;
-    }, {})).sort((a, b) => b[1] - a[1]);
-
-    let acc = 0, paretoCount = 0;
-    for (const [, v] of catSorted) {
-      if (cur.opsExpense <= 0) break;
-      acc += v; paretoCount += 1;
-      if (acc / cur.opsExpense >= 0.8) break;
-    }
-
-    const dayVals = Array.from({ length: cur.days }, (_, d) => dailyMap[shiftDays(cycle.start, d)] || 0);
-    const mean = dayVals.reduce((s, v) => s + v, 0) / Math.max(1, dayVals.length);
-    const variance = dayVals.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, dayVals.length);
-    const cv = mean > 0 ? (Math.sqrt(variance) / mean) * 100 : 0;
-    const microSum = expRows.filter(x => realAmount(x) > 0 && realAmount(x) <= 5).reduce((s, x) => s + realAmount(x), 0);
-
-    $("advanced-box").innerHTML = `
-      <div class="item-card num">
-        <div class="row"><strong>قاعدة باريتو (80/20)</strong><span class="badge sky">${paretoCount} من ${catSorted.length || 1} تصنيفات</span></div>
-        <div class="muted">أعلى ${paretoCount} تصنيفات تستحوذ على حوالي 80% من مصروفك التشغيلي.</div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>مؤشر التذبذب (CV)</strong><span class="badge purple">${cv.toFixed(0)}%</span></div>
-        <div class="muted">${cv > 110 ? "صرفك موجات حادة (أيام صفرية وأيام مرتفعة)." : "إيقاع صرفك متقارب نسبياً."}</div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>كشف التسريبات (≤ 5 د.ك)</strong><span class="badge warn">${money(microSum)}</span></div>
-        <div class="muted">إجمالي النثريات الصغيرة خلال الدورة.</div>
-      </div>
-    `;
-
-    // الديون
+    // الديون (القسم المستقل)
     const balances = {};
     allTxs.filter(x => x.type === "debt").forEach(x => {
       const p = x.person || "غير محدد";
@@ -905,7 +1148,7 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
       ${due.map(([n, v]) => `<div class="row muted num"><span>${esc(n)}</span><strong class="good">${money(Math.abs(v))}</strong></div>`).join("")}
     `;
 
-    // الحوالات
+    // الحوالات (القسم المستقل)
     const rates = allTxs.filter(x => x.type === "transfer")
       .sort((a, b) => a.date.localeCompare(b.date))
       .map(x => {
@@ -920,29 +1163,55 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
         `<div class="row divider num"><span class="muted">أفضل تكلفة: <strong class="good">${best.toFixed(3)}</strong></span><span class="muted">آخر حوالة: <strong class="warn">${last.toFixed(3)}</strong></span></div>`
       : `<div class="muted">لا توجد حوالات مسجلة.</div>`;
 
-    // فحص البيانات (حقيقي)
+    // 🎯 التحليل الواعي بالفلتر — الأقسام المرئية + المحتوى
+    const mode = filters.type || "all";
+    const visibility = {
+      "sec-prev": mode === "all" || mode === "expense",
+      "sec-plan": mode === "all" || mode === "expense",
+      "sec-forecast": mode === "all" || mode === "expense",
+      "sec-boxes": mode === "all" || mode === "expense",
+      "sec-time": mode === "all" || mode === "expense",
+      "sec-advanced": true,
+      "sec-debts": mode === "all" || mode === "debt",
+      "sec-transfers": mode === "all" || mode === "transfer"
+    };
+    setSectionVisibility(visibility);
+
+    if (mode === "income") {
+      renderIncomeAnalysis(cur, cycle);
+    } else if (mode === "debt") {
+      renderDebtAnalysis(cur, cycle);
+    } else if (mode === "transfer") {
+      renderTransferAnalysis(cur, cycle);
+    } else if (mode === "expense") {
+      renderExpenseAnalysis(cur, cycle);
+    } else {
+      renderCombinedAnalysis(cur, cycle);
+    }
+
+    // ملاحظات ذكية + فحص البيانات
     const reconDiff = cur.net - cur.sumRows;
     const notes = [];
     notes.push({
       warn: cur.net < 0,
       text: cur.net >= 0
         ? `✅ الدورة تحقق فائضاً ${money(cur.net)}.`
-        : `⚠️ عجز نقدي في الدورة قدره ${money(Math.abs(cur.net))} (تأثير الديون الصافي: ${debtNet >= 0 ? "+" : ""}${money(debtNet)}).`
+        : `⚠️ عجز نقدي قدره ${money(Math.abs(cur.net))} (تأثير الديون الصافي: ${debtNet >= 0 ? "+" : ""}${money(debtNet)}).`
     });
     if (Math.abs(reconDiff) > 0.005) {
-      notes.push({
-        warn: true,
-        text: `🔎 تنبيه فحص بيانات: فرق غير مفسّر قدره ${money(Math.abs(reconDiff))} — قد يكون هناك نوع حركة غير معروف.`
-      });
+      notes.push({ warn: true, text: `🔎 تنبيه فحص بيانات: فرق غير مفسّر ${money(Math.abs(reconDiff))} — قد يكون هناك نوع حركة غير معروف.` });
     }
     if (peakEntry) {
-      notes.push({ warn: false, text: `🏔️ أعلى يوم صرف كان ${fmtDate(peakEntry[0])} بقيمة ${money(peakEntry[1])} مقابل ${zeroDays} أيام صفرية.` });
+      notes.push({ warn: false, text: `🏔️ أعلى يوم صرف: ${fmtDate(peakEntry[0])} (${money(peakEntry[1])}) مقابل ${zeroDays} أيام صفرية.` });
     }
     if (owed.length) {
       notes.push({ warn: false, text: `🤝 إجمالي الديون المستحقة عليك ${money(owed.reduce((s, [, v]) => s + v, 0))}.` });
     }
+    if (emergencyCoverage < 3 && ef.avgMonthlyOps > 0) {
+      notes.push({ warn: true, text: `🛡️ صندوق الطوارئ تقديري ${emergencyCoverage.toFixed(1)} شهر فقط — أقل من الحد الآمن (3 شهور).` });
+    }
     if (isFilterActive()) {
-      notes.push({ warn: false, text: `🔎 الفلتر نشط — الملخص الحالي يعكس ${cur.rows.length} حركة فقط.` });
+      notes.push({ warn: false, text: `🔎 الفلتر نشط — الملخص يعكس ${cur.rows.length} حركة (${mode === "all" ? "فلتر جزئي" : "وضع تحليل " + TYPE_LABELS[mode]}).` });
     }
     $("insights-box").innerHTML = notes.map(n =>
       `<div class="insight num ${n.warn ? "insight-warn" : ""}">${esc(n.text)}</div>`
@@ -959,16 +1228,14 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
       `• الصافي: ${money(cur.net)}`,
       `• الأيام الصفرية: ${zeroDays}/${cur.days}`,
       `• التوقع (30 يوم): ${money(realNet)}`,
-      `• السقف المقترح: ${isClosed ? "مقفولة (مرجع فقط)" : `${money(safeDailyCap)}/يوم`}`
+      `• السقف المقترح: ${isClosed ? "مقفولة (مرجع)" : `${money(safeDailyCap)}/يوم`}`,
+      `• صندوق الطوارئ (تقديري): ${money(ef.balance)} (${emergencyCoverage.toFixed(1)} شهر)`
     ].filter(Boolean);
     if (Math.abs(reconDiff) > 0.005) {
       lines.push(`• تنبيه فحص بيانات: فرق ${money(Math.abs(reconDiff))}`);
     }
     latestReportText = lines.join("\n");
   }
-
-  // ------- state for current render -------
-  let currentIdx = 0;
 
   function rerender() {
     if (!currentCycles.length) return;
@@ -1005,7 +1272,6 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
       exportCSV(currentCycles[currentIdx]);
     });
 
-    // Skeleton قبل التحميل
     const kpi = $("kpi-grid");
     if (kpi) kpi.innerHTML = Array(6).fill('<div class="skeleton"></div>').join("");
 
@@ -1018,7 +1284,6 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
       `<option value="${i}">${esc(c.label)} [${fmtDate(c.start)} ← ${fmtDate(c.end)}]</option>`
     ).join("");
 
-    // استرجاع آخر دورة
     const savedIdx = Number(localStorage.getItem(LAST_CYCLE_KEY));
     if (!Number.isNaN(savedIdx) && savedIdx >= 0 && savedIdx < currentCycles.length) {
       currentIdx = savedIdx;
@@ -1035,7 +1300,6 @@ input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
     };
     sel.addEventListener("change", sync);
 
-    // الفلاتر
     const updateFilters = debounce(() => {
       filters.type = $("f-type").value;
       filters.budget = $("f-budget").value;
