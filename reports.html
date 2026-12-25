@@ -379,11 +379,11 @@ async function confirmDeleteTransaction(){
   }catch(err){console.error(err);closeDeleteModal();showToast("تعذر حذف الحركة");}
 }
 
-function openSettlementModal(person,netAmount){
+function openSettlementModal(person,netAmount,targetTxId=null){
   const absNet=Math.abs(safeNum(netAmount));
   if(absNet<0.001)return showToast("الحساب متوازن بالفعل ولا يحتاج تسوية");
   const direction=netAmount>0?"creditor":"debtor";
-  pendingSettlementMeta={person:person||"تسوية عامة",net:netAmount,direction};
+  pendingSettlementMeta={person:person||"تسوية عامة",net:netAmount,direction,targetTxId};
   const info=$("settlement-modal-info");
   if(info){
     info.innerHTML=`الطرف: <strong>${escapeHTML(pendingSettlementMeta.person)}</strong><br>الوضع الحالي: <strong style="color:${netAmount>0?"var(--red-val)":"var(--green-val)"}">${netAmount>0?"دين عليك":"دين ليك"} (${money(absNet)})</strong><br><small class="small">سيتم تسجيل قيد تسوية رضائية غير نقدي لإقفال الفارق دون تغيير الكاش أو البنك.</small>`;
@@ -392,6 +392,15 @@ function openSettlementModal(person,netAmount){
   if($("settlement-notes"))$("settlement-notes").value=`تسوية بالتراضي — ${pendingSettlementMeta.person}`;
   openModal("settlement-modal","settlement-amount");
 }
+
+function openSettlementForTx(id){
+  const rec=cachedReportRecords.find(x=>x&&String(x.id)===String(id));
+  if(!rec||rec.type!=="debt")return showToast("التسوية متاحة لحركات الديون فقط");
+  const n=normalizeDebtTx(rec)||{amount:safeNum(rec.amount),debtDirection:"debtor",person:rec.person||"غير محدد"};
+  const signedNet=n.debtDirection==="debtor"?safeNum(n.amount):-safeNum(n.amount);
+  openSettlementModal(n.person||rec.person||"تسوية عامة",signedNet,rec.id);
+}
+
 function closeSettlementModal(){pendingSettlementMeta=null;closeModal("settlement-modal");}
 
 async function confirmAmicableSettlement(){
@@ -410,6 +419,7 @@ async function confirmAmicableSettlement(){
     account:"outside",
     date:todayISO(),
     isSettlement:true,
+    settledTxId:pendingSettlementMeta.targetTxId||null,
     notes
   };
   try{
@@ -691,13 +701,10 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
   const net=stats.net;
   const netLabel=Math.abs(net)<0.001?"متوازن (0.000 د.ك)":(net>0?`${money(net)} (دين عليك)`:`${money(-net)} (دين ليك)`);
   const netColor=Math.abs(net)<0.001?"var(--ink-muted)":(net>0?"var(--red-val)":"var(--green-val)");
-  const settleBtnHTML=Math.abs(net)>=0.001
-    ?`<button type="button" class="btn btn-amber action-btn-mini" data-settle-person="${escapeHTML(beneficiaryVal!=="all"?beneficiaryVal:"تسوية عامة")}" data-settle-net="${net}">🤝 تسوية بالتراضي</button>`
-    :"";
 
   if(beneficiaryVal!=="all"){
     panel.innerHTML=`
-      <div class="row-between"><div style="font-weight:900;color:var(--emerald-neon);font-size:12px">📌 صافي الحساب النهائي — ${escapeHTML(beneficiaryVal)}</div>${settleBtnHTML}</div>
+      <div style="font-weight:900;color:var(--emerald-neon);font-size:12px">📌 صافي الحساب النهائي — ${escapeHTML(beneficiaryVal)}</div>
       <div class="row-between" style="border-bottom:1px dashed var(--border-subtle);padding-bottom:6px">
         <span>⚖️ <strong>صافي الحساب النهائي</strong>:</span>
         <strong style="font-size:14px;color:${netColor}">${netLabel}${faded(net,orig.net)}</strong>
@@ -706,9 +713,6 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
       <div class="row-between small"><span>📤 إجمالي الدين اللي ليك:</span><strong style="color:var(--green-val)">${money(stats.totalDue)}</strong></div>
       ${stats.nonCashTotal>0?`<div class="row-between small"><span>📌 منها التزامات / تسويات غير نقدية:</span><strong style="color:var(--amber-val)">${money(stats.nonCashTotal)}</strong></div>`:""}
     `;
-    panel.querySelector("[data-settle-person]")?.addEventListener("click",e=>{
-      openSettlementModal(e.currentTarget.dataset.settlePerson,Number(e.currentTarget.dataset.settleNet));
-    });
     panel.classList.remove("hidden");
     return;
   }
@@ -717,12 +721,11 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
   const personRows=personEntries.map(p=>{
     const pNetLabel=Math.abs(p.net)<0.001?"متوازن":(p.net>0?`${money(p.net)} (دين عليك)`:`${money(-p.net)} (دين ليك)`);
     const pNetColor=Math.abs(p.net)<0.001?"var(--ink-muted)":(p.net>0?"var(--red-val)":"var(--green-val)");
-    const rowSettle=Math.abs(p.net)>=0.001?` <button type="button" class="btn btn-amber action-btn-mini" data-settle-person="${escapeHTML(p.name)}" data-settle-net="${p.net}" title="تسوية بالتراضي">🤝</button>`:"";
-    return `<tr><td><strong>${escapeHTML(p.name)}</strong></td><td class="amount">${money(p.owed)}</td><td class="amount">${money(p.due)}</td><td class="amount" style="color:${pNetColor};font-weight:900">${pNetLabel}${rowSettle}</td></tr>`;
+    return `<tr><td><strong>${escapeHTML(p.name)}</strong></td><td class="amount">${money(p.owed)}</td><td class="amount">${money(p.due)}</td><td class="amount" style="color:${pNetColor};font-weight:900">${pNetLabel}</td></tr>`;
   }).join("");
 
   panel.innerHTML=`
-    <div class="row-between"><div style="font-weight:900;color:var(--red-val);font-size:11.5px">📊 ملخص الديون والالتزامات (د.ك)</div>${settleBtnHTML}</div>
+    <div style="font-weight:900;color:var(--red-val);font-size:11.5px">📊 ملخص الديون والالتزامات (د.ك)</div>
     <div class="table-wrap" style="margin-top:4px"><table style="min-width:100%"><thead><tr><th>الطرف / الشخص</th><th class="amount">دين عليك</th><th class="amount">دين ليك</th><th class="amount">الصافي</th></tr></thead><tbody>${personRows||'<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:8px">لا توجد ديون</td></tr>'}</tbody></table></div>
     <div style="border-top:2px solid var(--red-val);padding-top:6px;margin-top:6px;display:flex;flex-direction:column;gap:4px">
       <div class="row-between"><span>📥 إجمالي الدين اللي عليك:</span><strong style="color:var(--red-val)">${money(stats.totalOwed)}${faded(stats.totalOwed,orig.totalOwed)}</strong></div>
@@ -731,11 +734,6 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
       <div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>⚖️ <strong>صافي الحساب النهائي العام</strong>:</span><strong style="font-size:14px;color:${netColor}">${netLabel}${faded(net,orig.net)}</strong></div>
     </div>
   `;
-  panel.querySelectorAll("[data-settle-person]").forEach(btn=>{
-    btn.addEventListener("click",e=>{
-      openSettlementModal(e.currentTarget.dataset.settlePerson,Number(e.currentTarget.dataset.settleNet));
-    });
-  });
   panel.classList.remove("hidden");
 }
 
@@ -1023,7 +1021,11 @@ async function generateReport(isRestoring=false){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-const rowActionsHTML=id=>`<div class="action-group"><button type="button" class="btn btn-soft action-btn-mini" onclick="openEditModal(this.dataset.id)" data-id="${escapeHTML(id)}" title="تعديل">✏️</button><button type="button" class="btn btn-muted action-btn-mini" onclick="openDeleteModal(this.dataset.id)" data-id="${escapeHTML(id)}" title="حذف">🗑️</button></div>`;
+const rowActionsHTML=(id,rec=null)=>{
+  const canSettle=rec&&rec.type==="debt"&&rec.debtType!=="agreement"&&Math.abs(safeNum(rec.amount))>=0.001;
+  const settleBtn=canSettle?`<button type="button" class="btn btn-amber action-btn-mini" onclick="openSettlementForTx(this.dataset.id)" data-id="${escapeHTML(id)}" title="تسوية بالتراضي">🤝</button>`:"";
+  return `<div class="action-group">${settleBtn}<button type="button" class="btn btn-soft action-btn-mini" onclick="openEditModal(this.dataset.id)" data-id="${escapeHTML(id)}" title="تعديل">✏️</button><button type="button" class="btn btn-muted action-btn-mini" onclick="openDeleteModal(this.dataset.id)" data-id="${escapeHTML(id)}" title="حذف">🗑️</button></div>`;
+};
 
 function renderReportTableRows(records){
   const body=$("report-table-body"),head=$("report-table-head"),typeVal=$("report-type").value;
@@ -1041,7 +1043,7 @@ function renderReportTableRows(records){
   const sorted=sortByDate(records,$("report-sort-order")?.value||"desc");
   let html="";
   sorted.forEach(x=>{
-    const amt=effectiveAmount(x,beneficiaryVal),acc=getAccountById(x.account||"cash_default").name,act=rowActionsHTML(x.id);
+    const amt=effectiveAmount(x,beneficiaryVal),acc=getAccountById(x.account||"cash_default").name,act=rowActionsHTML(x.id,x);
     const reconBadge=isReconciliationTx(x)?' <small style="color:var(--amber-val);font-weight:700">(تسوية)</small>':"";
     if(typeVal==="expense"){
       const bCat=getExpenseCat(x);
