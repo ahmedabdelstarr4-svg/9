@@ -52,205 +52,103 @@
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 html, body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
+  margin: 0; padding: 0; min-height: 100%;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg-main);
-  color: var(--ink);
-  overflow-x: hidden;
+  background: var(--bg-main); color: var(--ink); overflow-x: hidden;
 }
-body {
-  padding: 10px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-}
+body { padding: 10px; display: flex; justify-content: center; align-items: flex-start; }
 .app {
-  width: 100%;
-  max-width: 480px;
+  width: 100%; max-width: 480px;
   background: var(--bg-app);
   border: 1px solid var(--border-neon);
   border-radius: 24px;
   box-shadow: var(--shadow-neon);
-  overflow: hidden;
-  padding-bottom: 20px;
+  overflow: hidden; padding-bottom: 20px;
 }
-@media (min-width: 640px) {
-  .app { max-width: 640px; }
-}
+@media (min-width: 640px) { .app { max-width: 640px; } }
 
 .header {
-  background: var(--header-bg);
-  color: #f8fafc;
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  background: var(--header-bg); color: #f8fafc;
+  padding: 12px 14px; display: flex; align-items: center;
+  justify-content: space-between; gap: 8px;
   border-bottom: 1px solid var(--border-subtle);
 }
-.header-title {
-  font-size: 13.5px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
+.header-title { font-size: 13.5px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+.header-actions { display: flex; align-items: center; gap: 6px; }
 
-.content {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+.content { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .panel {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  background: var(--bg-card); border: 1px solid var(--border-subtle);
+  border-radius: 14px; padding: 12px;
+  display: flex; flex-direction: column; gap: 8px;
 }
 .panel-hero {
   background: linear-gradient(145deg, var(--bg-card) 0%, var(--bg-card-hover) 100%);
   border-color: var(--border-neon);
 }
 .panel-title {
-  font-size: 12.5px;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  font-size: 12.5px; font-weight: 900;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 
-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--ink-muted);
-  margin-bottom: 4px;
+label { display: block; font-size: 11px; font-weight: 800; color: var(--ink-muted); margin-bottom: 4px; }
+select, input[type="text"] {
+  width: 100%; padding: 9px 11px;
+  border-radius: 12px; border: 1px solid var(--border-subtle);
+  background: var(--bg-input); color: var(--ink);
+  font-size: 12px; font-weight: 800; outline: none; font-family: inherit;
 }
-select {
-  width: 100%;
-  padding: 9px 11px;
-  border-radius: 12px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-input);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 800;
-  outline: none;
+select:focus, input[type="text"]:focus {
+  border-color: var(--emerald-neon); box-shadow: 0 0 0 3px var(--emerald-glow);
 }
-select:focus {
-  border-color: var(--emerald-neon);
-  box-shadow: 0 0 0 3px var(--emerald-glow);
-}
+input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
 
 .btn {
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-size: 11px;
-  font-weight: 800;
-  color: #f8fafc;
-  background: rgba(255, 255, 255, 0.06);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 30px;
+  border: 1px solid var(--border-subtle); border-radius: 10px;
+  padding: 6px 10px; font-size: 11px; font-weight: 800;
+  color: #f8fafc; background: rgba(255, 255, 255, 0.06);
+  cursor: pointer; display: inline-flex; align-items: center;
+  justify-content: center; gap: 4px; min-height: 30px; font-family: inherit;
 }
-.btn:hover {
-  border-color: var(--border-neon);
-  background: rgba(16, 185, 129, 0.16);
-}
-.btn-accent {
-  background: linear-gradient(135deg, #10b981, #059669);
-  border-color: transparent;
-  color: #ffffff;
-}
+.btn:hover { border-color: var(--border-neon); background: rgba(16, 185, 129, 0.16); }
+.btn:focus-visible { outline: 2px solid var(--emerald-neon); outline-offset: 2px; }
+.btn-accent { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #ffffff; }
+.btn-ghost { background: transparent; color: var(--ink-muted); }
 
-.grid2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.grid3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-}
-@media (max-width: 460px) {
-  .grid3 { grid-template-columns: 1fr; }
-}
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+@media (max-width: 460px) { .grid3 { grid-template-columns: 1fr; } }
 
 .stat-card {
-  background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 9px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  background: var(--bg-input); border: 1px solid var(--border-subtle);
+  border-radius: 12px; padding: 9px 10px;
+  display: flex; flex-direction: column; gap: 3px;
 }
 .stat-card:hover { background: var(--bg-card-hover); }
+.stat-card.danger { border-color: var(--red-val); background: rgba(251, 113, 133, 0.08); }
 .stat-label { font-size: 10px; font-weight: 700; color: var(--ink-muted); }
 .stat-value { font-size: 12.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
 
 .stack { display: flex; flex-direction: column; gap: 7px; }
 .item-card {
-  background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 9px 11px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  background: var(--bg-input); border: 1px solid var(--border-subtle);
+  border-radius: 12px; padding: 9px 11px;
+  display: flex; flex-direction: column; gap: 5px;
 }
 .item-card:hover { background: var(--bg-card-hover); }
 
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .badge {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(16, 185, 129, 0.12);
-  color: var(--emerald-neon);
+  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12); color: var(--emerald-neon);
   border: 1px solid var(--border-neon);
 }
 .badge-warn {
-  background: rgba(251, 191, 36, 0.14);
-  color: var(--amber-val);
+  background: rgba(251, 191, 36, 0.14); color: var(--amber-val);
   border-color: rgba(251, 191, 36, 0.35);
 }
-.track {
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.18);
-  overflow: hidden;
-}
-.bar {
-  height: 100%;
-  width: 0;
-  border-radius: 999px;
-  transition: width 0.3s ease;
-}
+.track { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+.bar { height: 100%; width: 0; border-radius: 999px; transition: width 0.3s ease; }
 .muted { font-size: 10.5px; color: var(--ink-muted); font-weight: 700; }
 .good { color: var(--green-val); }
 .bad { color: var(--red-val); }
@@ -262,35 +160,51 @@ select:focus {
 .divider { border-top: 1px dashed var(--border-subtle); padding-top: 7px; margin-top: 4px; }
 
 .insight {
-  border-radius: 12px;
-  padding: 9px 11px;
-  font-size: 11px;
-  font-weight: 700;
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid var(--border-neon);
+  border-radius: 12px; padding: 9px 11px; font-size: 11px; font-weight: 700;
+  background: rgba(16, 185, 129, 0.08); border: 1px solid var(--border-neon);
 }
-.insight-warn {
-  background: rgba(251, 191, 36, 0.09);
-  border-color: rgba(251, 191, 36, 0.35);
-}
+.insight-warn { background: rgba(251, 191, 36, 0.09); border-color: rgba(251, 191, 36, 0.35); }
+
 .toast {
-  position: fixed;
-  bottom: 16px;
-  left: 50%;
+  position: fixed; bottom: 16px; left: 50%;
   transform: translateX(-50%) translateY(20px);
-  opacity: 0;
-  pointer-events: none;
-  background: var(--header-bg);
-  color: #f8fafc;
+  opacity: 0; pointer-events: none;
+  background: var(--header-bg); color: #f8fafc;
   border: 1px solid var(--emerald-neon);
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 11.5px;
-  font-weight: 800;
-  z-index: 99;
+  border-radius: 999px; padding: 8px 14px;
+  font-size: 11.5px; font-weight: 800; z-index: 99;
   transition: all 0.25s ease;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.skeleton {
+  background: linear-gradient(90deg,
+    rgba(148,163,184,0.08) 25%,
+    rgba(148,163,184,0.18) 50%,
+    rgba(148,163,184,0.08) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 10px; height: 40px;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.filter-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 800;
+  padding: 3px 8px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14); color: var(--sky-val);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.filter-chip button {
+  all: unset; cursor: pointer; font-weight: 900; color: inherit; padding: 0 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
 </style>
 </head>
 <body>
@@ -301,9 +215,10 @@ select:focus {
       <span>التحليل المالي الشامل</span>
     </div>
     <div class="header-actions">
-      <button type="button" class="btn" id="theme-toggle" title="تبديل الوضع">🌓</button>
-      <button type="button" class="btn btn-accent" id="copy-whatsapp">📲 واتساب</button>
-      <button type="button" class="btn" onclick="location.href='index.html'">← الرئيسية</button>
+      <button type="button" class="btn" id="theme-toggle" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع">🌓</button>
+      <button type="button" class="btn" id="export-csv" aria-label="تصدير الدورة كملف CSV" title="تصدير CSV">📤</button>
+      <button type="button" class="btn btn-accent" id="copy-whatsapp" aria-label="نسخ ملخص واتساب" title="نسخ ملخص واتساب">📲 واتساب</button>
+      <button type="button" class="btn" onclick="location.href='index.html'" aria-label="الرجوع للصفحة الرئيسية">← الرئيسية</button>
     </div>
   </header>
 
@@ -315,6 +230,52 @@ select:focus {
         <span id="cycle-meta" class="muted">—</span>
         <span id="cycle-status" class="badge">جاهز</span>
       </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span class="sky">🔎 فلتر ملخص الدورة</span>
+        <button type="button" class="btn btn-ghost" id="clear-filters" aria-label="مسح كل الفلاتر">✕ مسح</button>
+      </div>
+      <div class="grid2">
+        <div>
+          <label for="f-type">نوع الحركة</label>
+          <select id="f-type">
+            <option value="">الكل</option>
+            <option value="income">دخل</option>
+            <option value="expense">مصروف</option>
+            <option value="transfer">حوالة خارجية</option>
+            <option value="debt">دين</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-budget">التصنيف</label>
+          <select id="f-budget">
+            <option value="">الكل</option>
+            <option value="fixed">ثابتة</option>
+            <option value="regular">عادية</option>
+            <option value="personal">شخصية</option>
+            <option value="transfer">حوالات</option>
+            <option value="debt">ديون</option>
+            <option value="emergency">طوارئ</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-range">الفترة</label>
+          <select id="f-range">
+            <option value="all">كل الدورة</option>
+            <option value="7">آخر 7 أيام</option>
+            <option value="14">آخر 14 يوم</option>
+            <option value="30">آخر 30 يوم</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-search">بحث في الملاحظات</label>
+          <input type="text" id="f-search" placeholder="اكتب كلمة..." autocomplete="off">
+        </div>
+      </div>
+      <div id="filter-chips" class="row" style="gap:4px"></div>
+      <div id="filter-summary" class="muted num"></div>
     </section>
 
     <section class="panel">
@@ -391,7 +352,7 @@ select:focus {
   </main>
 </div>
 
-<div class="toast" id="toast">تم نسخ الملخص</div>
+<div class="toast" id="toast">تم</div>
 
 <script src="finance-core.js"></script>
 <script>
@@ -402,6 +363,8 @@ select:focus {
   const THEME_KEY = "pf_theme_mode";
   const TARGET_PCT_KEY = "pf_target_percentages";
   const FALLBACK_TX_KEY = "pf_transactions_fallback";
+  const LAST_CYCLE_KEY = "pf_last_cycle_idx";
+  const FILTERS_KEY = "pf_filters_v1";
 
   const BUDGET_ITEMS = [
     { key: "fixed", label: "المصروفات الثابتة", icon: "📌" },
@@ -417,19 +380,21 @@ select:focus {
 
   let allTxs = [];
   let latestReportText = "";
+  let currentCycles = [];
+  const filters = { type: "", budget: "", range: "all", search: "" };
 
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   function money(n) { return (Number(n) || 0).toFixed(3) + " د.ك"; }
   function normalizeISO(s) {
     if (!s) return "";
     const p = String(s).trim().split("-");
-    return p.length === 3 ? `${p[0].padStart(4, "0")}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}` : String(s);
+    return p.length === 3
+      ? `${p[0].padStart(4, "0")}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`
+      : String(s);
   }
   function todayISO() {
     const d = new Date();
@@ -461,10 +426,18 @@ select:focus {
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
   }
+  function debounce(fn, wait = 120) {
+    let t;
+    return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), wait); };
+  }
 
   function initTheme() {
     const saved = localStorage.getItem(THEME_KEY);
-    const mode = saved === "light" || saved === "dark" ? saved : "dark";
+    let mode = saved === "light" || saved === "dark" ? saved : null;
+    if (!mode) {
+      mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+        ? "light" : "dark";
+    }
     document.documentElement.setAttribute("data-theme", mode);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", mode === "dark" ? "#050806" : "#f1f5f9");
@@ -520,7 +493,9 @@ select:focus {
 
   function realAmount(tx) {
     if (!tx) return 0;
-    if (tx.type === "transfer" || tx.type === "internal_transfer") return Number(tx.totalKwd ?? tx.amount) || 0;
+    if (tx.type === "transfer" || tx.type === "internal_transfer") {
+      return Number(tx.totalKwd ?? tx.amount) || 0;
+    }
     return Number(tx.amount) || 0;
   }
 
@@ -529,10 +504,12 @@ select:focus {
       return window.FinanceCore.debtImpact(tx) || { cash: 0, owed: 0, due: 0 };
     }
     const a = Number(tx.amount) || 0;
-    if (tx.direction === "borrowed" || tx.mode === "borrow") return { cash: a, owed: a, due: 0 };
-    if (tx.direction === "repay_owed") return { cash: -a, owed: -a, due: 0 };
-    if (tx.direction === "lent" || tx.mode === "lend") return { cash: -a, owed: 0, due: a };
-    if (tx.direction === "collect_due") return { cash: a, owed: 0, due: -a };
+    const d = tx.direction, m = tx.mode;
+    if (d === "borrowed" || m === "borrow") return { cash: a, owed: a, due: 0 };
+    if (d === "repay_owed") return { cash: -a, owed: -a, due: 0 };
+    if (d === "lent" || m === "lend") return { cash: -a, owed: 0, due: a };
+    if (d === "collect_due") return { cash: a, owed: 0, due: -a };
+    console.warn("[debtImpact] اتجاه دين غير معروف:", { id: tx.id, direction: d, mode: m });
     return { cash: 0, owed: 0, due: 0 };
   }
 
@@ -541,7 +518,9 @@ select:focus {
     if (tx.type === "expense") {
       if (tx.budgetId && BUDGET_MAP[tx.budgetId]) return tx.budgetId;
       if (tx.isFixed) return "fixed";
-      if (tx.isPersonalPurchase || tx.category === "أدوات ومشتريات شخصية" || tx.category === "نثريات ومتفرقات") return "personal";
+      if (tx.isPersonalPurchase ||
+          tx.category === "أدوات ومشتريات شخصية" ||
+          tx.category === "نثريات ومتفرقات") return "personal";
       return "regular";
     }
     if (tx.type === "transfer") return "transfer";
@@ -553,7 +532,13 @@ select:focus {
 
   function buildCycles(txs) {
     const today = todayISO();
-    const salaries = [...new Set(txs.filter(x => x.type === "income" && x.isSalaryBase).map(x => x.date).sort())];
+    const salaryDates = txs
+      .filter(x => x.type === "income" && x.isSalaryBase)
+      .map(x => x.date).sort();
+    const salaries = [...new Set(salaryDates)];
+    if (salaries.length !== salaryDates.length) {
+      console.warn("[buildCycles] تواريخ رواتب مكررة:", salaryDates);
+    }
     if (!salaries.length) {
       const dates = txs.map(x => x.date).sort();
       const start = dates[0] || today;
@@ -567,9 +552,7 @@ select:focus {
       list.push({
         id: `${start}|${end}`,
         label: isLast ? `الدورة الحالية (${fmtDate(start)})` : `دورة ${fmtDate(start)}`,
-        start,
-        end,
-        isClosed: !isLast
+        start, end, isClosed: !isLast
       });
     }
     return list.reverse();
@@ -580,14 +563,26 @@ select:focus {
     const days = daysInclusive(cycle.start, cycle.end);
     const income = rows.filter(x => x.type === "income").reduce((s, x) => s + realAmount(x), 0);
     const opsExpense = rows.filter(x => x.type === "expense").reduce((s, x) => s + realAmount(x), 0);
-    const transfers = rows.filter(x => x.type === "transfer").reduce((s, x) => s + realAmount(x), 0);
+    const externalTransfers = rows.filter(x => x.type === "transfer").reduce((s, x) => s + realAmount(x), 0);
+    const internalTransfers = rows.filter(x => x.type === "internal_transfer").reduce((s, x) => s + realAmount(x), 0);
     const debtOut = rows.filter(x => x.type === "debt" && debtImpact(x).cash < 0).reduce((s, x) => s + realAmount(x), 0);
     const debtIn = rows.filter(x => x.type === "debt" && debtImpact(x).cash > 0).reduce((s, x) => s + realAmount(x), 0);
-    const totalOut = opsExpense + transfers + debtOut;
-    const totalIn = income + debtIn;
+    const totalOut = opsExpense + externalTransfers + debtOut;
+    const totalIn = income + debtIn + internalTransfers;
     const net = totalIn - totalOut;
     const opsBurn = opsExpense / days;
-    return { rows, days, income, opsExpense, transfers, debtOut, debtIn, totalOut, totalIn, net, opsBurn };
+    const sumRows = rows.reduce((s, x) => {
+      if (x.type === "income" || x.type === "internal_transfer") return s + realAmount(x);
+      if (x.type === "expense" || x.type === "transfer") return s - realAmount(x);
+      if (x.type === "debt") return s + debtImpact(x).cash;
+      console.warn("[summarizeCycle] نوع حركة غير معروف:", { id: x.id, type: x.type });
+      return s;
+    }, 0);
+    return {
+      rows, days, income, opsExpense,
+      transfers: externalTransfers, internalTransfers,
+      debtOut, debtIn, totalOut, totalIn, net, opsBurn, sumRows
+    };
   }
 
   function barCard(title, badgeText, pct, color, subHTML = "") {
@@ -604,10 +599,103 @@ select:focus {
     `;
   }
 
+  function loadFilters() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FILTERS_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        filters.type = saved.type || "";
+        filters.budget = saved.budget || "";
+        filters.range = saved.range || "all";
+        filters.search = saved.search || "";
+      }
+    } catch (_) {}
+    if ($("f-type")) $("f-type").value = filters.type;
+    if ($("f-budget")) $("f-budget").value = filters.budget;
+    if ($("f-range")) $("f-range").value = filters.range;
+    if ($("f-search")) $("f-search").value = filters.search;
+  }
+  function saveFilters() {
+    try { localStorage.setItem(FILTERS_KEY, JSON.stringify(filters)); } catch (_) {}
+  }
+  function isFilterActive() {
+    return Boolean(filters.type || filters.budget || filters.range !== "all" || filters.search);
+  }
+
+  function applyFilters(cycle, txs) {
+    let rows = txs.filter(x => inCycle(x, cycle));
+    if (filters.type) rows = rows.filter(x => x.type === filters.type);
+    if (filters.budget) rows = rows.filter(x => getBudgetKey(x) === filters.budget);
+    if (filters.range !== "all") {
+      const n = Number(filters.range);
+      const start = shiftDays(cycle.end, -n + 1);
+      rows = rows.filter(x => x.date >= start && x.date <= cycle.end);
+    }
+    if (filters.search) {
+      const q = filters.search.toLowerCase();
+      rows = rows.filter(x =>
+        (x.note || "").toLowerCase().includes(q) ||
+        (x.category || "").toLowerCase().includes(q) ||
+        (x.person || "").toLowerCase().includes(q)
+      );
+    }
+    return rows;
+  }
+
+  function renderFilterChips() {
+    const box = $("filter-chips");
+    if (!box) return;
+    const chips = [];
+    if (filters.type) chips.push({ key: "type", label: `النوع: ${({income:"دخل",expense:"مصروف",transfer:"حوالة",debt:"دين"})[filters.type] || filters.type}` });
+    if (filters.budget) chips.push({ key: "budget", label: `التصنيف: ${(BUDGET_MAP[filters.budget]?.label) || filters.budget}` });
+    if (filters.range !== "all") chips.push({ key: "range", label: `الفترة: آخر ${filters.range} يوم` });
+    if (filters.search) chips.push({ key: "search", label: `بحث: "${filters.search}"` });
+    box.innerHTML = chips.map(c =>
+      `<span class="filter-chip">${esc(c.label)}<button type="button" data-clear="${c.key}" aria-label="مسح الفلتر">✕</button></span>`
+    ).join("");
+    box.querySelectorAll("button[data-clear]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const k = btn.getAttribute("data-clear");
+        filters[k] = k === "range" ? "all" : "";
+        syncUIWithFilters();
+        saveFilters();
+        rerender();
+      });
+    });
+  }
+  function syncUIWithFilters() {
+    if ($("f-type")) $("f-type").value = filters.type;
+    if ($("f-budget")) $("f-budget").value = filters.budget;
+    if ($("f-range")) $("f-range").value = filters.range;
+    if ($("f-search")) $("f-search").value = filters.search;
+  }
+
+  function exportCSV(cycle) {
+    const rows = [["التاريخ", "النوع", "التصنيف", "المبلغ", "ملاحظة"]];
+    allTxs.filter(x => inCycle(x, cycle)).forEach(x => {
+      rows.push([x.date, x.type, x.category || "", realAmount(x).toFixed(3), x.note || ""]);
+    });
+    const csv = "\uFEFF" + rows.map(r =>
+      r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")
+    ).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `cycle-${cycle.start}_${cycle.end}.csv`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    showToast("تم تصدير CSV");
+  }
+
   function renderAll(cycles, idx) {
     const cycle = cycles[idx];
+    if (!cycle) return;
     const prevCycle = cycles[idx + 1] || null;
-    const cur = summarizeCycle(cycle, allTxs);
+
+    const filteredTxs = isFilterActive()
+      ? [...allTxs.filter(x => !inCycle(x, cycle)), ...applyFilters(cycle, allTxs)]
+      : allTxs;
+
+    const cur = summarizeCycle(cycle, filteredTxs);
     const prev = prevCycle ? summarizeCycle(prevCycle, allTxs) : null;
     const isClosed = Boolean(cycle.isClosed);
 
@@ -616,20 +704,35 @@ select:focus {
     $("cycle-status").className = isClosed ? "badge badge-warn" : "badge";
     $("cycle-days").textContent = `${cur.days} يوم`;
 
+    // ملخص الفلتر
+    const fs = $("filter-summary");
+    if (isFilterActive()) {
+      fs.innerHTML = `🔎 <strong>${cur.rows.length}</strong> حركة مطابقة • صافي: <strong class="${cur.net >= 0 ? "good" : "bad"}">${money(cur.net)}</strong>`;
+    } else {
+      fs.textContent = `إجمالي حركات الدورة: ${cur.rows.length}`;
+    }
+    renderFilterChips();
+
     const debtNet = cur.debtIn - cur.debtOut;
     const savingsPct = cur.totalIn > 0 ? (cur.net / cur.totalIn) * 100 : 0;
-    const depletionDay = cur.opsBurn > 0 ? Math.max(1, Math.round(cur.totalIn / cur.opsBurn)) : cur.days;
+
+    const depletionDay = cur.opsBurn > 0
+      ? (cur.totalIn <= 0 ? 0 : Math.max(1, Math.round(cur.totalIn / cur.opsBurn)))
+      : cur.days;
+    const depletionHTML = depletionDay === 0
+      ? '<span class="bad">نفد فوراً</span>'
+      : `يوم ${depletionDay}`;
 
     $("kpi-grid").innerHTML = `
       <div class="stat-card"><span class="stat-label">📥 إجمالي الدخل</span><span class="stat-value num good">${money(cur.totalIn)}</span></div>
       <div class="stat-card"><span class="stat-label">🧾 مصروف تشغيلي (بدون ديون)</span><span class="stat-value num bad">${money(cur.opsExpense)}</span></div>
       <div class="stat-card"><span class="stat-label">✈️ حوالات خارجية</span><span class="stat-value num warn">${money(cur.transfers)}</span></div>
       <div class="stat-card"><span class="stat-label">🤝 حركة الديون (خروج/دخول)</span><span class="stat-value num purple">${money(cur.debtOut)} / ${money(cur.debtIn)}</span></div>
-      <div class="stat-card"><span class="stat-label">🛡️ الصافي / نسبة الادخار</span><span class="stat-value num ${cur.net >= 0 ? "good" : "bad"}">${money(cur.net)} (${savingsPct.toFixed(1)}%)</span></div>
-      <div class="stat-card"><span class="stat-label">🔥 معدل التشغيلي / نفاد افتراضي</span><span class="stat-value num sky">${money(cur.opsBurn)}/يوم • يوم ${depletionDay}</span></div>
+      <div class="stat-card ${cur.net < 0 ? "danger" : ""}"><span class="stat-label">🛡️ الصافي / نسبة الادخار</span><span class="stat-value num ${cur.net >= 0 ? "good" : "bad"}">${money(cur.net)} (${savingsPct.toFixed(1)}%)</span></div>
+      <div class="stat-card"><span class="stat-label">🔥 معدل التشغيلي / نفاد افتراضي</span><span class="stat-value num sky">${money(cur.opsBurn)}/يوم • ${depletionHTML}</span></div>
     `;
 
-    // ملخص الدورة القديمة
+    // الدورة السابقة (بدون فلتر)
     if (prev) {
       const diffOps = cur.opsExpense - prev.opsExpense;
       const diffNet = cur.net - prev.net;
@@ -659,8 +762,13 @@ select:focus {
       $("prev-cycle-box").innerHTML = `<div class="muted">لا توجد دورة سابقة للمقارنة.</div>`;
     }
 
-    // خطة الدورة الجديدة
-    const avgIncome = cycles.slice(0, 4).reduce((s, c) => s + summarizeCycle(c, allTxs).income, 0) / Math.max(1, Math.min(4, cycles.length));
+    // خطة الدورة الجديدة — استبعاد الدورات الصفرية من المتوسط
+    const recentSummaries = cycles.slice(0, 4).map(c => summarizeCycle(c, allTxs));
+    const incomeCycles = recentSummaries.filter(s => s.income > 0);
+    const avgIncome = incomeCycles.length
+      ? incomeCycles.reduce((s, x) => s + x.income, 0) / incomeCycles.length
+      : cur.income;
+
     const targets = getTargets();
     const estBudget = avgIncome > 0 ? avgIncome : cur.income;
     const remDays = isClosed ? 0 : Math.max(1, 30 - cur.days);
@@ -682,7 +790,7 @@ select:focus {
       </div>
     `;
 
-    // التوقع والسيناريوهات
+    // التوقع
     const optNet = cur.totalIn - (cur.opsExpense * 0.85 + cur.transfers + cur.debtOut);
     const realNet = cur.totalIn - (cur.opsBurn * 30 + cur.transfers + cur.debtOut);
     const pesNet = cur.totalIn - (cur.opsExpense * 1.15 + cur.transfers + cur.debtOut);
@@ -716,7 +824,7 @@ select:focus {
       );
     }).join("");
 
-    // الذروة والأيام الصفرية وأيام الأسبوع
+    // الذروة + الأيام الصفرية
     const dailyMap = {};
     cur.rows.filter(x => x.type === "expense").forEach(x => {
       dailyMap[x.date] = (dailyMap[x.date] || 0) + realAmount(x);
@@ -741,7 +849,8 @@ select:focus {
     const wdMax = Math.max(0.001, ...WEEKDAY_ORDER.map(i => wdSum[i] / Math.max(1, wdCnt[i])));
     $("weekday-box").innerHTML = WEEKDAY_ORDER.map(i => {
       const avg = wdSum[i] / Math.max(1, wdCnt[i]);
-      return barCard(WEEKDAYS_AR[i], `${money(avg)} / يوم`, (avg / wdMax) * 100, "var(--amber-val)", `إجمالي اليوم: <strong class="num">${money(wdSum[i])}</strong>`);
+      return barCard(WEEKDAYS_AR[i], `${money(avg)} / يوم`, (avg / wdMax) * 100, "var(--amber-val)",
+        `إجمالي اليوم: <strong class="num">${money(wdSum[i])}</strong>`);
     }).join("");
 
     // تحليلات متقدمة
@@ -755,8 +864,7 @@ select:focus {
     let acc = 0, paretoCount = 0;
     for (const [, v] of catSorted) {
       if (cur.opsExpense <= 0) break;
-      acc += v;
-      paretoCount += 1;
+      acc += v; paretoCount += 1;
       if (acc / cur.opsExpense >= 0.8) break;
     }
 
@@ -781,7 +889,7 @@ select:focus {
       </div>
     `;
 
-    // الديون (قسم مستقل)
+    // الديون
     const balances = {};
     allTxs.filter(x => x.type === "debt").forEach(x => {
       const p = x.person || "غير محدد";
@@ -798,11 +906,13 @@ select:focus {
     `;
 
     // الحوالات
-    const rates = allTxs.filter(x => x.type === "transfer").sort((a, b) => a.date.localeCompare(b.date)).map(x => {
-      const egp = (x.beneficiaries || []).reduce((s, b) => s + (Number(b.egp) || 0), 0);
-      const kwd = realAmount(x);
-      return { date: x.date, egp, rate: egp > 0 ? (kwd / egp) * 1000 : 0 };
-    }).filter(r => r.rate > 0);
+    const rates = allTxs.filter(x => x.type === "transfer")
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(x => {
+        const egp = (x.beneficiaries || []).reduce((s, b) => s + (Number(b.egp) || 0), 0);
+        const kwd = realAmount(x);
+        return { date: x.date, egp, rate: egp > 0 ? (kwd / egp) * 1000 : 0 };
+      }).filter(r => r.rate > 0);
     const best = rates.length ? Math.min(...rates.map(r => r.rate)) : 0;
     const last = rates.length ? rates[rates.length - 1].rate : 0;
     $("transfers-box").innerHTML = rates.length
@@ -810,16 +920,20 @@ select:focus {
         `<div class="row divider num"><span class="muted">أفضل تكلفة: <strong class="good">${best.toFixed(3)}</strong></span><span class="muted">آخر حوالة: <strong class="warn">${last.toFixed(3)}</strong></span></div>`
       : `<div class="muted">لا توجد حوالات مسجلة.</div>`;
 
-    // فحص التوازن والملاحظات الذكية
-    const expectedNet = cur.totalIn - cur.totalOut;
-    const reconDiff = cur.net - expectedNet;
+    // فحص البيانات (حقيقي)
+    const reconDiff = cur.net - cur.sumRows;
     const notes = [];
     notes.push({
       warn: cur.net < 0,
-      text: cur.net >= 0 ? `✅ الدورة تحقق فائضاً ${money(cur.net)}.` : `⚠️ عجز نقدي في الدورة قدره ${money(Math.abs(cur.net))} (تأثير الديون الصافي: ${debtNet >= 0 ? "+" : ""}${money(debtNet)}).`
+      text: cur.net >= 0
+        ? `✅ الدورة تحقق فائضاً ${money(cur.net)}.`
+        : `⚠️ عجز نقدي في الدورة قدره ${money(Math.abs(cur.net))} (تأثير الديون الصافي: ${debtNet >= 0 ? "+" : ""}${money(debtNet)}).`
     });
     if (Math.abs(reconDiff) > 0.005) {
-      notes.push({ warn: true, text: `🔎 تنبيه فحص بيانات: فرق غير مفسّر قدره ${money(Math.abs(reconDiff))} بين الدخل والخروج.` });
+      notes.push({
+        warn: true,
+        text: `🔎 تنبيه فحص بيانات: فرق غير مفسّر قدره ${money(Math.abs(reconDiff))} — قد يكون هناك نوع حركة غير معروف.`
+      });
     }
     if (peakEntry) {
       notes.push({ warn: false, text: `🏔️ أعلى يوم صرف كان ${fmtDate(peakEntry[0])} بقيمة ${money(peakEntry[1])} مقابل ${zeroDays} أيام صفرية.` });
@@ -827,11 +941,17 @@ select:focus {
     if (owed.length) {
       notes.push({ warn: false, text: `🤝 إجمالي الديون المستحقة عليك ${money(owed.reduce((s, [, v]) => s + v, 0))}.` });
     }
-    $("insights-box").innerHTML = notes.map(n => `<div class="insight num ${n.warn ? "insight-warn" : ""}">${esc(n.text)}</div>`).join("");
+    if (isFilterActive()) {
+      notes.push({ warn: false, text: `🔎 الفلتر نشط — الملخص الحالي يعكس ${cur.rows.length} حركة فقط.` });
+    }
+    $("insights-box").innerHTML = notes.map(n =>
+      `<div class="insight num ${n.warn ? "insight-warn" : ""}">${esc(n.text)}</div>`
+    ).join("");
 
-    // نص الواتساب المقفول
+    // ملخص واتساب
     const lines = [
       `📊 ملخص ${cycle.label} (${fmtDate(cycle.start)} ← ${fmtDate(cycle.end)})${isClosed ? " [مقفولة]" : ""}`,
+      isFilterActive() ? `🔎 الفلتر نشط (${cur.rows.length} حركة)` : null,
       `• الدخل: ${money(cur.totalIn)}`,
       `• المصروف التشغيلي: ${money(cur.opsExpense)} (${money(cur.opsBurn)}/يوم)`,
       `• الحوالات: ${money(cur.transfers)}`,
@@ -840,33 +960,105 @@ select:focus {
       `• الأيام الصفرية: ${zeroDays}/${cur.days}`,
       `• التوقع (30 يوم): ${money(realNet)}`,
       `• السقف المقترح: ${isClosed ? "مقفولة (مرجع فقط)" : `${money(safeDailyCap)}/يوم`}`
-    ];
+    ].filter(Boolean);
     if (Math.abs(reconDiff) > 0.005) {
       lines.push(`• تنبيه فحص بيانات: فرق ${money(Math.abs(reconDiff))}`);
     }
     latestReportText = lines.join("\n");
   }
 
+  // ------- state for current render -------
+  let currentIdx = 0;
+
+  function rerender() {
+    if (!currentCycles.length) return;
+    renderAll(currentCycles, currentIdx);
+  }
+
   async function init() {
     initTheme();
+    loadFilters();
     $("theme-toggle").addEventListener("click", toggleTheme);
+
     $("copy-whatsapp").addEventListener("click", async () => {
       if (!latestReportText) return;
       try {
-        await navigator.clipboard.writeText(latestReportText);
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(latestReportText);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = latestReportText;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
         showToast("تم نسخ ملخص واتساب");
       } catch (_) {
         showToast("تعذر النسخ التلقائي");
       }
     });
 
+    $("export-csv").addEventListener("click", () => {
+      if (!currentCycles.length) return;
+      exportCSV(currentCycles[currentIdx]);
+    });
+
+    // Skeleton قبل التحميل
+    const kpi = $("kpi-grid");
+    if (kpi) kpi.innerHTML = Array(6).fill('<div class="skeleton"></div>').join("");
+
     const raw = await loadTxs();
     allTxs = raw.filter(x => x && x.date).map(x => ({ ...x, date: normalizeISO(x.date) }));
-    const cycles = buildCycles(allTxs);
+    currentCycles = buildCycles(allTxs);
+
     const sel = $("cycle-select");
-    sel.innerHTML = cycles.map((c, i) => `<option value="${i}">${esc(c.label)} [${fmtDate(c.start)} ← ${fmtDate(c.end)}]</option>`).join("");
-    const sync = () => renderAll(cycles, Number(sel.value) || 0);
+    sel.innerHTML = currentCycles.map((c, i) =>
+      `<option value="${i}">${esc(c.label)} [${fmtDate(c.start)} ← ${fmtDate(c.end)}]</option>`
+    ).join("");
+
+    // استرجاع آخر دورة
+    const savedIdx = Number(localStorage.getItem(LAST_CYCLE_KEY));
+    if (!Number.isNaN(savedIdx) && savedIdx >= 0 && savedIdx < currentCycles.length) {
+      currentIdx = savedIdx;
+      sel.value = String(savedIdx);
+    } else {
+      currentIdx = 0;
+      sel.value = "0";
+    }
+
+    const sync = () => {
+      currentIdx = Number(sel.value) || 0;
+      localStorage.setItem(LAST_CYCLE_KEY, String(currentIdx));
+      renderAll(currentCycles, currentIdx);
+    };
     sel.addEventListener("change", sync);
+
+    // الفلاتر
+    const updateFilters = debounce(() => {
+      filters.type = $("f-type").value;
+      filters.budget = $("f-budget").value;
+      filters.range = $("f-range").value;
+      filters.search = $("f-search").value.trim();
+      saveFilters();
+      rerender();
+    }, 100);
+
+    ["f-type", "f-budget", "f-range", "f-search"].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("input", updateFilters);
+      el.addEventListener("change", updateFilters);
+    });
+
+    $("clear-filters").addEventListener("click", () => {
+      filters.type = ""; filters.budget = "";
+      filters.search = ""; filters.range = "all";
+      syncUIWithFilters(); saveFilters(); rerender();
+      showToast("تم مسح الفلاتر");
+    });
+
     sync();
   }
 
