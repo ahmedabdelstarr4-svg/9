@@ -32,7 +32,7 @@ select,input{width:100%;padding:8px 10px;border:1px solid var(--border-subtle);b
 select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var(--emerald-glow);}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .btn{border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;text-decoration:none;}
-.btn-primary{background:linear-gradient(135deg, #38bdf8, #0284c7);color:white;box-shadow:0 4px 12px rgba(56,189,248,0.3)}
+.btn-primary{background:linear-gradient(135deg, #10b981, #059669);color:white;box-shadow:0 4px 12px rgba(16,185,129,0.3)}
 .btn-muted{background:rgba(255,255,255,0.05);color:var(--ink);border:1px solid var(--border-subtle)}
 .stat-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .stat-card{background:rgba(0,0,0,0.2);border:1px solid var(--border-subtle);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;}
@@ -54,7 +54,7 @@ select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var
 <body>
 <div class="app">
   <header class="header">
-    <span>📊 أرشيف وتحليل الدورات المتقدم</span>
+    <span>📈 التحليل المالي</span>
     <span style="display:flex;gap:4px"><button type="button" class="btn btn-muted" style="min-height:26px;padding:2px 8px;font-size:10.5px" onclick="window.location.href='index.html'">← العودة للرئيسية</button><button type="button" class="btn btn-muted" style="min-height:26px;padding:2px 8px;font-size:12px" onclick="window.location.href='index.html?view=backup'" title="الإعدادات" aria-label="الإعدادات">⚙️</button></span>
   </header>
 
@@ -68,7 +68,7 @@ select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var
 
     <!-- كارت الملخص الإحصائي والرياضي (القوانين الـ 8) -->
     <div class="panel">
-      <strong style="font-size:12px;color:var(--sky-val)">📐 المؤشرات الإحصائية والرياضية للدورة</strong>
+      <strong style="font-size:12px;color:var(--emerald-neon)">📐 مؤشرات الدورة</strong>
       <div class="stat-box" id="stats-grid">
         <!-- يتم تعبئتها بالجافاسكريبت -->
       </div>
@@ -81,6 +81,11 @@ select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var
         <span class="small">اختر دورة لعرض تحليل الصناديق.</span>
       </div>
     </div>
+    <div class="panel"><strong style="font-size:12px;color:var(--emerald-neon)">💡 ملاحظات ذكية</strong><div id="insights-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div class="panel"><strong style="font-size:12px">🧾 المصروفات حسب التصنيف</strong><div id="cats-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div class="panel"><strong style="font-size:12px;color:var(--amber-val)">✈️ حوالات مصر وتكلفة الألف</strong><div id="transfers-box"></div></div>
+    <div class="panel"><strong style="font-size:12px;color:var(--red-val)">🤝 الديون اللي لسه باقية</strong><div id="debts-box"></div></div>
+    <div class="panel"><strong style="font-size:12px;color:var(--sky-val)">📊 مقارنة الدورات</strong><div id="cycles-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
   </main>
 </div>
 
@@ -267,6 +272,60 @@ function calculateAndRenderStats(txs, cycle){
     `;
   });
   boxesContainer.innerHTML=boxesHTML;
+  renderExtraAnalysis(txs,cycle,totalInc,totalExp);
+}
+
+function barRow(label,val,max,color,sub){
+  const pct=max>0?Math.min(100,(val/max)*100):0;
+  return `<div class="bud-card"><div class="bud-head"><span class="bud-name">${label}</span><span class="bud-pct">${money(val)}</span></div><div class="cap-track"><div class="cap-bar" style="width:${pct}%;background:${color}"></div></div>${sub?`<div class="small">${sub}</div>`:""}</div>`;
+}
+function renderExtraAnalysis(txs,cycle,totalInc,totalExp){
+  const esc=v=>String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  // categories
+  const cats={};
+  txs.filter(x=>inPeriod(x,cycle)&&x.type==="expense").forEach(x=>{const c=x.category||"أخرى";cats[c]=(cats[c]||0)+realAmount(x);});
+  const catEntries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const catMax=catEntries.length?catEntries[0][1]:0,expTotal=catEntries.reduce((a,[,v])=>a+v,0);
+  $("cats-box").innerHTML=catEntries.length?catEntries.map(([c,v])=>barRow(esc(c),v,catMax,"var(--emerald-neon)",expTotal>0?(v/expTotal*100).toFixed(1)+"% من مصروفات الدورة":"")).join(""):'<span class="small">لا مصروفات في الدورة.</span>';
+  // transfers all-time cost per 1000
+  const trs=txs.filter(x=>x.type==="transfer").sort((a,b)=>a.date.localeCompare(b.date));
+  const trHtml=trs.slice(-6).map(x=>{
+    const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);
+    const kwd=Number(x.totalKwd??x.amount)||0;
+    const rate=egp>0?(kwd/egp*1000):0;
+    return `<div class="row-between small"><span>${fmtDate(x.date)} — ${egp.toLocaleString("en-US")} ج.م</span><strong style="color:var(--amber-val)">${rate?rate.toFixed(3)+" د.ك / 1,000":"—"}</strong></div>`;
+  }).join("");
+  const rates=trs.map(x=>{const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);return egp>0?(Number(x.totalKwd??x.amount)||0)/egp*1000:0;}).filter(Boolean);
+  const best=rates.length?Math.min(...rates):0,last=rates.length?rates[rates.length-1]:0;
+  $("transfers-box").innerHTML=trs.length?trHtml+`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:6px;margin-top:6px"><span class="small">أفضل تكلفة وصلت لها: <strong class="good">${best.toFixed(3)}</strong></span><span class="small">آخر حوالة: <strong style="color:var(--amber-val)">${last.toFixed(3)}</strong></span></div>`:'<span class="small">لا حوالات مسجلة.</span>';
+  // debts outstanding per person (all time)
+  const by={};
+  txs.filter(x=>x.type==="debt").forEach(x=>{const i=window.FinanceCore.debtImpact(x);by[x.person||"غير محدد"]=(by[x.person||"غير محدد"]||0)+i.owed-i.due;});
+  const owed=Object.entries(by).filter(([,n])=>n>0.001).sort((a,b)=>b[1]-a[1]);
+  const due=Object.entries(by).filter(([,n])=>n<-0.001).sort((a,b)=>a[1]-b[1]);
+  $("debts-box").innerHTML=
+    `<div class="row-between"><span>لسه عليك (${owed.length}):</span><strong class="bad">${money(owed.reduce((a,[,n])=>a+n,0))}</strong></div>`+
+    owed.map(([n,v])=>`<div class="row-between small"><span>${esc(n)}</span><strong class="bad">${money(v)}</strong></div>`).join("")+
+    `<div class="row-between" style="margin-top:6px"><span>لسه ليك (${due.length}):</span><strong class="good">${money(-due.reduce((a,[,n])=>a+n,0))}</strong></div>`+
+    due.map(([n,v])=>`<div class="row-between small"><span>${esc(n)}</span><strong class="good">${money(-v)}</strong></div>`).join("");
+  // cycles comparison
+  const cycles=getAllSalaryCycles(txs).slice(0,6).reverse();
+  const cycData=cycles.map(c=>{
+    const inc=txs.filter(x=>inPeriod(x,c)).reduce((a,x)=>(x.type==="income"||isCreditorEntry(x))?a+realAmount(x):a,0);
+    const exp=txs.filter(x=>inPeriod(x,c)).reduce((a,x)=>(x.type==="expense"||x.type==="transfer"||isDebtorEntry(x))?a+realAmount(x):a,0);
+    return{label:c.label,inc,exp,net:inc-exp};
+  });
+  const cycMax=Math.max(1,...cycData.map(c=>Math.max(c.inc,c.exp)));
+  $("cycles-box").innerHTML=cycData.map(c=>barRow(esc(c.label)+" — منصرف",c.exp,cycMax,"var(--sky-val)",`دخل ${money(c.inc)} • صافي <strong class="${c.net>=0?"good":"bad"}">${money(c.net)}</strong>`)).join("")||'<span class="small">لا دورات.</span>';
+  // insights
+  const ins=[];
+  const net=totalInc-totalExp;
+  ins.push(net>=0?`✅ الدورة دي فائضها ${money(net)}، يعني ماشي في الأمان.`:`⚠️ المنصرف أعلى من الدخل بـ ${money(-net)} في الدورة دي.`);
+  if(catEntries.length&&expTotal>0)ins.push(`🧾 أكبر تصنيف مصروفات: ${esc(catEntries[0][0])} بـ ${money(catEntries[0][1])} (${(catEntries[0][1]/expTotal*100).toFixed(0)}% من مصروفات الدورة).`);
+  if(owed.length)ins.push(`🤝 لسه عليك ${money(owed.reduce((a,[,n])=>a+n,0))} لـ ${owed.length} أشخاص، أكبرهم ${esc(owed[0][0])} بـ ${money(owed[0][1])}.`);
+  if(rates.length&&last>best)ins.push(`✈️ آخر حوالة تكلفتها ${last.toFixed(3)} لكل ألف، وأفضل تكلفة وصلت لها ${best.toFixed(3)}، استنى السعر ينزل زي ما بيحصل بعد 10 بالليل.`);
+  else if(rates.length)ins.push(`✈️ آخر حوالة كانت بأفضل تكلفة وصلت لها: ${last.toFixed(3)} لكل ألف.`);
+  $("insights-box").innerHTML=ins.map(t=>`<div class="small" style="background:rgba(16,185,129,.06);border:1px solid var(--border-neon);border-radius:10px;padding:8px;color:var(--ink)">${t}</div>`).join("");
 }
 
 window.addEventListener("DOMContentLoaded", initAnalytics);
