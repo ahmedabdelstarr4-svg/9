@@ -154,7 +154,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 <main class="content">
 <section id="view-dashboard" class="view">
   <div id="dash-alert-strip" class="alert-strip hidden" onclick="switchMainView('backup')"></div>
-  <div id="obligations-panel" class="panel hidden"></div>
 
   <div class="top-dash-grid">
     <div class="balance-card">
@@ -182,7 +181,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
   </div>
 
   <div class="second-dash-grid">
-    <div class="panel today-card">
+    <div class="panel today-card hidden" id="obligations-box" style="border-color:var(--amber-val);background:rgba(251,191,36,.06)"></div>
+    <div class="panel today-card" id="today-card">
       <div class="today-label-row"><span>⚡</span><span>المتاح للصرف اليوم</span></div>
       <div>
         <strong class="today-val" id="dash-today-val">0.000 د.ك</strong>
@@ -371,6 +371,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <div class="acc-header" onclick="toggleAccordion('acc-people')"><span>👥 قائمة الأسماء والجهات</span><span class="acc-icon">▼</span></div>
       <div class="acc-body stack">
         <div class="person-picker"><input id="new-person-name" placeholder="اسم جديد..." maxlength="80"><button type="button" class="btn btn-primary btn-plus" onclick="addPersonFromSettings()" title="إضافة">+</button></div>
+        <div class="grid2">
+          <button type="button" class="btn btn-soft" onclick="pickFromContacts()">📇 اختيار من جهات الاتصال</button>
+          <label class="btn btn-soft" style="text-align:center;cursor:pointer">📥 استيراد ملف جهات<input type="file" id="vcf-file" accept=".vcf,text/vcard" style="display:none" onchange="importVcf(this)"></label>
+        </div>
+        <div class="field-note">الاسم ورقمه بيتحفظوا على جهازك بس، والرقم بيظهر جنب الاسم مع رابط واتساب.</div>
         <div id="persons-manage-list" class="persons-manage-list"><span class="small">لا توجد أسماء بعد.</span></div>
       </div>
     </div>
@@ -380,9 +385,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <div class="field-note">التزامات ثابتة القيمة تستحق بعد 3 أيام من تاريخ الراتب كل دورة، وتظهر تنبيهاتها في الرئيسية.</div>
         <div class="grid2">
           <div><label style="font-size:10.5px">اسم الالتزام</label><input id="ob-name" placeholder="مثال: إيجار / قسط"></div>
-          <div><label style="font-size:10.5px">المبلغ الثابت (د.ك)</label><input id="ob-amount" type="number" step="0.001" min="0" placeholder="0.000"></div>
+          <div><label style="font-size:10.5px" id="ob-amount-label">المبلغ الثابت (ج.م)</label><input id="ob-amount" type="number" step="0.001" min="0" placeholder="0.000"></div>
         </div>
-        <div><label style="font-size:10.5px">نوعه</label><select id="ob-kind"><option value="expense">مصروف ثابت</option><option value="debt">سداد دين لشخص (الاسم = الشخص)</option></select></div>
+        <div class="grid2">
+          <div><label style="font-size:10.5px">التصنيف الرئيسي</label><select id="ob-kind" onchange="updateObligationForm()"><option value="transfer">✈️ حوالات مصر</option><option value="debt">🤝 ديون</option><option value="expense">🧾 مصروفات</option></select></div>
+          <div><label style="font-size:10.5px" id="ob-sub-label">المستفيد</label><input id="ob-sub" list="ob-sub-list" placeholder="اسم المستفيد"><datalist id="ob-sub-list"></datalist></div>
+        </div>
         <button type="button" class="btn btn-primary" onclick="addObligation()" style="padding:6px">إضافة التزام 📌</button>
         <div id="obligations-list" class="persons-manage-list"></div>
       </div>
@@ -628,7 +636,40 @@ function populateReconcileSelect(){const sel=$("reconcile-account-select");if(!s
 
 function renderPeopleHints(){const has=getPeople().length>0;const dh=$("debt-people-hint"),th=$("transfer-people-hint");if(dh){dh.className=has?"field-note":"field-note warn";dh.textContent=has?"":"لسه مفيش أسماء. اضغط زر ➕ لإضافة أول اسم."}if(th){th.className=has?"field-note":"field-note warn";th.textContent=has?"لو الاسم مش موجود، دوس زر ➕ جنبه لإضافته للقائمة.":"لسه مفيش أسماء. اضغط زر ➕ جنب الصف لإضافة أول مستفيد."}}
 
-async function renderPeopleList(){const el=$("persons-manage-list");if(!el)return;const ppl=getPeople();el.innerHTML=ppl.length?ppl.map(p=>`<div class="person-item"><span>${esc(p)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-person" data-person="${esc(p)}">حذف</button></div>`).join(""):`<span class="small">لا توجد أسماء محفوظة بعد.</span>`;
+const K_PHONES="pf_people_phones";
+const getPhones=()=>{try{const o=JSON.parse(localStorage.getItem(K_PHONES)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
+const savePhones=o=>localStorage.setItem(K_PHONES,JSON.stringify(o));
+function addPersonWithPhone(name,phone){
+  name=(name||"").trim();if(!name)return false;
+  const ppl=getPeople();if(!ppl.includes(name)){ppl.push(name);savePeople(ppl);}
+  const clean=(phone||"").replace(/[^+0-9]/g,"");
+  if(clean){const phones=getPhones();phones[name]=clean;savePhones(phones);}
+  return true;
+}
+async function pickFromContacts(){
+  if(!("contacts" in navigator&&navigator.contacts?.select)){
+    return void toast("المتصفح مش داعم اختيار جهات الاتصال — استخدم استيراد ملف جهات 📥");
+  }
+  try{
+    const picked=await navigator.contacts.select(["name","tel"],{multiple:true});
+    let added=0;
+    (picked||[]).forEach(c=>{if(addPersonWithPhone(c.name?.[0],c.tel?.[0]))added++;});
+    renderPeopleList();populatePeopleSelects();
+    toast(added?`اتضاف ${added} اسم من جهات الاتصال 📇`:"ما اخترتش حد");
+  }catch(e){if(e?.name!=="AbortError")toast("تعذر فتح جهات الاتصال ❌");}
+}
+async function importVcf(input){
+  const file=input.files?.[0];input.value="";if(!file)return;
+  const text=await file.text();let added=0;
+  text.split(/BEGIN:VCARD/i).slice(1).forEach(card=>{
+    const fn=card.match(/^FN[^:]*:(.+)$/im)?.[1]?.trim();
+    const tel=card.match(/^TEL[^:]*:(.+)$/im)?.[1]?.trim();
+    if(fn&&addPersonWithPhone(fn,tel))added++;
+  });
+  renderPeopleList();populatePeopleSelects();
+  toast(added?`اتستورد ${added} اسم من الملف 📥`:"الملف مفيهوش أسماء صالحة ❌");
+}
+async function renderPeopleList(){const el=$("persons-manage-list");if(!el)return;const ppl=getPeople();const phones=getPhones();el.innerHTML=ppl.length?ppl.map(p=>`<div class="person-item"><span>${esc(p)}${phones[p]?` <small>${esc(phones[p])}</small> <a href="https://wa.me/${phones[p].replace("+","")}" target="_blank" rel="noopener" title="واتساب">💬</a>`:""}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-person" data-person="${esc(p)}">حذف</button></div>`).join(""):`<span class="small">لا توجد أسماء محفوظة بعد.</span>`;
   try{const txs=await allTx();const used=new Set();txs.forEach(t=>{if(t.person)used.add(t.person);(t.beneficiaries||[]).forEach(b=>used.add(b.name));});
   const orphans=[...used].filter(n=>n&&!ppl.includes(n));
   if(orphans.length)el.innerHTML+=`<div class="field-note warn">⚠️ أسماء عندها حركات ومش في القائمة: ${orphans.map(esc).join("، ")} — ضيفها عشان تظهر في الاختيارات.</div>`;}catch(e){}}
@@ -792,45 +833,72 @@ async function renderDashBudget(txs){
 const K_OBLIGATIONS="pf_obligations";
 const getObligations=()=>{try{const a=JSON.parse(localStorage.getItem(K_OBLIGATIONS)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
 const saveObligations=a=>{localStorage.setItem(K_OBLIGATIONS,JSON.stringify(a));renderObligationsList();};
+const OB_KINDS={transfer:{icon:"✈️",label:"حوالات مصر",subLabel:"المستفيد",cur:"ج.م"},debt:{icon:"🤝",label:"ديون",subLabel:"الشخص",cur:"د.ك"},expense:{icon:"🧾",label:"مصروفات",subLabel:"التصنيف",cur:"د.ك"}};
+function updateObligationForm(){
+  const kind=$("ob-kind")?.value||"transfer",meta=OB_KINDS[kind];
+  if($("ob-sub-label"))$("ob-sub-label").textContent=meta.subLabel;
+  if($("ob-amount-label"))$("ob-amount-label").textContent=`المبلغ الثابت (${meta.cur})`;
+  if($("ob-sub"))$("ob-sub").placeholder="اسم "+meta.subLabel;
+  const dl=$("ob-sub-list");if(!dl)return;
+  const opts=kind==="expense"?getCats().map(c=>c.name):getPeople();
+  dl.innerHTML=opts.map(o=>`<option value="${esc(o)}">`).join("");
+}
 function addObligation(){
-  const name=$("ob-name")?.value.trim(),amount=toNum($("ob-amount")?.value),kind=$("ob-kind")?.value||"expense";
+  const name=$("ob-name")?.value.trim(),amount=toNum($("ob-amount")?.value),
+        kind=$("ob-kind")?.value||"transfer",sub=$("ob-sub")?.value.trim();
   if(!name)return void toast("اكتب اسم الالتزام ⚠️");
+  if(!sub)return void toast("اكتب "+OB_KINDS[kind].subLabel+" ⚠️");
   if(amount<=0)return void toast("اكتب مبلغ أكبر من صفر ⚠️");
   const obs=getObligations();
-  if(obs.some(o=>o.name===name))return void toast("الالتزام ده موجود أصلاً ⚠️");
-  obs.push({id:"ob_"+Date.now(),name,amount,kind,dueAfterSalaryDays:3});
-  saveObligations(obs);$("ob-name").value="";$("ob-amount").value="";toast("اتضاف الالتزام 📌");
+  if(obs.some(o=>o.kind===kind&&o.sub===sub&&Math.abs(o.amount-amount)<0.001))return void toast("الالتزام ده موجود أصلاً ⚠️");
+  obs.push({id:"ob_"+Date.now(),name,amount,kind,sub,dueAfterSalaryDays:3});
+  saveObligations(obs);$("ob-name").value="";$("ob-amount").value="";$("ob-sub").value="";toast("اتضاف الالتزام 📌");
   allTx().then(t=>renderObligationsPanel(t));
 }
 function deleteObligation(id){saveObligations(getObligations().filter(o=>o.id!==id));allTx().then(t=>renderObligationsPanel(t));}
 function renderObligationsList(){
   const el=$("obligations-list");if(!el)return;const obs=getObligations();
-  el.innerHTML=obs.length?obs.map(o=>`<div class="person-item"><span>${esc(o.name)} — <strong>${money(o.amount)}</strong> <small>(${o.kind==="debt"?"سداد دين":"مصروف ثابت"}، بعد الراتب بـ3 أيام)</small></span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" onclick="deleteObligation('${o.id}')">حذف</button></div>`).join(""):`<span class="small">لا التزامات ثابتة بعد.</span>`;
+  el.innerHTML=obs.length?obs.map(o=>{const m=OB_KINDS[o.kind]||OB_KINDS.expense;return `<div class="person-item"><span>${m.icon} ${esc(o.name)} — <strong>${o.amount} ${m.cur}</strong> <small>(${m.label} / ${esc(o.sub||o.name)}، بعد الراتب بـ3 أيام)</small></span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" onclick="deleteObligation('${o.id}')">حذف</button></div>`}).join(""):`<span class="small">لا التزامات ثابتة بعد.</span>`;
+  updateObligationForm();
 }
-function obligationPaidInCycle(txs,ob,cyc){
-  return txs.some(t=>inPeriod(t,cyc)&&t.obligationId===ob.id);
+function obligationMatch(txs,ob,cyc){
+  const inC=txs.filter(t=>inPeriod(t,cyc));
+  if(inC.some(t=>t.obligationId===ob.id))return true;
+  if(ob.kind==="transfer")return inC.some(t=>t.type==="transfer"&&(t.beneficiaries||[]).some(b=>b.name===ob.sub&&Math.abs((Number(b.egp)||0)-ob.amount)<=1));
+  if(ob.kind==="debt")return inC.some(t=>t.type==="debt"&&t.person===ob.sub&&window.FinanceCore.normalizeDebtType(t.debtType)==="repay"&&Math.abs(realAmount(t)-ob.amount)<0.001);
+  return inC.some(t=>t.type==="expense"&&t.category===ob.sub&&Math.abs(realAmount(t)-ob.amount)<0.001);
 }
 function renderObligationsPanel(txs){
-  const el=$("obligations-panel");if(!el)return;
-  const obs=getObligations();const cyc=currentCycle(txs);
-  if(!obs.length||!cyc)return void el.classList.add("hidden");
-  const dueDate=dateAdd(cyc.start,3),today=todayISO();
+  const box=$("obligations-box"),today=$("today-card");if(!box)return;
+  const obs=getObligations(),cyc=currentCycle(txs);
+  if(!obs.length||!cyc){box.classList.add("hidden");today?.classList.remove("hidden");return;}
+  const dueDate=dateAdd(cyc.start,3),todayISOv=todayISO();
+  let paidTotal=0,total=0,reserved=0;
   const rows=obs.map(ob=>{
-    const paid=obligationPaidInCycle(txs,ob,cyc);
-    const state=paid?'<span style="color:var(--green-val);font-weight:800">✅ اتدفع</span>'
-      :today>dueDate?`<span style="color:var(--red-val);font-weight:800">🚨 فات معاده (${dueDate})</span>`
-      :today===dueDate?'<span style="color:var(--amber-val);font-weight:800">⏰ يستحق النهاردة</span>'
-      :`<span style="color:var(--ink-muted)">يستحق ${dueDate}</span>`;
-    const btn=paid?"":`<button type="button" class="btn btn-primary" style="padding:2px 10px;font-size:10.5px;min-height:26px" onclick="payObligation('${ob.id}')">دفعت</button>`;
-    return `<div class="row-between"><span>${esc(ob.name)} — <strong>${money(ob.amount)}</strong><br><small>${state}</small></span>${btn}</div>`;
+    const m=OB_KINDS[ob.kind]||OB_KINDS.expense,paid=obligationMatch(txs,ob,cyc);
+    total+=ob.amount;if(paid)paidTotal+=ob.amount;else reserved+=ob.amount;
+    const state=paid?'<span style="color:var(--green-val);font-weight:800">✅ مسجل</span>'
+      :todayISOv>dueDate?'<span style="color:var(--red-val);font-weight:800">🚨 فات معاده</span>'
+      :todayISOv===dueDate?'<span style="color:var(--amber-val);font-weight:800">⏰ النهاردة</span>'
+      :'<span style="color:var(--ink-muted)">لسه</span>';
+    const btn=paid?"":`<button type="button" class="btn btn-primary" style="padding:2px 8px;font-size:10px;min-height:24px" onclick="payObligation('${ob.id}')">${ob.kind==="transfer"?"سجل الحوالة":"دفعت"}</button>`;
+    return `<div class="row-between"><span>${m.icon} ${esc(ob.name)} <small>(${esc(ob.sub||"")})</small><br><strong>${ob.amount} ${m.cur}</strong> ${state}</span>${btn}</div>`;
   }).join("");
-  const unpaid=obs.filter(ob=>!obligationPaidInCycle(txs,ob,cyc)).reduce((s,o)=>s+toNum(o.amount),0);
-  el.innerHTML=`<div style="font-weight:900;color:var(--amber-val);font-size:12px">📌 الالتزامات الثابتة — تستحق بعد الراتب بـ3 أيام (${dueDate})</div>${rows}`+
-    (unpaid>0?`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>محجوز من فلوسك:</span><strong style="color:var(--amber-val)">${money(unpaid)}</strong></div>`:`<div class="small">كل التزامات الدورة دي اتدفعت 🎉</div>`);
-  el.classList.remove("hidden");
+  const pct=total>0?Math.round(paidTotal/total*100):0;
+  box.innerHTML=`<div class="row-between"><span style="font-weight:900;color:var(--amber-val);font-size:12px">📌 الالتزامات الثابتة</span><small>تستحق ${dueDate}</small></div>
+    <div class="cap-track" style="margin:2px 0"><div class="cap-bar" style="width:${pct}%;background:var(--amber-val)"></div></div>
+    ${rows}
+    <div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>محجوز من فلوسك:</span><strong style="color:var(--amber-val)">${reserved}</strong></div>`;
+  box.classList.remove("hidden");today?.classList.add("hidden");
 }
 async function payObligation(id){
   const ob=getObligations().find(o=>o.id===id);if(!ob)return;
+  if(ob.kind==="transfer"){
+    openInputForm("transfer");
+    setTimeout(()=>{const sel=document.querySelector(".beneficiary-name-select"),amt=document.querySelector(".beneficiary-amount");
+      if(sel)sel.value=ob.sub;if(amt)amt.value=ob.amount;toast("كمّل إجمالي الحوالة وسعر الصرف ✈️");},50);
+    return;
+  }
   if(!confirm(`تسجيل دفع «${ob.name}» بمبلغ ${money(ob.amount)} النهاردة؟`))return;
   if(!db)await openDB();
   const now=new Date();
@@ -838,8 +906,8 @@ async function payObligation(id){
     time:`${pad2(now.getHours())}:${pad2(now.getMinutes())}`,amount:toNum(ob.amount),
     account:"cash_default",obligationId:ob.id,notes:"التزام ثابت: "+ob.name};
   const tx=ob.kind==="debt"
-    ?{...base,type:"debt",person:ob.name,debtType:"repay",debtDirection:"debtor",budgetId:"debt"}
-    :{...base,type:"expense",category:ob.name,budgetId:"fixed"};
+    ?{...base,type:"debt",person:ob.sub,debtType:"repay",debtDirection:"debtor",budgetId:"debt"}
+    :{...base,type:"expense",category:ob.sub,budgetId:getTxBudgetId({...base,type:"expense",category:ob.sub})};
   await putTx(tx);toast("اتسجل الدفع ✅");await refreshAllViews();
 }
 async function refreshDashboard(txs){const t=txs||await allTx();renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);renderObligationsPanel(t);await renderDashBudget(t);}
