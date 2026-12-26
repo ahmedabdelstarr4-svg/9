@@ -129,10 +129,17 @@ async function shareReport(){
     visibleReportRecords.forEach(x=>{const imp=debtImpact(x);owed+=imp.owed;due+=imp.due;});
     const net=owed-due;
     totalTxt=Math.abs(net)<0.001?"متوازن":(net>0?`${money(net)} دين عليك`:`${money(-net)} دين ليك`);
+  }else if(typeVal==="all"&&beneficiaryVal!=="all"){
+    const trs=visibleReportRecords.filter(x=>x.type==="transfer"),dbs=visibleReportRecords.filter(x=>x.type==="debt");
+    const trKwd=trs.reduce((s,x)=>s+effectiveAmount(x,beneficiaryVal),0);
+    const trEgp=trs.reduce((s,x)=>s+getTransferBeneficiaryBreakdown(x,beneficiaryVal).matchedEgp,0);
+    let owed=0,due=0;dbs.forEach(x=>{const imp=debtImpact(x);owed+=imp.owed;due+=imp.due;});
+    const net=owed-due;
+    totalTxt=`✈️ الحوالات (${trs.length}): ${money(trKwd)} (${moneyEGP(trEgp)})\n🤝 صافي الديون الباقي (${dbs.length}): ${Math.abs(net)<0.001?"متوازن":net>0?money(net)+" دين عليك":money(-net)+" دين ليك"}`;
   }else{
     totalTxt=money(visibleReportRecords.filter(x=>x.type!=="internal_transfer").reduce((s,x)=>s+effectiveAmount(x,beneficiaryVal),0));
   }
-  const text=`*${title}*\n📅 الفترة: ${range}\n🔢 عدد الحركات: ${count}\n💰 الإجمالي / الصافي: ${totalTxt}\n_${$("tafqit-box")?.textContent||""}_`;
+  const text=`*${title}*\n📅 الفترة: ${range}\n🔢 عدد الحركات: ${count}\n${totalTxt.includes("\n")?totalTxt:"💰 الإجمالي / الصافي: "+totalTxt}\n_${$("tafqit-box")?.textContent||""}_`;
   try{if(navigator.share)await navigator.share({title,text});else{await navigator.clipboard.writeText(text);showToast("تم نسخ الملخص ✅");}}catch(e){console.warn(e);}
 }
 
@@ -161,7 +168,21 @@ function buildCleanExportArea(){
     rows=entries.map(e=>`<tr><td>${escapeHTML(e.name)}</td><td style="text-align:left;font-weight:700">${money(e.amount)}</td></tr>`).join("");
     totalLine=`الإجمالي اللي لسه ${owedMode?"عليك":"ليك"}: ${money(entries.reduce((a,e)=>a+e.amount,0))}`;
     rows=`<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:right">الشخص</th><th style="text-align:left">الباقي (د.ك)</th></tr></thead><tbody>${rows}</tbody></table>`;
-  }else if((typeVal==="debt"||typeVal==="all")&&ben!=="all"){
+  }else if(typeVal==="all"&&ben!=="all"){
+    const trs=sortByDate(visibleReportRecords.filter(x=>x.type==="transfer"),"asc");
+    const trRows=trs.map(x=>{const br=getTransferBeneficiaryBreakdown(x,ben);const b=br.matched[0]||{egp:0,kwd:effectiveAmount(x,ben)};
+      return `<tr><td>${fmtDate(x.date)}</td><td style="text-align:left">${moneyEGP(b.egp)}</td><td style="text-align:left;font-weight:700">${money(b.kwd)}</td></tr>`;}).join("");
+    const trKwd=trs.reduce((s,x)=>s+effectiveAmount(x,ben),0),trEgp=trs.reduce((s,x)=>s+getTransferBeneficiaryBreakdown(x,ben).matchedEgp,0);
+    const recs=sortByDate(visibleReportRecords.filter(x=>x.type==="debt"),"asc");
+    let bal=0;
+    const dbRows=recs.map(x=>{const imp=debtImpact(x);bal+=imp.owed-imp.due;const n=normalizeDebtTx(x);
+      return `<tr><td>${fmtDate(x.date)}</td><td>${escapeHTML(n?debtTypeLabel(n.debtType):"")}</td><td style="text-align:left">${money(x.amount)}</td><td style="text-align:left;font-weight:700">${Math.abs(bal)<0.001?"متوازن":bal>0?money(bal)+" عليك":money(-bal)+" ليك"}</td></tr>`;}).join("");
+    rows=`<div style="font-weight:900;color:#065f46;margin-bottom:8px">✈️ الحوالات</div>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:18px"><thead><tr><th style="text-align:right">التاريخ</th><th style="text-align:left">بالجنيه</th><th style="text-align:left">الحصة (د.ك)</th></tr></thead><tbody>${trRows||'<tr><td colspan="3">لا توجد حوالات</td></tr>'}</tbody></table>
+      <div style="font-weight:900;color:#065f46;margin-bottom:8px">🤝 الديون</div>
+      <table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:right">التاريخ</th><th style="text-align:right">الحركة</th><th style="text-align:left">المبلغ</th><th style="text-align:left">الرصيد بعدها</th></tr></thead><tbody>${dbRows||'<tr><td colspan="4">لا توجد ديون</td></tr>'}</tbody></table>`;
+    totalLine=`إجمالي الحوالات: ${money(trKwd)} (${moneyEGP(trEgp)}) — صافي الديون الباقي: ${Math.abs(bal)<0.001?"متوازن":bal>0?money(bal)+" عليك":money(-bal)+" ليك"}`;
+  }else if(typeVal==="debt"&&ben!=="all"){
     const recs=sortByDate(visibleReportRecords.filter(x=>x.type==="debt"),"asc");
     let bal=0;
     rows=recs.map(x=>{const imp=debtImpact(x);bal+=imp.owed-imp.due;const n=normalizeDebtTx(x);
