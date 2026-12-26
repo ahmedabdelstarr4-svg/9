@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050806">
+<meta name="theme-color" content="#f1f5f9">
 <title>النظام المالي الشخصي — Neon Emerald Premium</title>
 <link rel="manifest" href="manifest.json">
 <style>
-:root[data-theme="dark"]{--bg-main:#050806;--bg-app:#090d0b;--bg-card:#0e1612;--bg-card-hover:#14201a;--bg-input:#0a110d;--border-neon:rgba(16,185,129,.22);--border-subtle:rgba(255,255,255,.07);--ink:#f8fafc;--ink-muted:#94a3b8;--emerald-neon:#10b981;--emerald-glow:rgba(16,185,129,.35);--green-val:#34d399;--red-val:#fb7185;--amber-val:#fbbf24;--sky-val:#38bdf8;--header-bg:#070c09;--nav-bg:rgba(10,17,13,.85);--modal-overlay:rgba(3,7,5,.85);--app-max:480px;--shadow-neon:0 0 20px rgba(16,185,129,.15)}
-:root[data-theme="light"]{--bg-main:#e2e8f0;--bg-app:#f8fafc;--bg-card:#fff;--bg-card-hover:#f1f5f9;--bg-input:#fff;--border-neon:rgba(5,150,105,.3);--border-subtle:#cbd5e1;--ink:#0f172a;--ink-muted:#475569;--emerald-neon:#047857;--emerald-glow:rgba(5,150,105,.15);--green-val:#047857;--red-val:#be123c;--amber-val:#b45309;--sky-val:#0369a1;--header-bg:#1e293b;--nav-bg:rgba(255,255,255,.92);--modal-overlay:rgba(15,23,42,.5);--app-max:480px;--shadow-neon:0 10px 25px rgba(5,150,105,.1)}
+:root{--bg-main:#050806;--bg-app:#090d0b;--bg-card:#0e1612;--bg-card-hover:#14201a;--bg-input:#0a110d;--border-neon:rgba(16,185,129,.22);--border-subtle:rgba(255,255,255,.07);--ink:#f8fafc;--ink-muted:#94a3b8;--emerald-neon:#10b981;--emerald-glow:rgba(16,185,129,.35);--green-val:#34d399;--red-val:#fb7185;--amber-val:#fbbf24;--sky-val:#38bdf8;--header-bg:#070c09;--nav-bg:rgba(10,17,13,.85);--modal-overlay:rgba(3,7,5,.85);--app-max:480px;--shadow-neon:0 0 20px rgba(16,185,129,.15)}
+:root{--bg-main:#e2e8f0;--bg-app:#f8fafc;--bg-card:#fff;--bg-card-hover:#f1f5f9;--bg-input:#fff;--border-neon:rgba(5,150,105,.3);--border-subtle:#cbd5e1;--ink:#0f172a;--ink-muted:#475569;--emerald-neon:#047857;--emerald-glow:rgba(5,150,105,.15);--green-val:#047857;--red-val:#be123c;--amber-val:#b45309;--sky-val:#0369a1;--header-bg:#1e293b;--nav-bg:rgba(255,255,255,.92);--modal-overlay:rgba(15,23,42,.5);--app-max:480px;--shadow-neon:0 10px 25px rgba(5,150,105,.1)}
 *{box-sizing:border-box;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s}
 html,body{margin:0;padding:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--ink);overflow-x:hidden}
 body{padding:4px;padding-bottom:calc(65px + env(safe-area-inset-bottom,8px));display:flex;justify-content:center;align-items:flex-start}
@@ -147,7 +147,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     <span>النظام المالي الشخصي — خطوتك نحو الاستقرار المالي</span>
   </div>
   <div class="header-actions">
-    <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="تبديل المظهر"><span id="theme-toggle-icon">🌙</span> <span id="theme-toggle-text">داكن</span></button>
     <span class="pill" id="hdr-pill">الكويت · د.ك</span>
     <button type="button" class="theme-toggle-btn" onclick="switchMainView('backup')" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
   </div>
@@ -468,8 +467,7 @@ const cycleLength=cyc=>{
   return Number.isFinite(len)&&len>=1?len:CYCLE_DAYS_FALLBACK;
 };
 
-function initTheme(){const t=localStorage.getItem(K_THEME)||"dark";document.documentElement.setAttribute("data-theme",t);const i=$("theme-toggle-icon"),x=$("theme-toggle-text");if(i&&x){i.textContent=t==="dark"?"🌙":"☀️";x.textContent=t==="dark"?"داكن":"فاتح"}}
-function toggleTheme(){const next=(document.documentElement.getAttribute("data-theme")||"dark")==="dark"?"light":"dark";localStorage.setItem(K_THEME,next);initTheme();}
+function initTheme(){document.documentElement.setAttribute("data-theme","light");localStorage.removeItem(K_THEME);}
 function togglePrivacy(){privacyHidden=!privacyHidden;localStorage.setItem(K_PRIVACY,privacyHidden?"1":"0");const b=$("privacy-toggle-btn");if(b)b.textContent=privacyHidden?"🙈":"👁️";refreshDashboard();}
 
 const getAccounts=()=>[{id:"cash_default",name:"الكاش",icon:"💵"},{id:"bank_default",name:"الحساب البنكي",icon:"🏦"},{id:OUTSIDE,name:"خارج النظام",icon:"🌐",hidden:true}];
