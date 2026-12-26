@@ -306,8 +306,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <div class="acc-body stack">
         <div class="person-picker"><input id="new-person-name" placeholder="اسم جديد..." maxlength="80"><button type="button" class="btn btn-primary btn-plus" onclick="addPersonFromSettings()" title="إضافة">+</button></div>
         <div class="grid2">
-          <button type="button" class="btn btn-soft" onclick="pickFromContacts()">📇 اختيار من جهات الاتصال</button>
-          <label class="btn btn-soft" style="text-align:center;cursor:pointer">📥 استيراد ملف جهات<input type="file" id="vcf-file" accept=".vcf,text/vcard" style="display:none" onchange="importVcf(this)"></label>
         </div>
         <div class="field-note">الاسم ورقمه بيتحفظوا على جهازك بس، والرقم بيظهر جنب الاسم مع رابط واتساب.</div>
         <div id="persons-manage-list" class="persons-manage-list"><span class="small">لا توجد أسماء بعد.</span></div>
@@ -595,40 +593,7 @@ function populateReconcileSelect(){const sel=$("reconcile-account-select");if(!s
 
 function renderPeopleHints(){const has=getPeople().length>0;const dh=$("debt-people-hint"),th=$("transfer-people-hint");if(dh){dh.className=has?"field-note":"field-note warn";dh.textContent=has?"":"لسه مفيش أسماء. اضغط زر ➕ لإضافة أول اسم."}if(th){th.className=has?"field-note":"field-note warn";th.textContent=has?"لو الاسم مش موجود، دوس زر ➕ جنبه لإضافته للقائمة.":"لسه مفيش أسماء. اضغط زر ➕ جنب الصف لإضافة أول مستفيد."}}
 
-const K_PHONES="pf_people_phones";
-const getPhones=()=>{try{const o=JSON.parse(localStorage.getItem(K_PHONES)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
-const savePhones=o=>localStorage.setItem(K_PHONES,JSON.stringify(o));
-function addPersonWithPhone(name,phone){
-  name=(name||"").trim();if(!name)return false;
-  const ppl=getPeople();if(!ppl.includes(name)){ppl.push(name);savePeople(ppl);}
-  const clean=(phone||"").replace(/[^+0-9]/g,"");
-  if(clean){const phones=getPhones();phones[name]=clean;savePhones(phones);}
-  return true;
-}
-async function pickFromContacts(){
-  if(!("contacts" in navigator&&navigator.contacts?.select)){
-    return void toast("المتصفح مش داعم اختيار جهات الاتصال — استخدم استيراد ملف جهات 📥");
-  }
-  try{
-    const picked=await navigator.contacts.select(["name","tel"],{multiple:true});
-    let added=0;
-    (picked||[]).forEach(c=>{if(addPersonWithPhone(c.name?.[0],c.tel?.[0]))added++;});
-    renderPeopleList();populatePeopleSelects();
-    toast(added?`اتضاف ${added} اسم من جهات الاتصال 📇`:"ما اخترتش حد");
-  }catch(e){if(e?.name!=="AbortError")toast("تعذر فتح جهات الاتصال ❌");}
-}
-async function importVcf(input){
-  const file=input.files?.[0];input.value="";if(!file)return;
-  const text=await file.text();let added=0;
-  text.split(/BEGIN:VCARD/i).slice(1).forEach(card=>{
-    const fn=card.match(/^FN[^:]*:(.+)$/im)?.[1]?.trim();
-    const tel=card.match(/^TEL[^:]*:(.+)$/im)?.[1]?.trim();
-    if(fn&&addPersonWithPhone(fn,tel))added++;
-  });
-  renderPeopleList();populatePeopleSelects();
-  toast(added?`اتستورد ${added} اسم من الملف 📥`:"الملف مفيهوش أسماء صالحة ❌");
-}
-async function renderPeopleList(){const el=$("persons-manage-list");if(!el)return;const ppl=getPeople();const phones=getPhones();el.innerHTML=ppl.length?ppl.map(p=>`<div class="person-item"><span>${esc(p)}${phones[p]?` <small>${esc(phones[p])}</small> <a href="https://wa.me/${phones[p].replace("+","")}" target="_blank" rel="noopener" title="واتساب">💬</a>`:""}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-person" data-person="${esc(p)}">حذف</button></div>`).join(""):`<span class="small">لا توجد أسماء محفوظة بعد.</span>`;
+async function renderPeopleList(){const el=$("persons-manage-list");if(!el)return;const ppl=getPeople();el.innerHTML=ppl.length?ppl.map(p=>`<div class="person-item"><span>${esc(p)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-person" data-person="${esc(p)}">حذف</button></div>`).join(""):`<span class="small">لا توجد أسماء محفوظة بعد.</span>`;
   try{const txs=await allTx();const used=new Set();txs.forEach(t=>{if(t.person)used.add(t.person);(t.beneficiaries||[]).forEach(b=>used.add(b.name));});
   const orphans=[...used].filter(n=>n&&!ppl.includes(n));
   if(orphans.length)el.innerHTML+=`<div class="field-note warn">⚠️ أسماء عندها حركات ومش في القائمة: ${orphans.map(esc).join("، ")} — ضيفها عشان تظهر في الاختيارات.</div>`;}catch(e){}}
@@ -1265,7 +1230,7 @@ async function executeReconciliation(){
   await refreshAllViews();updateReconcileCurrentBalance();
 }
 
-const backupPayload=txs=>({version:18,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets()});
+const backupPayload=txs=>({version:19,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets(),obligations:getObligations(),quickTemplates:getQuick(),usualTransfer:(()=>{try{return JSON.parse(localStorage.getItem(K_USUAL)||"[]")}catch(e){return[]}})(),storeMemory:getStoreMem()});
 
 async function downloadBackup(){
   try{
@@ -1317,6 +1282,10 @@ function restoreBackup(){
         if(Array.isArray(data.people))savePeople(data.people);
         if(Array.isArray(data.expenseCategories))saveCats(data.expenseCategories);
         if(data.targetPercentages){localStorage.setItem(K_TARGET,JSON.stringify(data.targetPercentages));loadTargetPercentages()}
+        if(Array.isArray(data.obligations))saveObligations(data.obligations);
+        if(Array.isArray(data.quickTemplates)){localStorage.setItem(K_QUICK,JSON.stringify(data.quickTemplates));renderQuickList();}
+        if(Array.isArray(data.usualTransfer)){localStorage.setItem(K_USUAL,JSON.stringify(data.usualTransfer));renderUsualSettings();}
+        if(data.storeMemory&&typeof data.storeMemory==="object")saveStoreMem(data.storeMemory);
         toast("تمت الاستعادة ✅");await refreshAllViews();
       };
       tx.onerror=()=>toast("فشلت الاستعادة");
