@@ -19,11 +19,14 @@ async function confirmDeleteTransaction(){
   if(pendingDeleteId===null)return closeDeleteModal();
   const id=pendingDeleteId;
   try{
+    const linked=(await allTransactions()).filter(t=>t.linkedTransferId===id);
+    for(const t of linked)await mutateTransaction("delete",t.id);
     const deletedCopy=await mutateTransaction("delete",id);
     closeDeleteModal();
     showToast("تم حذف الحركة 🗑️","تراجع ↩",async()=>{
       if(deletedCopy){
         await mutateTransaction("put",deletedCopy);
+        for(const t of linked)await mutateTransaction("put",t);
         showToast("تم التراجع ✅");
         await updateReportTargetOptions();
         await generateReport(true);
