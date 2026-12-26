@@ -154,6 +154,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 <main class="content">
 <section id="view-dashboard" class="view">
   <div id="dash-alert-strip" class="alert-strip hidden" onclick="switchMainView('backup')"></div>
+  <div id="obligations-panel" class="panel hidden"></div>
 
   <div class="top-dash-grid">
     <div class="balance-card">
@@ -371,6 +372,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <div class="acc-body stack">
         <div class="person-picker"><input id="new-person-name" placeholder="اسم جديد..." maxlength="80"><button type="button" class="btn btn-primary btn-plus" onclick="addPersonFromSettings()" title="إضافة">+</button></div>
         <div id="persons-manage-list" class="persons-manage-list"><span class="small">لا توجد أسماء بعد.</span></div>
+      </div>
+    </div>
+    <div class="acc-item" id="acc-obligations">
+      <div class="acc-header" onclick="toggleAccordion('acc-obligations')"><span>📌 الالتزامات الثابتة</span><span class="acc-icon">▼</span></div>
+      <div class="acc-body stack">
+        <div class="field-note">التزامات ثابتة القيمة تستحق بعد 3 أيام من تاريخ الراتب كل دورة، وتظهر تنبيهاتها في الرئيسية.</div>
+        <div class="grid2">
+          <div><label style="font-size:10.5px">اسم الالتزام</label><input id="ob-name" placeholder="مثال: إيجار / قسط"></div>
+          <div><label style="font-size:10.5px">المبلغ الثابت (د.ك)</label><input id="ob-amount" type="number" step="0.001" min="0" placeholder="0.000"></div>
+        </div>
+        <div><label style="font-size:10.5px">نوعه</label><select id="ob-kind"><option value="expense">مصروف ثابت</option><option value="debt">سداد دين لشخص (الاسم = الشخص)</option></select></div>
+        <button type="button" class="btn btn-primary" onclick="addObligation()" style="padding:6px">إضافة التزام 📌</button>
+        <div id="obligations-list" class="persons-manage-list"></div>
       </div>
     </div>
     <div class="acc-item" id="acc-backup">
@@ -775,7 +789,60 @@ async function renderDashBudget(txs){
   renderAlertStrip(items);
 }
 
-async function refreshDashboard(txs){const t=txs||await allTx();renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);await renderDashBudget(t);}
+const K_OBLIGATIONS="pf_obligations";
+const getObligations=()=>{try{const a=JSON.parse(localStorage.getItem(K_OBLIGATIONS)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
+const saveObligations=a=>{localStorage.setItem(K_OBLIGATIONS,JSON.stringify(a));renderObligationsList();};
+function addObligation(){
+  const name=$("ob-name")?.value.trim(),amount=toNum($("ob-amount")?.value),kind=$("ob-kind")?.value||"expense";
+  if(!name)return void toast("اكتب اسم الالتزام ⚠️");
+  if(amount<=0)return void toast("اكتب مبلغ أكبر من صفر ⚠️");
+  const obs=getObligations();
+  if(obs.some(o=>o.name===name))return void toast("الالتزام ده موجود أصلاً ⚠️");
+  obs.push({id:"ob_"+Date.now(),name,amount,kind,dueAfterSalaryDays:3});
+  saveObligations(obs);$("ob-name").value="";$("ob-amount").value="";toast("اتضاف الالتزام 📌");
+  allTx().then(t=>renderObligationsPanel(t));
+}
+function deleteObligation(id){saveObligations(getObligations().filter(o=>o.id!==id));allTx().then(t=>renderObligationsPanel(t));}
+function renderObligationsList(){
+  const el=$("obligations-list");if(!el)return;const obs=getObligations();
+  el.innerHTML=obs.length?obs.map(o=>`<div class="person-item"><span>${esc(o.name)} — <strong>${money(o.amount)}</strong> <small>(${o.kind==="debt"?"سداد دين":"مصروف ثابت"}، بعد الراتب بـ3 أيام)</small></span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" onclick="deleteObligation('${o.id}')">حذف</button></div>`).join(""):`<span class="small">لا التزامات ثابتة بعد.</span>`;
+}
+function obligationPaidInCycle(txs,ob,cyc){
+  return txs.some(t=>inPeriod(t,cyc)&&t.obligationId===ob.id);
+}
+function renderObligationsPanel(txs){
+  const el=$("obligations-panel");if(!el)return;
+  const obs=getObligations();const cyc=currentCycle(txs);
+  if(!obs.length||!cyc)return void el.classList.add("hidden");
+  const dueDate=dateAdd(cyc.start,3),today=todayISO();
+  const rows=obs.map(ob=>{
+    const paid=obligationPaidInCycle(txs,ob,cyc);
+    const state=paid?'<span style="color:var(--green-val);font-weight:800">✅ اتدفع</span>'
+      :today>dueDate?`<span style="color:var(--red-val);font-weight:800">🚨 فات معاده (${dueDate})</span>`
+      :today===dueDate?'<span style="color:var(--amber-val);font-weight:800">⏰ يستحق النهاردة</span>'
+      :`<span style="color:var(--ink-muted)">يستحق ${dueDate}</span>`;
+    const btn=paid?"":`<button type="button" class="btn btn-primary" style="padding:2px 10px;font-size:10.5px;min-height:26px" onclick="payObligation('${ob.id}')">دفعت</button>`;
+    return `<div class="row-between"><span>${esc(ob.name)} — <strong>${money(ob.amount)}</strong><br><small>${state}</small></span>${btn}</div>`;
+  }).join("");
+  const unpaid=obs.filter(ob=>!obligationPaidInCycle(txs,ob,cyc)).reduce((s,o)=>s+toNum(o.amount),0);
+  el.innerHTML=`<div style="font-weight:900;color:var(--amber-val);font-size:12px">📌 الالتزامات الثابتة — تستحق بعد الراتب بـ3 أيام (${dueDate})</div>${rows}`+
+    (unpaid>0?`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>محجوز من فلوسك:</span><strong style="color:var(--amber-val)">${money(unpaid)}</strong></div>`:`<div class="small">كل التزامات الدورة دي اتدفعت 🎉</div>`);
+  el.classList.remove("hidden");
+}
+async function payObligation(id){
+  const ob=getObligations().find(o=>o.id===id);if(!ob)return;
+  if(!confirm(`تسجيل دفع «${ob.name}» بمبلغ ${money(ob.amount)} النهاردة؟`))return;
+  if(!db)await openDB();
+  const now=new Date();
+  const base={id:`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,date:todayISO(),
+    time:`${pad2(now.getHours())}:${pad2(now.getMinutes())}`,amount:toNum(ob.amount),
+    account:"cash_default",obligationId:ob.id,notes:"التزام ثابت: "+ob.name};
+  const tx=ob.kind==="debt"
+    ?{...base,type:"debt",person:ob.name,debtType:"repay",debtDirection:"debtor",budgetId:"debt"}
+    :{...base,type:"expense",category:ob.name,budgetId:"fixed"};
+  await putTx(tx);toast("اتسجل الدفع ✅");await refreshAllViews();
+}
+async function refreshDashboard(txs){const t=txs||await allTx();renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);renderObligationsPanel(t);await renderDashBudget(t);}
 async function refreshAllViews(txs){const t=txs||await allTx();if($("backup-count"))$("backup-count").textContent=t.length;if($("last-saved"))$("last-saved").textContent=new Date().toLocaleTimeString("en-US");await refreshDashboard(t);renderTargetValuesPreview();updateReconcileCurrentBalance();}
 
 function readDate(prefix){const d=$(prefix+"-day")?.value,m=$(prefix+"-month")?.value,y=$(prefix+"-year")?.value;if(!d||!m||!y)return"";const dn=Number(d),mn=Number(m),yn=Number(y);if(!(yn>=2000&&yn<=2100&&mn>=1&&mn<=12&&dn>=1&&dn<=31))return"";const dt=new Date(Date.UTC(yn,mn-1,dn));return dt.getUTCFullYear()===yn&&dt.getUTCMonth()===mn-1&&dt.getUTCDate()===dn?isoDate(yn,mn,dn):"";}
@@ -1098,7 +1165,7 @@ function switchMainView(view){
   $("nav-dashboard")?.classList.toggle("active",view==="dashboard");
   $("nav-backup")?.classList.toggle("active",view==="backup");
   if(view==="dashboard")refreshDashboard();
-  else{renderCatsList();renderPeopleList();loadTargetPercentages();renderTargetValuesPreview();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateReconcileSelect();}
+  else{renderCatsList();renderPeopleList();renderObligationsList();loadTargetPercentages();renderTargetValuesPreview();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateReconcileSelect();}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 const toggleAccordion=id=>$(id)?.classList.toggle("open");
