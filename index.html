@@ -147,6 +147,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .nav-bottom{border-radius:28px!important;padding:6px!important;bottom:10px!important}
 .nav-bottom .nav-btn{border-radius:20px!important;padding:8px 2px!important}
 .nav-bottom .nav-btn.active{background:#dcefe9!important;color:#0b6e5d!important}
+
+.top-dash-grid{grid-template-columns:1fr!important}
+.accounts-stack-side{flex-direction:row!important}
+.accounts-stack-side .acc-mini-box{flex:1}
+#dash-spent-income{color:#fff!important}
+.fab{bottom:96px}
 </style>
 </head>
 <body>
@@ -175,21 +181,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <strong class="balance-main-val" id="dash-total-wealth">0.000 د.ك</strong>
       <div class="small hidden" id="wealth-obligations-note" style="color:#fbbf24;font-weight:800"></div>
       <div class="small" id="dash-spent-income" style="opacity:.92;font-weight:700"></div>
-      <div><span class="monthly-trend" id="monthly-trend-badge">📈 +0.0% من الدورة السابقة</span></div>
-    </div>
-    <div class="accounts-stack-side">
-      <div class="acc-mini-box">
-        <div class="acc-mini-left">
-          <div class="acc-mini-icon">🏛️</div>
-          <div class="acc-mini-info"><span class="acc-mini-title">الحساب البنكي</span><span class="acc-mini-val" id="acc-bank-val">0.000 د.ك</span></div>
-        </div>
-      </div>
-      <div class="acc-mini-box">
-        <div class="acc-mini-left">
-          <div class="acc-mini-icon">💼</div>
-          <div class="acc-mini-info"><span class="acc-mini-title">الكاش</span><span class="acc-mini-val" id="acc-cash-val">0.000 د.ك</span></div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -208,35 +199,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <small class="today-note" id="dash-today-note">من الحد اليومي المحدد 0.000 د.ك</small>
       </div>
     </div>
-    <div class="donut-card" onclick="window.location.href='reports.html'">
-      <div class="donut-graphic">
-        <svg class="donut-svg" viewBox="0 0 36 36">
-          <path stroke="rgba(255,255,255,.08)" stroke-width="3.5" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-          <path class="donut-segment" stroke="#10b981" stroke-width="3.5" stroke-dasharray="0, 100" stroke-dashoffset="25" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-        </svg>
-        <div class="donut-center-text">الدورة الحالية<strong style="color:var(--emerald-neon)">0.0%</strong>من إجمالي الدخل</div>
-      </div>
-      <div class="donut-legend">
-        <div class="donut-legend-head"><span>البند</span><span>أساسي / إجمالي</span></div>
-        <div class="donut-legend-item"><span><i class="dot" style="background:#10b981"></i>المعيشة</span><strong>0% / 0%</strong></div>
-        <div class="donut-legend-item"><span><i class="dot" style="background:#fbbf24"></i>التحويلات</span><strong>0% / 0%</strong></div>
-        <div class="donut-legend-item"><span><i class="dot" style="background:#fb7185"></i>الديون</span><strong>0% / 0%</strong></div>
-        <div class="donut-legend-item"><span><i class="dot" style="background:#38bdf8"></i>الادخار</span><strong>0% / 0%</strong></div>
-      </div>
-    </div>
   </div>
 
   <div class="dash-cols">
     <div class="dash-col">
-      <div class="quick-actions">
-        <div class="qa-row" style="margin-bottom:4px">
-          <button type="button" class="qa-mini qa-debt" onclick="openInputForm('debt')"><span>🤝</span><span>دين</span></button>
-          <button type="button" class="qa-mini qa-transfer" onclick="openInputForm('transfer')"><span>✈️</span><span>حوالة</span></button>
-          <button type="button" class="qa-mini qa-income" onclick="openInputForm('income')"><span>💲</span><span>دخل</span></button>
-          <button type="button" class="qa-mini qa-internal" onclick="openInputForm('internal_transfer')"><span>🔄</span><span>تحويل</span></button>
-        </div>
-        <div style="display:flex;gap:4px"><button type="button" class="qa-main" style="flex:1" onclick="openInputForm('expense')">➕ تسجيل مصروف</button><button type="button" class="qa-main" style="flex:0 0 auto;background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="openQuickEntry()" title="إدخال سريع">⚡ سريع</button></div>
-      </div>
       <div class="panel stack" style="gap:6px">
         <div class="row-between"><strong style="font-size:12px">🎯 الصناديق الأساسية (اضغط أي صندوق للتفاصيل)</strong><span class="small" style="color:var(--emerald-neon);cursor:pointer" onclick="switchMainView('backup')">الإعدادات ›</span></div>
         <div id="dash-budget-summary" class="bud-grid"><span class="small" style="grid-column:span 2">جاري تحميل الصناديق...</span></div>
@@ -460,7 +426,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 </section>
 </main>
 
-<button type="button" class="fab" onclick="openInputForm('expense')" title="تسجيل مصروف">+</button>
+<button type="button" class="fab" onclick="openFabMenu()" title="تسجيل">+</button>
 <nav class="nav-bottom">
   <button type="button" id="nav-dashboard" class="nav-btn active" onclick="switchMainView('dashboard')"><span>🏠</span><span>الرئيسية</span></button>
   <a href="reports.html" class="nav-btn"><span>📜</span><span>التقارير</span></a>
@@ -1089,6 +1055,20 @@ function applyUsualTransfer(){
   });
   calculateExchange();
   toast("اتملى الطبيعي ⚡ كمّل إجمالي الدينار");
+}
+function openFabMenu(){
+  const modal=$("fund-detail-modal"),title=$("fund-modal-title"),content=$("fund-modal-content");
+  title.textContent="➕ تسجيل جديد";
+  const item=(icon,label,fn)=>`<button type="button" class="btn btn-soft" style="text-align:right;padding:10px" onclick="closeFundModal();${fn}">${icon} ${label}</button>`;
+  content.innerHTML=[
+    item("🧾","مصروف","openInputForm('expense')"),
+    item("⚡","إدخال سريع","openQuickEntry()"),
+    item("✈️","حوالة مصر","openInputForm('transfer')"),
+    item("🤝","دين","openInputForm('debt')"),
+    item("💲","دخل","openInputForm('income')"),
+    item("🔄","تحويل بين حساباتي","openInputForm('internal_transfer')")
+  ].join("");
+  modal.classList.remove("hidden");
 }
 async function refreshDashboard(txs){const t=txs||await allTx();
   {const cyc=currentCycle(t);const inC=cyc?t.filter(x=>inPeriod(x,cyc)):[];
