@@ -296,6 +296,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <label class="checkline"><input type="checkbox" id="is-salary-base"><span>راتب أساسي — بداية دورة المتابعة</span></label>
     </div>
     <div id="section-transfer" class="stack hidden">
+      <button type="button" class="btn btn-primary" style="padding:6px" onclick="applyUsualTransfer()">⚡ الطبيعي</button>
       <div><label>إجمالي المبلغ المدفوع (د.ك)</label><input id="total-kwd" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="مثال: 100.000" oninput="calculateExchange()"></div>
       <div>
         <div class="row-between"><span style="font-size:11px;font-weight:800;color:var(--ink-muted)">المستفيدون ومبالغهم (ج.م)</span><button class="btn btn-soft" style="padding:4px 8px;border-radius:6px" type="button" onclick="addBeneficiary()">+ إضافة مستفيد</button></div>
@@ -393,6 +394,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         </div>
         <button type="button" class="btn btn-primary" onclick="addQuickTemplate()" style="padding:6px">إضافة قالب ⚡</button>
         <div id="quick-list" class="persons-manage-list"></div>
+        <div style="border-top:1px dashed var(--border-subtle);padding-top:6px" class="stack">
+          <strong style="font-size:11px;color:var(--emerald-neon)">✈️ الطبيعي في التحويلات</strong>
+          <div class="field-note">مستفيدينك الثابتين ومبالغهم، وزرار «الطبيعي» في نموذج الحوالة يملاهم مرة واحدة.</div>
+          <div id="usual-list" class="stack" style="gap:4px"></div>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="btn btn-soft" style="flex:1;padding:6px" onclick="addUsualRow()">+ مستفيد</button>
+            <button type="button" class="btn btn-primary" style="flex:1;padding:6px" onclick="saveUsualFromSettings()">حفظ الطبيعي</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="acc-item" id="acc-obligations">
@@ -1025,6 +1035,42 @@ async function showSalaryPlan(salary){
   +`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>اللي فاضل حر بعد كل ده:</span><strong style="color:${free<0?"var(--red-val)":"var(--green-val)"}">${money(free)}</strong></div>`;
   modal.classList.remove("hidden");
 }
+const K_USUAL="pf_usual_transfer";
+function usualRowHTML(b){
+  const opts=getPeople().map(n=>`<option value="${esc(n)}"${n===b.name?" selected":""}>${esc(n)}</option>`).join("");
+  return `<div class="usual-row" style="display:flex;gap:4px"><select class="usual-name" style="flex:1">${opts}</select><input class="usual-egp" type="number" min="1" step="1" placeholder="ج.م" value="${b.egp||""}" style="width:90px"><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px" onclick="this.parentElement.remove()">✕</button></div>`;
+}
+function renderUsualSettings(){
+  const el=$("usual-list");if(!el)return;
+  let list=[];try{list=JSON.parse(localStorage.getItem(K_USUAL)||"[]")}catch(e){}
+  el.innerHTML=(list.length?list:[{name:"",egp:""},{name:"",egp:""}]).map(usualRowHTML).join("");
+}
+function addUsualRow(){const el=$("usual-list");if(el)el.insertAdjacentHTML("beforeend",usualRowHTML({name:"",egp:""}));}
+function saveUsualFromSettings(){
+  const list=[...document.querySelectorAll(".usual-row")].map(r=>({
+    name:r.querySelector(".usual-name")?.value||"",
+    egp:toNum(r.querySelector(".usual-egp")?.value),debtRole:""
+  })).filter(b=>b.name&&b.egp>0);
+  if(!list.length)return void toast("اكتب مستفيد ومبلغه الأول ⚠️");
+  localStorage.setItem(K_USUAL,JSON.stringify(list));
+  toast(`اتحفظ الطبيعي: ${list.length} مستفيد ⚡`);
+}
+function applyUsualTransfer(){
+  let list=[];try{list=JSON.parse(localStorage.getItem(K_USUAL)||"[]")}catch(e){}
+  if(!list.length)return void toast("لسه ما حددتش الطبيعي — حدده من الإعدادات، قسم الإدخال السريع");
+  const box=$("beneficiaries-list");if(box)box.innerHTML="";
+  list.forEach(b=>{
+    addBeneficiary();
+    const rows=document.querySelectorAll(".beneficiary"),last=rows[rows.length-1];
+    const sel=last.querySelector(".beneficiary-name-select");
+    if(![...sel.options].some(o=>o.value===b.name))sel.add(new Option(b.name,b.name));
+    sel.value=b.name;
+    last.querySelector(".beneficiary-amount").value=b.egp;
+    const dc=last.querySelector(".beneficiary-debt-role");if(dc)dc.value=b.debtRole||"";
+  });
+  calculateExchange();
+  toast("اتملى الطبيعي ⚡ كمّل إجمالي الدينار");
+}
 async function refreshDashboard(txs){const t=txs||await allTx();renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);await renderDashBudget(t);renderObligationsPanel(t);}
 async function refreshAllViews(txs){const t=txs||await allTx();if($("backup-count"))$("backup-count").textContent=t.length;if($("last-saved"))$("last-saved").textContent=new Date().toLocaleTimeString("en-US");await refreshDashboard(t);renderTargetValuesPreview();updateReconcileCurrentBalance();}
 
@@ -1349,7 +1395,7 @@ function switchMainView(view){
   $("nav-dashboard")?.classList.toggle("active",view==="dashboard");
   $("nav-backup")?.classList.toggle("active",view==="backup");
   if(view==="dashboard")refreshDashboard();
-  else{renderCatsList();renderPeopleList();renderObligationsList();renderQuickList();loadTargetPercentages();renderTargetValuesPreview();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateReconcileSelect();}
+  else{renderCatsList();renderPeopleList();renderObligationsList();renderQuickList();renderUsualSettings();loadTargetPercentages();renderTargetValuesPreview();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateReconcileSelect();}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 const toggleAccordion=id=>$(id)?.classList.toggle("open");
