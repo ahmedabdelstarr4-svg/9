@@ -99,26 +99,6 @@ async function exportPDF(captureId,orientation="p"){
   finally{restore();document.documentElement.setAttribute("data-theme",origTheme);clean?.remove();}
 }
 
-async function shareAsImageSafe(captureId){
-  if(!await ensureLib("html2canvas"))return showToast("مكتبة الصور غير متوفرة — محتاجة نت أول مرة");
-  const clean=buildCleanExportArea();
-  const container=clean||$(captureId);if(!container)return;
-  showToast("جاري إنشاء الصورة...");
-  const origTheme="light";
-  document.documentElement.setAttribute("data-theme","light");
-  const restore=toggleCaptureStyle(true,container);
-  try{
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-    const canvas=await html2canvas(container,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
-    const blob=await new Promise(res=>canvas.toBlob(res,"image/png",1));
-    if(!blob)throw new Error("Blob error");
-    const file=new File([blob],getSmartFilename("png"),{type:"image/png"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:$("report-title")?.textContent||"تقرير مالي",files:[file]});showToast("تمت المشاركة بنجاح ✅");}
-    else{const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=getSmartFilename("png");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("تم حفظ الصورة 📥");}
-  }catch(err){if(err&&err.name!=="AbortError"){console.error(err);showToast("فشل إنشاء الصورة");}}
-  finally{restore();document.documentElement.setAttribute("data-theme",origTheme);clean?.remove();}
-}
-
 async function shareReport(){
   const title=$("report-title")?.textContent||"تقرير مالي",range=$("display-date-range")?.textContent||"—",count=visibleReportRecords.length,beneficiaryVal=$("beneficiary-select")?.value||"all";
   const typeVal=$("report-type").value;
@@ -141,8 +121,23 @@ async function shareReport(){
   }else{
     totalTxt=money(visibleReportRecords.filter(x=>x.type!=="internal_transfer").reduce((s,x)=>s+effectiveAmount(x,beneficiaryVal),0));
   }
-  const text=`*${title}*\n📅 الفترة: ${range}\n🔢 عدد الحركات: ${count}\n${totalTxt.includes("\n")?totalTxt:"💰 الإجمالي / الصافي: "+totalTxt}\n_${$("tafqit-box")?.textContent||""}_`;
-  try{if(navigator.share)await navigator.share({title,text});else{await navigator.clipboard.writeText(text);showToast("تم نسخ الملخص ✅");}}catch(e){console.warn(e);}
+  const typeLabels={expense:"مصروف",income:"دخل",debt:"دين",transfer:"حوالة مصر",internal_transfer:"تحويل بين حساباتي"};
+  const lines=sortByDate(visibleReportRecords,"asc").map(x=>{
+    const who=x.type==="debt"?x.person:x.type==="transfer"?(x.beneficiaries||[]).map(b=>b.name).join("، "):(x.category||"");
+    const what=x.type==="debt"?debtTypeLabel(normalizeDebtTx(x)?.debtType):typeLabels[x.type]||x.type;
+    const egp=x.type==="transfer"?` (${moneyEGP((x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0))})`:"";
+    return `${fmtDate(x.date)} — ${what}${who?" — "+who:""}: ${money(effectiveAmount(x,beneficiaryVal))}${egp}`;
+  });
+  const text=`*${title}*\n📅 الفترة: ${range}\n🔢 عدد الحركات: ${count}\n————————\n${lines.join("\n")}\n————————\n${totalTxt.includes("\n")?totalTxt:"💰 الإجمالي / الصافي: "+totalTxt}\n_${$("tafqit-box")?.textContent||""}_`;
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast("اتنسخ التقرير كامل 📋 الصقه في واتساب");
+  }catch(e){
+    const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");showToast("اتنسخ التقرير كامل 📋 الصقه في واتساب");}
+    catch(_){showToast("تعذر النسخ ❌");}
+    ta.remove();
+  }
 }
 
 function numberToArabicWords(num){
