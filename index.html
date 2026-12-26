@@ -645,7 +645,7 @@ function renderRecentTx(txs){
   }).join("");
 }
 
-async function deleteTransaction(id){if(!confirm("هل أنت متأكد من حذف هذه المعاملة؟"))return;try{if(!db)await openDB();await deleteTxById(id);toast("تم الحذف بنجاح ✅");await refreshAllViews();}catch(e){console.error(e);toast("تعذر حذف المعاملة ❌")}}
+async function deleteTransaction(id){if(!confirm("هل أنت متأكد من حذف هذه المعاملة؟"))return;try{if(!db)await openDB();const linked=(await allTx()).filter(t=>t.linkedTransferId===id);for(const t of linked)await deleteTxById(t.id);await deleteTxById(id);toast("تم الحذف بنجاح ✅");await refreshAllViews();}catch(e){console.error(e);toast("تعذر حذف المعاملة ❌")}}
 
 function renderBudgetRow(d){
   const b=BUDGET_MAP[d.budgetId],noLimit=d.max<=0,st=budgetStatus(d.max,d.spent);
@@ -871,8 +871,8 @@ function addBeneficiary(){
   const el=$("beneficiaries-list");if(!el)return;
   const ppl=getPeople(),div=document.createElement("div");
   div.className="beneficiary";
-  div.style.cssText="display:flex;gap:4px;align-items:center;margin-top:4px";
-  div.innerHTML=`<select class="beneficiary-name-select">${ppl.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><input type="number" min="1" step="1" inputmode="numeric" placeholder="المبلغ (ج.م)" class="beneficiary-amount"><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button><button type="button" class="btn btn-danger btn-del-beneficiary">✕</button>`;
+  div.style.cssText="display:flex;gap:4px;align-items:center;margin-top:4px;flex-wrap:wrap";
+  div.innerHTML=`<select class="beneficiary-name-select">${ppl.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><input type="number" min="1" step="1" inputmode="numeric" placeholder="المبلغ (ج.م)" class="beneficiary-amount"><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button><button type="button" class="btn btn-danger btn-del-beneficiary">✕</button><label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--amber-val);font-weight:700;width:100%"><input type="checkbox" class="beneficiary-is-debt" style="width:auto"> 🤝 دين عليه — هيحاسبني بعدين</label>`;
   el.appendChild(div);
   calculateExchange();
 }
@@ -908,7 +908,7 @@ async function saveTransaction(){
       const amt=toNum($("total-kwd").value);
       if(amt<=0)return void toast("أدخل إجمالي المبلغ المدفوع.");
       const bs=[];
-      document.querySelectorAll(".beneficiary").forEach(el=>{const nm=el.querySelector(".beneficiary-name-select").value,v=toNum(el.querySelector(".beneficiary-amount").value);if(v>0&&nm)bs.push({name:nm,egp:v});});
+      document.querySelectorAll(".beneficiary").forEach(el=>{const nm=el.querySelector(".beneficiary-name-select").value,v=toNum(el.querySelector(".beneficiary-amount").value);if(v>0&&nm)bs.push({name:nm,egp:v,isDebt:!!el.querySelector(".beneficiary-is-debt")?.checked});});
       if(!bs.length)return void toast("أضف مستفيدًا ومبلغًا واحدًا على الأقل.");
       const namesInTransfer=new Set();
       for(const b of bs){if(namesInTransfer.has(b.name))return void toast(`"${b.name}" مكرر — استخدم صفًا واحدًا لكل مستفيد ⚠️`);namesInTransfer.add(b.name);}
@@ -939,6 +939,15 @@ async function saveTransaction(){
 
     if(!db)await openDB();
     await putTx(tx);
+    if(tx.type==="transfer"){
+      const oldLinked=(await allTx()).filter(t=>t.linkedTransferId===tx.id);
+      for(const t of oldLinked)await deleteTxById(t.id);
+      for(const b of (tx.beneficiaries||[]).filter(b=>b.isDebt)){
+        await putTx({id:`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,date:tx.date,time:tx.time,type:"debt",
+          person:b.name,amount:b.shareKwd,debtType:"lend",debtDirection:"creditor",account:"outside",
+          viaTransfer:true,linkedTransferId:tx.id,notes:"دين عبر حوالة مصر — "+b.egp.toLocaleString()+" ج.م"});
+      }
+    }
     toast("تم حفظ المعاملة بنجاح ✅");
     resetInputForm();
     await refreshAllViews();
@@ -1098,7 +1107,7 @@ async function loadTransactionForEdit(id){
   else if(t.type==="transfer"){
     $("total-kwd").value=t.totalKwd??t.amount??"";
     const el=$("beneficiaries-list");el.innerHTML="";
-    (t.beneficiaries||[]).forEach(b=>{addBeneficiary();const last=el.querySelectorAll(".beneficiary")[el.querySelectorAll(".beneficiary").length-1];const sel=last.querySelector(".beneficiary-name-select");if(![...sel.options].some(o=>o.value===b.name))sel.add(new Option(b.name,b.name));sel.value=b.name;last.querySelector(".beneficiary-amount").value=b.egp;});
+    (t.beneficiaries||[]).forEach(b=>{addBeneficiary();const last=el.querySelectorAll(".beneficiary")[el.querySelectorAll(".beneficiary").length-1];const sel=last.querySelector(".beneficiary-name-select");if(![...sel.options].some(o=>o.value===b.name))sel.add(new Option(b.name,b.name));sel.value=b.name;last.querySelector(".beneficiary-amount").value=b.egp;const dc=last.querySelector(".beneficiary-is-debt");if(dc)dc.checked=!!b.isDebt;});
     calculateExchange();
   }
   else if(t.type==="debt"){
