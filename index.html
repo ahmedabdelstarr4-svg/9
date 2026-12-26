@@ -101,7 +101,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .person-picker{display:grid;grid-template-columns:1fr auto;gap:4px}
 .btn-plus{padding:0 10px;font-size:14px;font-weight:800;min-width:34px}
 .persons-manage-list{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto}
-.person-item{display:flex;justify-content:space-between;align-items:center;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:8px;padding:6px 8px;font-size:11px}
+.person-item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:8px;padding:6px 8px;font-size:11px}
 .modal-overlay{position:fixed;inset:0;background:var(--modal-overlay);backdrop-filter:blur(4px);z-index:150;display:flex;align-items:center;justify-content:center;padding:10px}
 .modal-box{background:var(--bg-app);border-radius:16px;border:1px solid var(--border-neon);padding:13px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -136,6 +136,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .tc-card summary{cursor:pointer;padding:7px 9px;font-size:11px;font-weight:800;list-style:none;display:flex;flex-direction:column;gap:2px}
 .tc-card summary::-webkit-details-marker{display:none}
 .tc-body{padding:6px 9px 7px;border-top:1px dashed var(--border-subtle);display:flex;flex-direction:column;gap:3px;font-size:10.5px}
+.ob-summary-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(15,23,42,.03);border:1px solid var(--border-subtle);border-radius:10px;padding:6px;text-align:center;font-size:10px}
+.ob-summary-bar strong{display:block;font-size:11px;direction:ltr;unicode-bidi:isolate}
+.ob-actions{display:flex;gap:4px;flex-shrink:0}
 @media (max-width:600px){.balance-main-val{font-size:19px}.today-val{font-size:13.5px}}
 @media (min-width:600px){:root{--app-max:720px}}
 @media (min-width:900px){:root{--app-max:1100px}body{padding:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom,16px))}.app{border-radius:28px}.content{padding:20px}#view-dashboard{gap:16px}.balance-card{padding:20px}.balance-main-val{font-size:32px}.dash-cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}.dash-col{gap:16px}.nav-bottom{max-width:750px;bottom:16px}.nav-bottom .nav-btn{padding:10px 6px;font-size:12px}#toast{bottom:90px;font-size:13px;padding:12px 20px}}
@@ -245,7 +248,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 </section>
 
 <div id="fund-detail-modal" class="modal-overlay hidden">
-  <div class="modal-box" style="max-width:380px;max-height:85vh;overflow-y:auto">
+  <div class="modal-box" style="max-width:390px;max-height:85vh;overflow-y:auto">
     <div class="row-between">
       <strong id="fund-modal-title" style="font-size:13px;color:var(--emerald-neon)">تفاصيل الصندوق</strong>
       <button type="button" class="btn btn-muted" style="padding:2px 8px;font-size:10px;min-height:24px" onclick="closeFundModal()">إغلاق ✕</button>
@@ -442,7 +445,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 <script>
 const DB_NAME="PersonalFinanceDB",DB_VER=1,STORE="transactions";
 const K_PEOPLE="pf_people_list",K_CATS="pf_expense_cats_list",K_TARGET="pf_target_percentages",K_STORE_MEM="pf_store_memory";
-const K_THEME="pf_theme_pref",K_PRIVACY="pf_privacy_hidden",K_EDIT_TX="pf_edit_tx_id",K_OBLIGATIONS="pf_obligations";
+const K_THEME="pf_theme_pref",K_PRIVACY="pf_privacy_hidden",K_EDIT_TX="pf_edit_tx_id",K_OBLIGATIONS="pf_obligations",K_OB_SETTLED="pf_ob_settled_cycles";
 const OUTSIDE="outside",CYCLE_DAYS_FALLBACK=35;
 const SUB_ITEMS=[{key:"fixed",label:"📌 الثابتة"},{key:"regular",label:"📊 العادية"},{key:"personal",label:"🛍️ الشخصية والنثريات"}];
 const SUB_LABEL={fixed:"ثابتة",regular:"عادية",personal:"شخصية ونثريات"};
@@ -451,7 +454,7 @@ const BUDGET_MAP=Object.fromEntries(BUDGETS.map(b=>[b.key,b]));
 const OB_KINDS={transfer:{icon:"✈️",label:"حوالات مصر",subLabel:"المستفيد",cur:"ج.م"},debt:{icon:"🤝",label:"ديون",subLabel:"الشخص",cur:"د.ك"},expense:{icon:"🧾",label:"مصروفات",subLabel:"التصنيف",cur:"د.ك"}};
 const {DEBT_TYPES,normalizeDebtTx,debtImpact}=window.FinanceCore;
 
-let db=null,inputTab="expense",editId=null,personCb=null,toastT=null,privacyHidden=false,lastSmsEnStore="",obligationsState=null;
+let db=null,inputTab="expense",editId=null,personCb=null,toastT=null,privacyHidden=false,lastSmsEnStore="",obligationsState=null,pendingObligationId=null;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -692,6 +695,15 @@ async function renderDashBudget(txs){
 
 const getObligations=()=>{try{const a=JSON.parse(localStorage.getItem(K_OBLIGATIONS)||"[]");return Array.isArray(a)?a:[]}catch{return[]}};
 const saveObligations=a=>{localStorage.setItem(K_OBLIGATIONS,JSON.stringify(a));renderObligationsList()};
+const getSettledMap=()=>{try{const m=JSON.parse(localStorage.getItem(K_OB_SETTLED)||"{}");return m&&typeof m==="object"?m:{}}catch{return{}}};
+const isSettledInCycle=(obId,cycId)=>{if(!cycId)return false;const list=getSettledMap()[cycId];return Array.isArray(list)&&list.includes(obId)};
+function toggleSettleObligation(obId){
+  const cycId=obligationsState?.cyc?.id;if(!cycId)return;
+  const map=getSettledMap(),cur=new Set(Array.isArray(map[cycId])?map[cycId]:[]);
+  if(cur.has(obId)){cur.delete(obId);toast("تم إلغاء التسوية اليدوية")}else{cur.add(obId);toast("تم تأكيد السداد بدون حركة ✅")}
+  map[cycId]=[...cur];localStorage.setItem(K_OB_SETTLED,JSON.stringify(map));
+  allTx().then(t=>{renderObligationsPanel(t);openObligationsModal()});
+}
 function getLastTransferRatePer1000(txs){
   const tr=(txs||[]).filter(t=>t&&t.type==="transfer").slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.time||"").localeCompare(a.time||"")||String(b.id).localeCompare(String(a.id)));
   for(const t of tr){const d=toNum(t.ratePer1000??t.exchangeRate);if(d>0)return d;const egp=(t.beneficiaries||[]).reduce((s,b)=>s+toNum(b.egp),0),kwd=realAmt(t);if(egp>0&&kwd>0)return(kwd/egp)*1000}
@@ -711,12 +723,18 @@ function renderObligationsList(){
   el.innerHTML=obs.length?obs.map(o=>{const m=OB_KINDS[o.kind]||OB_KINDS.expense;return`<div class="person-item"><span>${m.icon} ${esc(o.name)} — <strong>${o.amount} ${m.cur}</strong> <small>(${esc(o.sub)})</small></span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" onclick="deleteObligation('${o.id}')">حذف</button></div>`}).join(""):`<span class="small">لا توجد التزامات ثابتة.</span>`;
   updateObligationForm();
 }
-function obligationMatch(txs,ob,cyc){
+function obligationTxMatch(txs,ob,cyc){
   const inC=txs.filter(t=>inPeriod(t,cyc));
-  if(inC.some(t=>t.obligationId===ob.id))return true;
-  if(ob.kind==="transfer")return inC.some(t=>t.type==="transfer"&&(t.beneficiaries||[]).some(b=>b.name===ob.sub&&Math.abs((Number(b.egp)||0)-ob.amount)<=1));
-  if(ob.kind==="debt")return inC.some(t=>t.type==="debt"&&t.person===ob.sub&&normalizeDebtTx(t)?.debtType==="repay"&&Math.abs(realAmt(t)-ob.amount)<0.001);
-  return inC.some(t=>t.type==="expense"&&t.category===ob.sub&&Math.abs(realAmt(t)-ob.amount)<0.001);
+  if(inC.some(t=>t.obligationId===ob.id))return inC.find(t=>t.obligationId===ob.id);
+  if(ob.kind==="transfer")return inC.find(t=>t.type==="transfer"&&(t.beneficiaries||[]).some(b=>b.name===ob.sub&&Math.abs((Number(b.egp)||0)-ob.amount)<=1))||null;
+  if(ob.kind==="debt")return inC.find(t=>t.type==="debt"&&t.person===ob.sub&&normalizeDebtTx(t)?.debtType==="repay"&&Math.abs(realAmt(t)-ob.amount)<0.001)||null;
+  return inC.find(t=>t.type==="expense"&&t.category===ob.sub&&Math.abs(realAmt(t)-ob.amount)<0.001)||null;
+}
+function obligationStatus(txs,ob,cyc){
+  const tx=obligationTxMatch(txs,ob,cyc);
+  if(tx)return{state:"paid",tx};
+  if(isSettledInCycle(ob.id,cyc?.id))return{state:"settled",tx:null};
+  return{state:"pending",tx:null};
 }
 function renderObligationsPanel(txs){
   const obs=getObligations(),cyc=currentCycle(txs),ratePer1000=getLastTransferRatePer1000(txs);
@@ -724,29 +742,57 @@ function renderObligationsPanel(txs){
   const valEl=$("dash-ob-val"),pctEl=$("dash-ob-pct"),barEl=$("dash-ob-bar"),noteEl=$("dash-ob-note"),wealthEl=$("dash-total-wealth"),wNoteEl=$("wealth-obligations-note");
   const{totalLiquid}=getActualLiquidSavings(txs);
   if(!obs.length||!cyc){if(valEl)valEl.innerHTML='<bdi dir="ltr">0 / 0</bdi>';if(pctEl)pctEl.textContent="—";if(barEl)barEl.style.width="0%";if(noteEl)noteEl.textContent="لا التزامات · تفاصيل ›";if(wealthEl)wealthEl.textContent=money(totalLiquid);if(wNoteEl)wNoteEl.classList.add("hidden");return}
-  const dueDate=dateAdd(cyc.start,3);let paid=0,reservedKwd=0,missingFx=0;
-  obs.forEach(ob=>{if(obligationMatch(txs,ob,cyc))paid++;else if(ob.kind==="transfer"){if(ratePer1000!=null)reservedKwd+=(toNum(ob.amount)/1000)*ratePer1000;else missingFx++}else reservedKwd+=toNum(ob.amount)});
+  const dueDate=dateAdd(cyc.start,3);let done=0,reservedKwd=0,missingFx=0;
+  obs.forEach(ob=>{const st=obligationStatus(txs,ob,cyc);if(st.state!=="pending")done++;else if(ob.kind==="transfer"){if(ratePer1000!=null)reservedKwd+=(toNum(ob.amount)/1000)*ratePer1000;else missingFx++}else reservedKwd+=toNum(ob.amount)});
   if(wealthEl&&wNoteEl){if(reservedKwd>0){wealthEl.textContent=money(totalLiquid-reservedKwd);wNoteEl.textContent=`محجوز ${money(reservedKwd)} (الأصل ${money(totalLiquid)})`;wNoteEl.classList.remove("hidden")}else{wealthEl.textContent=money(totalLiquid);wNoteEl.classList.add("hidden")}}
-  const pct=Math.round(paid/obs.length*100);
-  if(valEl)valEl.innerHTML=`<bdi dir="ltr">${paid} / ${obs.length}</bdi>`;
+  const pct=Math.round(done/obs.length*100);
+  if(valEl)valEl.innerHTML=`<bdi dir="ltr">${done} / ${obs.length}</bdi>`;
   if(pctEl)pctEl.textContent=`${pct}%`;
   if(barEl)barEl.style.width=pct+"%";
-  if(noteEl)noteEl.textContent=missingFx?`بانتظار سعر حوالة (${missingFx}) · تفاصيل ›`:`محجوز ${money(reservedKwd)} · ${fmtDate(dueDate)} ›`;
+  if(noteEl)noteEl.textContent=missingFx?`بانتظار سعر حوالة (${missingFx}) · تفاصيل ›`:`متبقي ${money(reservedKwd)} · ${fmtDate(dueDate)} ›`;
+}
+function payObligationNow(obId){
+  const ob=getObligations().find(o=>o.id===obId);if(!ob)return;
+  closeFundModal();
+  const tab=ob.kind==="transfer"?"transfer":ob.kind==="debt"?"debt":"expense";
+  openInputForm(tab);
+  pendingObligationId=ob.id;
+  if($("tx-notes"))$("tx-notes").value=`سداد التزام: ${ob.name}`;
+  if(tab==="expense"){
+    if($("expense-amount"))$("expense-amount").value=toNum(ob.amount).toFixed(3);
+    if($("expense-category")&&[...$("expense-category").options].some(o=>o.value===ob.sub))$("expense-category").value=ob.sub;
+    updateExpenseBudgetHint();
+  }else if(tab==="debt"){
+    if($("debt-amount"))$("debt-amount").value=toNum(ob.amount).toFixed(3);
+    if($("debt-person-select")&&[...$("debt-person-select").options].some(o=>o.value===ob.sub))$("debt-person-select").value=ob.sub;
+    if($("debt-type"))$("debt-type").value="repay";
+    toggleNonCashSide();
+  }else if(tab==="transfer"){
+    const rate=obligationsState?.ratePer1000;
+    if(rate&&$("total-kwd"))$("total-kwd").value=((toNum(ob.amount)/1000)*rate).toFixed(3);
+    const list=$("beneficiaries-list");
+    if(list){list.innerHTML="";addBeneficiary();const row=list.querySelector(".beneficiary"),sel=row?.querySelector(".beneficiary-name-select");if(sel){if(![...sel.options].some(o=>o.value===ob.sub))sel.add(new Option(ob.sub,ob.sub));sel.value=ob.sub}if(row?.querySelector(".beneficiary-amount"))row.querySelector(".beneficiary-amount").value=toNum(ob.amount);calculateExchange()}
+  }
 }
 function openObligationsModal(){
   const modal=$("fund-detail-modal"),title=$("fund-modal-title"),content=$("fund-modal-content");if(!modal)return;
   if(!obligationsState?.obs?.length||!obligationsState?.cyc){title.textContent="📌 الالتزامات الثابتة";content.innerHTML='<span class="small">لا توجد التزامات مسجلة.</span>';modal.classList.remove("hidden");return}
   const{obs,cyc,txs,ratePer1000}=obligationsState,dueDate=dateAdd(cyc.start,3),today=todayISO();
-  title.textContent="📌 تفاصيل الالتزامات الثابتة";let reservedKwd=0,missingFx=false;
+  title.textContent="📌 الالتزامات الثابتة للدورة";
+  let paidKwd=0,remKwd=0,missingFx=false;
   const rows=obs.map(ob=>{
-    const m=OB_KINDS[ob.kind]||OB_KINDS.expense,paid=obligationMatch(txs,ob,cyc);let kwd=null;
-    if(!paid){if(ob.kind==="transfer"){if(ratePer1000!=null){kwd=(toNum(ob.amount)/1000)*ratePer1000;reservedKwd+=kwd}else missingFx=true}else{kwd=toNum(ob.amount);reservedKwd+=kwd}}
-    const st=paid?'<span class="good">✅ مسجل</span>':today>dueDate?'<span class="bad">🚨 متأخر</span>':today===dueDate?'<span class="warning">⏰ اليوم</span>':`<span class="small">${fmtDate(dueDate)}</span>`;
-    const kwdTxt=paid?"":kwd!=null?` ≈ ${money(kwd)}`:' <span class="warning">(بانتظار سعر حوالة)</span>';
-    return`<div class="person-item"><span>${m.icon} ${esc(ob.name)} — <strong>${ob.amount} ${m.cur}</strong>${kwdTxt} · ${st}</span></div>`;
+    const m=OB_KINDS[ob.kind]||OB_KINDS.expense,st=obligationStatus(txs,ob,cyc);
+    let kwd=ob.kind==="transfer"?(ratePer1000!=null?(toNum(ob.amount)/1000)*ratePer1000:null):toNum(ob.amount);
+    if(st.state==="paid"){paidKwd+=st.tx?realAmt(st.tx):(kwd||0)}
+    else if(st.state==="pending"){if(kwd!=null)remKwd+=kwd;else missingFx=true}
+    const badge=st.state==="paid"?'<span class="good">✅ مدفوع</span>':st.state==="settled"?'<span class="good">☑️ مُسوّى</span>':today>dueDate?'<span class="bad">🚨 متأخر</span>':today===dueDate?'<span class="warning">⏰ اليوم</span>':`<span class="small">${fmtDate(dueDate)}</span>`;
+    const kwdTxt=kwd!=null?` ≈ ${money(kwd)}`:' <span class="warning">(بانتظار سعر)</span>';
+    const settleBtn=st.state==="paid"?"":`<button type="button" class="btn btn-muted" style="padding:2px 6px;font-size:9.5px;min-height:22px" onclick="toggleSettleObligation('${ob.id}')">${st.state==="settled"?"فك":"☑️"}</button>`;
+    const payBtn=st.state==="pending"?`<button type="button" class="btn btn-primary" style="padding:2px 7px;font-size:9.5px;min-height:22px" onclick="payObligationNow('${ob.id}')">دفع الآن</button>`:"";
+    return`<div class="person-item"><div style="min-width:0">${m.icon} <strong>${esc(ob.name)}</strong> — ${ob.amount} ${m.cur}${kwdTxt}<br><small>${esc(ob.sub)} · ${badge}</small></div><div class="ob-actions">${payBtn}${settleBtn}</div></div>`;
   }).join("");
-  const fxNote=ratePer1000!=null?`<div class="small">سعر آخر حوالة: <strong>${ratePer1000.toFixed(3)} د.ك / 1000 ج.م</strong></div>`:missingFx?'<div class="small warning">⚠️ لا توجد حوالة مسجلة.</div>':"";
-  content.innerHTML=rows+fxNote+`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>المحجوز بالدينار:</span><strong class="warning">${money(reservedKwd)}</strong></div>`;
+  const summary=`<div class="ob-summary-bar"><div><span class="small">المدفوع</span><strong class="good">${money(paidKwd)}</strong></div><div><span class="small">المتبقي</span><strong class="warning">${money(remKwd)}</strong></div><div><span class="small">الحالة</span><strong>${missingFx?"ينتظر FX":"جاهز"}</strong></div></div>`;
+  content.innerHTML=summary+rows;
   modal.classList.remove("hidden");
 }
 
@@ -778,8 +824,8 @@ async function applyBankSms(){
 }
 
 function switchInputTab(type,opts={}){if(!opts.force&&editId&&type!==inputTab){if(!confirm("إلغاء التعديل الحالي؟"))return false;editId=null;localStorage.removeItem(K_EDIT_TX);$("edit-banner").classList.add("hidden");$("save-transaction").textContent="حفظ المعاملة 💾"}inputTab=type;["expense","income","transfer","debt","internal_transfer"].forEach(t=>{$("subtab-"+t).classList.toggle("active",t===type);$("section-"+t).classList.toggle("hidden",t!==type)});if(type==="debt")toggleNonCashSide();return true}
-function openInputForm(type){if(editId&&!confirm("إلغاء التعديل الحالي؟"))return;if(editId)resetInputForm();$("view-input").classList.remove("hidden");switchInputTab(type,{force:true})}
-function resetInputForm(){editId=null;lastSmsEnStore="";localStorage.removeItem(K_EDIT_TX);if(window.location.search.includes("edit="))history.replaceState(null,"",window.location.pathname);$("edit-banner").classList.add("hidden");$("save-transaction").textContent="حفظ المعاملة 💾";["expense-amount","income-amount","total-kwd","debt-amount","int-amount","tx-notes","tx-time","bank-sms-input"].forEach(id=>{if($(id))$(id).value=""});if($("debt-type"))$("debt-type").value="borrow";if($("debt-noncash-side"))$("debt-noncash-side").value="debtor";toggleNonCashSide();$("is-salary-base").checked=false;$("beneficiaries-list").innerHTML="";$("view-input").classList.add("hidden");addBeneficiary();initDates();updateExpenseBudgetHint()}
+function openInputForm(type){if(editId&&!confirm("إلغاء التعديل الحالي؟"))return;if(editId)resetInputForm();pendingObligationId=null;$("view-input").classList.remove("hidden");switchInputTab(type,{force:true})}
+function resetInputForm(){editId=null;pendingObligationId=null;lastSmsEnStore="";localStorage.removeItem(K_EDIT_TX);if(window.location.search.includes("edit="))history.replaceState(null,"",window.location.pathname);$("edit-banner").classList.add("hidden");$("save-transaction").textContent="حفظ المعاملة 💾";["expense-amount","income-amount","total-kwd","debt-amount","int-amount","tx-notes","tx-time","bank-sms-input"].forEach(id=>{if($(id))$(id).value=""});if($("debt-type"))$("debt-type").value="borrow";if($("debt-noncash-side"))$("debt-noncash-side").value="debtor";toggleNonCashSide();$("is-salary-base").checked=false;$("beneficiaries-list").innerHTML="";$("view-input").classList.add("hidden");addBeneficiary();initDates();updateExpenseBudgetHint()}
 const cancelEdit=()=>resetInputForm();
 
 function addBeneficiary(){
@@ -795,6 +841,7 @@ async function saveTransaction(){
   try{
     btn.disabled=true;const date=readDate("tx");if(!date)return void toast("تاريخ غير صحيح.");
     const time=$("tx-time").value||"00:00",notes=$("tx-notes").value.trim(),id=editId||`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,acc=$("tx-account")?.value||"cash_default",tx={id,date,time,notes,type:inputTab};
+    if(!editId&&pendingObligationId)tx.obligationId=pendingObligationId;
     if(inputTab==="expense"){const amt=toNum($("expense-amount").value),cat=$("expense-category").value;if(amt<=0||!cat)return void toast("أكمل المصروف.");Object.assign(tx,{amount:amt,category:cat,budgetId:budgetIdForCat(cat),account:acc})}
     else if(inputTab==="income"){const amt=toNum($("income-amount").value);if(amt<=0)return void toast("أدخل مبلغًا صحيحًا.");Object.assign(tx,{amount:amt,category:$("income-category").value,isSalaryBase:$("is-salary-base").checked,account:acc})}
     else if(inputTab==="transfer"){const amt=toNum($("total-kwd").value);if(amt<=0)return void toast("أدخل المبلغ.");const bs=[];document.querySelectorAll(".beneficiary").forEach(el=>{const nm=el.querySelector(".beneficiary-name-select").value,v=toNum(el.querySelector(".beneficiary-amount").value);if(v>0&&nm)bs.push({name:nm,egp:v,debtRole:el.querySelector(".beneficiary-debt-role")?.value||""})});if(!bs.length)return void toast("أضف مستفيدًا.");const seen=new Set();for(const b of bs){if(seen.has(b.name))return void toast(`"${b.name}" مكرر ⚠️`);seen.add(b.name)}const egpSum=bs.reduce((s,b)=>s+b.egp,0),rate=amt/egpSum*1000;Object.assign(tx,{totalKwd:amt,amount:amt,budgetId:"transfer",account:acc,exchangeRate:rate,ratePer1000:rate,beneficiaries:bs.map(b=>({...b,shareKwd:b.egp/egpSum*amt}))})}
@@ -846,7 +893,7 @@ async function executeReconciliation(){
   if(!db)await openDB();await putTx(tx);toast(`تمت التسوية (${money(diff)}) ✅`);await refreshAllViews();updateReconcileCurrentBalance();
 }
 
-const backupPayload=txs=>({version:18,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets()});
+const backupPayload=txs=>({version:18,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets(),settledObligations:getSettledMap()});
 async function downloadBackup(){
   try{const json=JSON.stringify(backupPayload(await allTx()),null,2),fname=`نسخة_احتياطية_${todayISO()}.json`,file=new File([json],fname,{type:"application/json"});if(navigator.canShare?.({files:[file]}))await navigator.share({title:"النسخة الاحتياطية",files:[file]});else{const url=URL.createObjectURL(new Blob([json],{type:"application/json;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}$("backup-status").textContent="آخر تنزيل: "+new Date().toLocaleTimeString("en-US");toast("تم الحفظ ✅")}catch(e){if(e?.name!=="AbortError")toast("تعذر التنزيل ❌")}
 }
@@ -856,10 +903,10 @@ function validateBackupData(data){
 }
 function restoreBackup(){
   const el=$("restore-file");if(!el?.files.length)return;const fr=new FileReader;
-  fr.onload=async ev=>{try{const data=JSON.parse(ev.target.result),err=validateBackupData(data);if(err)return void toast("❌ "+err);if(!confirm(`استبدال ${data.transactions.length} معاملة؟`))return;await downloadBackup();const cats=Array.isArray(data.expenseCategories)?data.expenseCategories:getCats(),txs=data.transactions.map(x=>window.FinanceCore.migrateTx({...x,date:normIso(x?.date)||x.date},cats));if(!db)await openDB();const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);store.clear();txs.forEach(x=>store.put(x));tx.oncomplete=async()=>{if(Array.isArray(data.people))savePeople(data.people);if(Array.isArray(data.expenseCategories))saveCats(data.expenseCategories);if(data.targetPercentages){localStorage.setItem(K_TARGET,JSON.stringify(data.targetPercentages));loadTargetPercentages()}toast("تمت الاستعادة ✅");await refreshAllViews()}}catch{toast("ملف غير صالح")}};
+  fr.onload=async ev=>{try{const data=JSON.parse(ev.target.result),err=validateBackupData(data);if(err)return void toast("❌ "+err);if(!confirm(`استبدال ${data.transactions.length} معاملة؟`))return;await downloadBackup();const cats=Array.isArray(data.expenseCategories)?data.expenseCategories:getCats(),txs=data.transactions.map(x=>window.FinanceCore.migrateTx({...x,date:normIso(x?.date)||x.date},cats));if(!db)await openDB();const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);store.clear();txs.forEach(x=>store.put(x));tx.oncomplete=async()=>{if(Array.isArray(data.people))savePeople(data.people);if(Array.isArray(data.expenseCategories))saveCats(data.expenseCategories);if(data.targetPercentages){localStorage.setItem(K_TARGET,JSON.stringify(data.targetPercentages));loadTargetPercentages()}if(data.settledObligations&&typeof data.settledObligations==="object")localStorage.setItem(K_OB_SETTLED,JSON.stringify(data.settledObligations));toast("تمت الاستعادة ✅");await refreshAllViews()}}catch{toast("ملف غير صالح")}};
   fr.readAsText(el.files[0]);
 }
-async function clearAllTransactions(){if(!confirm("حذف كل البيانات نهائيًا؟"))return;if(!db)await openDB();const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).clear();t.oncomplete=async()=>{editId=null;localStorage.removeItem(K_EDIT_TX);toast("تم التفريغ");await refreshAllViews()}}
+async function clearAllTransactions(){if(!confirm("حذف كل البيانات نهائيًا؟"))return;if(!db)await openDB();const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).clear();t.oncomplete=async()=>{editId=null;localStorage.removeItem(K_EDIT_TX);localStorage.removeItem(K_OB_SETTLED);toast("تم التفريغ");await refreshAllViews()}}
 
 function switchMainView(view){["dashboard","backup"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));$("nav-dashboard")?.classList.toggle("active",view==="dashboard");if(view==="dashboard")refreshDashboard();else{renderCatsList();renderPeopleList();renderObligationsList();loadTargetPercentages();renderTargetValuesPreview();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateReconcileSelect()}window.scrollTo({top:0,behavior:"smooth"})}
 const toggleAccordion=id=>$(id)?.classList.toggle("open");
