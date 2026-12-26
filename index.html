@@ -496,7 +496,7 @@ function getTxBudgetId(tx){
   if(!tx||isReconciliationTx(tx))return null;
   if(tx.type==="expense"){if(["fixed","regular","personal"].includes(tx.budgetId))return tx.budgetId;if(tx.isFixed)return"fixed";if(tx.isPersonalPurchase||tx.category==="أدوات ومشتريات شخصية"||tx.category==="نثريات ومتفرقات")return"personal";return"regular";}
   if(tx.type==="transfer")return"transfer";
-  if(tx.type==="debt"&&debtImpact(tx).cash<0)return"debt";
+  if(tx.type==="debt"&&normalizeDebtTx(tx)?.debtType==="repay"&&!tx.viaTransfer)return"debt";
   return null;
 }
 
@@ -638,7 +638,7 @@ function renderRecentTx(txs){
     const isOut=tx.type==="expense"||tx.type==="transfer"||(tx.type==="debt"&&cashDelta<0);
     const color=isNonCashDebt?"var(--amber-val)":(isIn?"var(--green-val)":isOut?"var(--red-val)":"var(--ink-muted)");
     const sign=isNonCashDebt?"":(isIn?"+":isOut?"−":"");
-    const badge=isReconciliationTx(tx)?' <small style="color:var(--amber-val)">⚖️</small>':(isNonCashDebt?' <small style="color:var(--amber-val)">(غير نقدي)</small>':"");
+    const badge=isReconciliationTx(tx)?' <small style="color:var(--amber-val)">⚖️</small>':(isNonCashDebt?' <small style="color:var(--amber-val)">(من غير كاش)</small>':"");
     return`<div class="tx-item"><div style="min-width:0"><strong>${esc(label)}</strong>${badge}${accName?` <span class="small">(${esc(accName)})</span>`:""}<br><small class="small">${tx.date===today?"اليوم":fmtDate(tx.date)}</small></div><div style="display:flex;align-items:center;gap:6px"><span class="amount" style="color:${color}">${sign}${money(realAmt(tx))}</span><button type="button" class="btn btn-muted" style="padding:2px 6px;font-size:10px;min-height:22px" data-edit-id="${esc(tx.id)}" title="تعديل">✏️</button><button type="button" class="btn btn-danger" style="padding:2px 6px;font-size:10px;min-height:22px" data-del-id="${esc(tx.id)}" title="حذف">🗑️</button></div></div>`;
   }).join("");
 }
