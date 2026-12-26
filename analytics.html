@@ -4,1330 +4,331 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050806">
-<title>التحليل المالي الشامل — النظام المالي الشخصي</title>
+<title>أرشيف وتحليل الدورات المتقدم — النظام المالي الشخصي</title>
 <style>
 :root[data-theme="dark"] {
-  --bg-main: #050806; --bg-app: #090d0b; --bg-card: #0e1612;
-  --bg-card-hover: #14201a; --bg-input: #0a110d; --header-bg: #070c09;
-  --emerald-neon: #10b981; --emerald-glow: rgba(16, 185, 129, 0.35);
-  --border-neon: rgba(16, 185, 129, 0.22);
-  --green-val: #34d399; --red-val: #fb7185; --amber-val: #fbbf24;
-  --sky-val: #38bdf8; --purple-val: #c084fc;
-  --ink: #f8fafc; --ink-muted: #94a3b8;
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --shadow-neon: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(16, 185, 129, 0.14);
+  --bg-main: #050806; --bg-app: #090d0b; --bg-card: #0e1612; --bg-card-hover: #14201a;
+  --bg-input: #0a110d; --border-neon: rgba(16, 185, 129, 0.22); --border-subtle: rgba(255, 255, 255, 0.07);
+  --ink: #f8fafc; --ink-muted: #94a3b8; --emerald-neon: #10b981; --emerald-glow: rgba(16, 185, 129, 0.35);
+  --green-val: #34d399; --red-val: #fb7185; --amber-val: #fbbf24; --sky-val: #38bdf8; --purple-val: #c084fc;
+  --header-bg: #070c09; --app-max: 480px; --shadow-neon: 0 0 20px rgba(16, 185, 129, 0.15);
 }
 :root[data-theme="light"] {
-  --bg-main: #f1f5f9; --bg-app: #ffffff; --bg-card: #f8fafc;
-  --bg-card-hover: #f1f5f9; --bg-input: #ffffff; --header-bg: #0f172a;
-  --emerald-neon: #059669; --emerald-glow: rgba(5, 150, 105, 0.2);
-  --border-neon: rgba(5, 150, 105, 0.25);
-  --green-val: #059669; --red-val: #e11d48; --amber-val: #d97706;
-  --sky-val: #0284c7; --purple-val: #7c3aed;
-  --ink: #0f172a; --ink-muted: #64748b;
-  --border-subtle: #e2e8f0;
-  --shadow-neon: 0 12px 28px rgba(5, 150, 105, 0.12);
+  --bg-main: #f1f5f9; --bg-app: #ffffff; --bg-card: #f8fafc; --bg-card-hover: #f1f5f9;
+  --bg-input: #ffffff; --border-neon: rgba(5, 150, 105, 0.25); --border-subtle: #e2e8f0;
+  --ink: #0f172a; --ink-muted: #64748b; --emerald-neon: #059669; --emerald-glow: rgba(5, 150, 105, 0.2);
+  --green-val: #059669; --red-val: #e11d48; --amber-val: #d97706; --sky-val: #0284c7; --purple-val: #7c3aed;
+  --header-bg: #0f172a; --app-max: 480px; --shadow-neon: 0 10px 25px rgba(5, 150, 105, 0.1);
 }
-*, *::before, *::after {
-  box-sizing: border-box;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-html, body {
-  margin: 0; padding: 0; min-height: 100%;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg-main); color: var(--ink); overflow-x: hidden;
-}
-body { padding: 10px; display: flex; justify-content: center; align-items: flex-start; }
-.app {
-  width: 100%; max-width: 480px; background: var(--bg-app);
-  border: 1px solid var(--border-neon); border-radius: 24px;
-  box-shadow: var(--shadow-neon); overflow: hidden; padding-bottom: 20px;
-}
-@media (min-width: 640px) { .app { max-width: 640px; } }
-
-.header {
-  background: var(--header-bg); color: #f8fafc;
-  padding: 12px 14px; display: flex; align-items: center;
-  justify-content: space-between; gap: 8px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.header-title { font-size: 13.5px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
-.header-actions { display: flex; align-items: center; gap: 6px; }
-
-.content { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.panel {
-  background: var(--bg-card); border: 1px solid var(--border-subtle);
-  border-radius: 14px; padding: 12px;
-  display: flex; flex-direction: column; gap: 8px;
-}
-.panel-hero {
-  background: linear-gradient(145deg, var(--bg-card) 0%, var(--bg-card-hover) 100%);
-  border-color: var(--border-neon);
-}
-.panel-title {
-  font-size: 12.5px; font-weight: 900;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-}
-.panel[hidden] { display: none !important; }
-
-label { display: block; font-size: 11px; font-weight: 800; color: var(--ink-muted); margin-bottom: 4px; }
-select, input[type="text"] {
-  width: 100%; padding: 9px 11px; border-radius: 12px;
-  border: 1px solid var(--border-subtle); background: var(--bg-input);
-  color: var(--ink); font-size: 12px; font-weight: 800;
-  outline: none; font-family: inherit;
-}
-select:focus, input[type="text"]:focus {
-  border-color: var(--emerald-neon); box-shadow: 0 0 0 3px var(--emerald-glow);
-}
-input[type="text"]::placeholder { color: var(--ink-muted); font-weight: 600; }
-
-.btn {
-  border: 1px solid var(--border-subtle); border-radius: 10px;
-  padding: 6px 10px; font-size: 11px; font-weight: 800;
-  color: #f8fafc; background: rgba(255, 255, 255, 0.06);
-  cursor: pointer; display: inline-flex; align-items: center;
-  justify-content: center; gap: 4px; min-height: 30px; font-family: inherit;
-}
-.btn:hover { border-color: var(--border-neon); background: rgba(16, 185, 129, 0.16); }
-.btn:focus-visible { outline: 2px solid var(--emerald-neon); outline-offset: 2px; }
-.btn-accent { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #ffffff; }
-.btn-ghost { background: transparent; color: var(--ink-muted); }
-
-.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-@media (max-width: 460px) { .grid3 { grid-template-columns: 1fr; } }
-
-.stat-card {
-  background: var(--bg-input); border: 1px solid var(--border-subtle);
-  border-radius: 12px; padding: 9px 10px;
-  display: flex; flex-direction: column; gap: 3px;
-}
-.stat-card:hover { background: var(--bg-card-hover); }
-.stat-card.danger { border-color: var(--red-val); background: rgba(251, 113, 133, 0.08); }
-.stat-label { font-size: 10px; font-weight: 700; color: var(--ink-muted); }
-.stat-value { font-size: 12.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
-
-.stack { display: flex; flex-direction: column; gap: 7px; }
-.item-card {
-  background: var(--bg-input); border: 1px solid var(--border-subtle);
-  border-radius: 12px; padding: 9px 11px;
-  display: flex; flex-direction: column; gap: 5px;
-}
-.item-card:hover { background: var(--bg-card-hover); }
-
-.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.badge {
-  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-  background: rgba(16, 185, 129, 0.12); color: var(--emerald-neon);
-  border: 1px solid var(--border-neon);
-}
-.badge-warn {
-  background: rgba(251, 191, 36, 0.14); color: var(--amber-val);
-  border-color: rgba(251, 191, 36, 0.35);
-}
-.badge-sky {
-  background: rgba(56, 189, 248, 0.14); color: var(--sky-val);
-  border-color: rgba(56, 189, 248, 0.35);
-}
-.badge-bad {
-  background: rgba(251, 113, 133, 0.14); color: var(--red-val);
-  border-color: rgba(251, 113, 133, 0.35);
-}
-.badge-purple {
-  background: rgba(192, 132, 252, 0.14); color: var(--purple-val);
-  border-color: rgba(192, 132, 252, 0.35);
-}
-.track { height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
-.bar { height: 100%; width: 0; border-radius: 999px; transition: width 0.3s ease; }
-.muted { font-size: 10.5px; color: var(--ink-muted); font-weight: 700; }
-.good { color: var(--green-val); }
-.bad { color: var(--red-val); }
-.warn { color: var(--amber-val); }
-.sky { color: var(--sky-val); }
-.purple { color: var(--purple-val); }
-.emerald { color: var(--emerald-neon); }
-.num { font-variant-numeric: tabular-nums; }
-.divider { border-top: 1px dashed var(--border-subtle); padding-top: 7px; margin-top: 4px; }
-
-.insight {
-  border-radius: 12px; padding: 9px 11px; font-size: 11px; font-weight: 700;
-  background: rgba(16, 185, 129, 0.08); border: 1px solid var(--border-neon);
-}
-.insight-warn { background: rgba(251, 191, 36, 0.09); border-color: rgba(251, 191, 36, 0.35); }
-
-.toast {
-  position: fixed; bottom: 16px; left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  opacity: 0; pointer-events: none;
-  background: var(--header-bg); color: #f8fafc;
-  border: 1px solid var(--emerald-neon);
-  border-radius: 999px; padding: 8px 14px;
-  font-size: 11.5px; font-weight: 800; z-index: 99;
-  transition: all 0.25s ease;
-}
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-.skeleton {
-  background: linear-gradient(90deg,
-    rgba(148,163,184,0.08) 25%,
-    rgba(148,163,184,0.18) 50%,
-    rgba(148,163,184,0.08) 75%);
-  background-size: 200% 100%; animation: shimmer 1.4s infinite;
-  border-radius: 10px; height: 40px;
-}
-@keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-.filter-chip {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: 10px; font-weight: 800;
-  padding: 3px 8px; border-radius: 999px;
-  background: rgba(56, 189, 248, 0.14); color: var(--sky-val);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-}
-.filter-chip button {
-  all: unset; cursor: pointer; font-weight: 900; color: inherit; padding: 0 2px;
-}
-
-.analysis-mode-banner {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  border-radius: 12px; padding: 7px 11px;
-  font-size: 11px; font-weight: 800; color: var(--sky-val);
-}
-.analysis-mode-banner.warn {
-  background: rgba(251, 191, 36, 0.08);
-  border-color: rgba(251, 191, 36, 0.3); color: var(--amber-val);
-}
-.analysis-mode-banner.emerald {
-  background: rgba(16, 185, 129, 0.08);
-  border-color: var(--border-neon); color: var(--emerald-neon);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
-}
+*{box-sizing:border-box;transition:background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;}
+html,body{margin:0;padding:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--ink);overflow-x:hidden}
+body{padding:8px;display:flex;justify-content:center;align-items:flex-start}
+.app{width:100%;max-width:var(--app-max);background:var(--bg-app);border:1px solid var(--border-neon);border-radius:24px;box-shadow:var(--shadow-neon);display:flex;flex-direction:column;overflow:hidden;position:relative;padding-bottom:20px;}
+.header{background:var(--header-bg);color:var(--ink);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;border-bottom:1px solid var(--border-subtle);}
+.content{padding:10px;display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+label{display:block;color:var(--ink-muted);font-size:11px;font-weight:800;margin-bottom:4px}
+select,input{width:100%;padding:8px 10px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-input);color:var(--ink);outline:none;font-size:12px;font-weight:700;}
+select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var(--emerald-glow);}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.btn{border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;text-decoration:none;}
+.btn-primary{background:linear-gradient(135deg, #10b981, #059669);color:white;box-shadow:0 4px 12px rgba(16,185,129,0.3)}
+.btn-muted{background:rgba(255,255,255,0.05);color:var(--ink);border:1px solid var(--border-subtle)}
+.stat-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.stat-card{background:rgba(0,0,0,0.2);border:1px solid var(--border-subtle);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;}
+.stat-title{font-size:9.5px;color:var(--ink-muted);font-weight:700}
+.stat-val{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink)}
+.bud-card{border:1px solid var(--border-subtle);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:var(--bg-card);}
+.bud-head{display:flex;justify-content:space-between;align-items:center}
+.bud-name{font-size:11px;font-weight:900}
+.bud-pct{font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,0.05)}
+.cap-track{height:4px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden}
+.cap-bar{height:100%;width:0;transition:width .3s ease}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.small{font-size:10px;color:var(--ink-muted)}
+.good{color:var(--green-val)!important}
+.bad{color:var(--red-val)!important}
+@media (min-width: 600px){:root{--app-max: 600px}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="header">
-    <div class="header-title">
-      <span>📊</span>
-      <span>التحليل المالي الشامل</span>
-    </div>
-    <div class="header-actions">
-      <button type="button" class="btn" id="theme-toggle" aria-label="تبديل الوضع الليلي والنهاري" title="تبديل الوضع">🌓</button>
-      <button type="button" class="btn" id="export-csv" aria-label="تصدير الدورة كملف CSV" title="تصدير CSV">📤</button>
-      <button type="button" class="btn btn-accent" id="copy-whatsapp" aria-label="نسخ ملخص واتساب" title="نسخ ملخص واتساب">📲 واتساب</button>
-      <button type="button" class="btn" onclick="location.href='index.html'" aria-label="الرجوع للصفحة الرئيسية">← الرئيسية</button>
-    </div>
+    <span>📈 التحليل المالي</span>
+    <span style="display:flex;gap:4px"><button type="button" class="btn btn-muted" style="min-height:26px;padding:2px 8px;font-size:10.5px" onclick="window.location.href='index.html'">← العودة للرئيسية</button><button type="button" class="btn btn-muted" style="min-height:26px;padding:2px 8px;font-size:12px" onclick="window.location.href='index.html?view=backup'" title="الإعدادات" aria-label="الإعدادات">⚙️</button></span>
   </header>
 
   <main class="content">
-    <section class="panel panel-hero">
-      <label for="cycle-select">📅 اختر الدورة للمراجعة والمقارنة</label>
-      <select id="cycle-select"><option value="">جاري تحميل الدورات...</option></select>
-      <div class="row">
-        <span id="cycle-meta" class="muted">—</span>
-        <span id="cycle-status" class="badge">جاهز</span>
-      </div>
-    </section>
+    <!-- صندوق الفلتر واختيار الدورة -->
+    <div class="panel" style="background:linear-gradient(145deg, #08140e 0%, #0e241a 100%);border-color:var(--border-neon)">
+      <label style="color:#a7f3d0">📅 اختر دورة الراتب للمراجعة والتحليل</label>
+      <select id="cycle-select" onchange="onCycleChange()"><option value="">جاري تحميل الدورات...</option></select>
+      <div id="cycle-dates-info" class="small" style="color:#a7f3d0;margin-top:2px">—</div>
+    </div>
 
-    <section class="panel">
-      <div class="panel-title">
-        <span class="sky">🔎 فلتر وتحليل ذكي</span>
-        <button type="button" class="btn btn-ghost" id="clear-filters" aria-label="مسح كل الفلاتر">✕ مسح</button>
+    <!-- كارت الملخص الإحصائي والرياضي (القوانين الـ 8) -->
+    <div class="panel">
+      <strong style="font-size:12px;color:var(--emerald-neon)">📐 مؤشرات الدورة</strong>
+      <div class="stat-box" id="stats-grid">
+        <!-- يتم تعبئتها بالجافاسكريبت -->
       </div>
-      <div class="grid2">
-        <div>
-          <label for="f-type">نوع الحركة (يغيّر التحليل)</label>
-          <select id="f-type">
-            <option value="">🌟 الكل (شامل)</option>
-            <option value="expense">🧾 مصروف</option>
-            <option value="income">💰 دخل</option>
-            <option value="debt">🤝 دين</option>
-            <option value="transfer">✈️ حوالة</option>
-          </select>
-        </div>
-        <div>
-          <label for="f-budget">التصنيف (فلتر إضافي)</label>
-          <select id="f-budget">
-            <option value="">الكل</option>
-            <option value="fixed">ثابتة</option>
-            <option value="regular">عادية</option>
-            <option value="personal">شخصية</option>
-            <option value="transfer">حوالات</option>
-            <option value="debt">ديون</option>
-            <option value="emergency">طوارئ</option>
-          </select>
-        </div>
-        <div>
-          <label for="f-range">الفترة</label>
-          <select id="f-range">
-            <option value="all">كل الدورة</option>
-            <option value="7">آخر 7 أيام</option>
-            <option value="14">آخر 14 يوم</option>
-            <option value="30">آخر 30 يوم</option>
-          </select>
-        </div>
-        <div>
-          <label for="f-search">بحث في الملاحظات</label>
-          <input type="text" id="f-search" placeholder="اكتب كلمة..." autocomplete="off">
-        </div>
-      </div>
-      <div id="filter-chips" class="row" style="gap:4px"></div>
-      <div id="filter-summary"></div>
-    </section>
+    </div>
 
-    <section class="panel">
-      <div class="panel-title">
-        <span class="emerald">📐 المؤشرات الأساسية للدورة</span>
-        <span id="cycle-days" class="muted num">0 يوم</span>
+    <!-- تحليل الصناديق للدورة المختارة -->
+    <div class="panel">
+      <strong style="font-size:12px">🎯 أداء الصناديق والنسب في الدورة</strong>
+      <div id="boxes-container" style="display:flex;flex-direction:column;gap:6px">
+        <span class="small">اختر دورة لعرض تحليل الصناديق.</span>
       </div>
-      <div class="grid2" id="kpi-grid"></div>
-    </section>
-
-    <section class="panel" id="sec-prev">
-      <div class="panel-title">
-        <span class="sky">⏪ ملخص الدورة القديمة ومقارنتها</span>
-      </div>
-      <div class="stack" id="prev-cycle-box"></div>
-    </section>
-
-    <section class="panel" id="sec-plan">
-      <div class="panel-title">
-        <span class="emerald">🧭 خطة الدورة الجديدة (هنعمل إيه؟)</span>
-      </div>
-      <div class="stack" id="next-plan-box"></div>
-    </section>
-
-    <section class="panel" id="sec-forecast">
-      <div class="panel-title">
-        <span class="purple">🔮 التوقع والسيناريوهات</span>
-      </div>
-      <div class="grid3" id="forecast-box"></div>
-    </section>
-
-    <section class="panel" id="sec-boxes">
-      <div class="panel-title">
-        <span>🎯 أداء الصناديق والنسب</span>
-      </div>
-      <div class="stack" id="boxes-box"></div>
-    </section>
-
-    <section class="panel" id="sec-time">
-      <div class="panel-title">
-        <span class="warn">⏱️ الذروة، الأيام الصفرية، وخريطة الأسبوع</span>
-      </div>
-      <div class="grid2" id="time-kpi-box"></div>
-      <div class="stack" id="weekday-box"></div>
-    </section>
-
-    <section class="panel" id="sec-advanced">
-      <div class="panel-title">
-        <span class="sky" id="advanced-title">🔬 تحليلات متقدمة</span>
-      </div>
-      <div class="stack" id="advanced-box"></div>
-    </section>
-
-    <section class="panel" id="sec-debts">
-      <div class="panel-title">
-        <span class="bad">🤝 الديون (قسم مستقل)</span>
-      </div>
-      <div class="stack" id="debts-box"></div>
-    </section>
-
-    <section class="panel" id="sec-transfers">
-      <div class="panel-title">
-        <span class="warn">✈️ حوالات مصر وتكلفة الألف</span>
-      </div>
-      <div class="stack" id="transfers-box"></div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-title">
-        <span class="emerald">💡 ملاحظات ذكية وفحص البيانات</span>
-      </div>
-      <div class="stack" id="insights-box"></div>
-    </section>
+    </div>
+    <div class="panel"><strong style="font-size:12px;color:var(--emerald-neon)">💡 ملاحظات ذكية</strong><div id="insights-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div class="panel"><strong style="font-size:12px">🧾 المصروفات حسب التصنيف</strong><div id="cats-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div class="panel"><strong style="font-size:12px;color:var(--amber-val)">✈️ حوالات مصر وتكلفة الألف</strong><div id="transfers-box"></div></div>
+    <div class="panel"><strong style="font-size:12px;color:var(--red-val)">🤝 الديون اللي لسه باقية</strong><div id="debts-box"></div></div>
+    <div class="panel"><strong style="font-size:12px;color:var(--sky-val)">📊 مقارنة الدورات</strong><div id="cycles-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
   </main>
 </div>
 
-<div class="toast" id="toast">تم</div>
-
 <script src="finance-core.js"></script>
 <script>
-(() => {
-  const DB_NAME = "PersonalFinanceDB";
-  const DB_VERSION = 1;
-  const STORE_NAME = "transactions";
-  const THEME_KEY = "pf_theme_mode";
-  const TARGET_PCT_KEY = "pf_target_percentages";
-  const FALLBACK_TX_KEY = "pf_transactions_fallback";
-  const LAST_CYCLE_KEY = "pf_last_cycle_idx";
-  const FILTERS_KEY = "pf_filters_v1";
-  const EMERGENCY_TARGET_MONTHS = 6;
+const DB_NAME="PersonalFinanceDB",DB_VERSION=1,STORE_NAME="transactions";
+const TARGET_PCT_KEY="pf_target_percentages";
+const BUDGET_ITEMS=[
+  {key:"fixed",label:"📌 المصروفات الثابتة",icon:"📌"},
+  {key:"regular",label:"📊 المصروفات العادية",icon:"📊"},
+  {key:"personal",label:"🛍️ المشتريات الشخصية والنثريات",icon:"🛍️"},
+  {key:"transfer",label:"✈️ التحويلات الخارجية",icon:"✈️"},
+  {key:"debt",label:"🤝 تسديد الديون",icon:"🤝"},
+  {key:"emergency",label:"🛡️ صندوق الأمان والطوارئ",icon:"🛡️",isDynamic:true}
+];
+const BUDGET_BY_KEY={};
+BUDGET_ITEMS.forEach(b=>{BUDGET_BY_KEY[b.key]=b});
+const CYCLE_DAYS=30;
+let db=null, allTxs=[];
 
-  const BUDGET_ITEMS = [
-    { key: "fixed", label: "المصروفات الثابتة", icon: "📌" },
-    { key: "regular", label: "المصروفات العادية", icon: "📊" },
-    { key: "personal", label: "المشتريات الشخصية والنثريات", icon: "🛍️" },
-    { key: "transfer", label: "التحويلات الخارجية", icon: "✈️" },
-    { key: "debt", label: "تسديد الديون", icon: "🤝" },
-    { key: "emergency", label: "صندوق الطوارئ", icon: "🛡️", isDynamic: true }
-  ];
-  const BUDGET_MAP = Object.fromEntries(BUDGET_ITEMS.map(b => [b.key, b]));
-  const WEEKDAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-  const WEEKDAY_ORDER = [6, 0, 1, 2, 3, 4, 5];
-  const TYPE_LABELS = { income: "دخل", expense: "مصروف", transfer: "حوالة", debt: "دين", internal_transfer: "تحويل داخلي" };
+function $(e){return document.getElementById(e)}
+function money(e){return Number(e||0).toFixed(3)+" د.ك"}
+function formatStrictISO(e,t,a){return`${String(e).padStart(4,"0")}-${String(t).padStart(2,"0")}-${String(a).padStart(2,"0")}`}
+function todayISO(){const e=new Date;return formatStrictISO(e.getFullYear(),e.getMonth()+1,e.getDate())}
+function fmtDate(e){if(!e)return"";const t=e.split("-");if(t.length<3)return e;return`${t[2]}/${t[1]}/${t[0]}`}
+function dateAddDays(iso,days){const p=iso.split("-");const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()+days);return formatStrictISO(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}
+function dateDiffDays(fromISO,toISO){const f=fromISO.split("-"),t=toISO.split("-");const d1=new Date(Date.UTC(+f[0],+f[1]-1,+f[2]));const d2=new Date(Date.UTC(+t[0],+t[1]-1,+t[2]));return Math.max(1,Math.floor((d2-d1)/864e5)+1);}
 
-  let allTxs = [];
-  let latestReportText = "";
-  let currentCycles = [];
-  let currentIdx = 0;
-  const filters = { type: "", budget: "", range: "all", search: "" };
+function openDB(){
+  return db?Promise.resolve(db):new Promise((res,rej)=>{
+    const a=indexedDB.open(DB_NAME,DB_VERSION);
+    a.onsuccess=t=>{db=t.target.result;res(db);};
+    a.onerror=e=>rej(e.target.error);
+  });
+}
 
-  const $ = id => document.getElementById(id);
-  const esc = v => String(v ?? "")
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function dayBefore(e){
+  const p=e.split("-");
+  const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+  d.setUTCDate(d.getUTCDate()-1);
+  return formatStrictISO(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());
+}
 
-  function money(n) { return (Number(n) || 0).toFixed(3) + " د.ك"; }
-  function normalizeISO(s) {
-    if (!s) return "";
-    const p = String(s).trim().split("-");
-    return p.length === 3
-      ? `${p[0].padStart(4, "0")}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`
-      : String(s);
+function getAllSalaryCycles(arr){
+  const today=todayISO();
+  const txs=(arr||[]).map(x=>{
+    if(x&&x.date){const p=x.date.split("-");if(p.length===3)x.date=formatStrictISO(p[0],p[1],p[2]);}
+    return x;
+  }).filter(x=>x&&x.date);
+  const salaryDates=[...new Set(txs.filter(x=>x.type==="income"&&x.isSalaryBase).map(x=>x.date).sort())];
+  const cycles=[];
+  if(!salaryDates.length){
+    const dates=txs.map(x=>x.date).sort();
+    const start=dates.length?dates[0]:today;
+    cycles.push({id:`cycle_${start}_${today}`,label:`الدورة الحالية`,start,end:today});
+    return cycles;
   }
-  function todayISO() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  for(let k=0;k<salaryDates.length;k++){
+    const start=salaryDates[k];
+    const isLast=k===salaryDates.length-1;
+    const end=isLast?today:dayBefore(salaryDates[k+1]);
+    cycles.push({id:`cycle_${start}_${end}`,label:isLast?`الدورة الحالية (${fmtDate(start)})`:`دورة ${fmtDate(start)}`,start,end});
   }
-  function fmtDate(iso) {
-    if (!iso) return "—";
-    const p = iso.split("-");
-    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
-  }
-  function shiftDays(iso, delta) {
-    const p = iso.split("-").map(Number);
-    const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
-    dt.setUTCDate(dt.getUTCDate() + delta);
-    return dt.toISOString().slice(0, 10);
-  }
-  function daysInclusive(a, b) {
-    const p = a.split("-").map(Number), q = b.split("-").map(Number);
-    return Math.max(1, Math.floor((Date.UTC(q[0], q[1] - 1, q[2]) - Date.UTC(p[0], p[1] - 1, p[2])) / 864e5) + 1);
-  }
-  function weekdayIdx(iso) {
-    const p = iso.split("-").map(Number);
-    return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
-  }
-  function showToast(msg) {
-    const el = $("toast");
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
-  }
-  function debounce(fn, wait = 120) {
-    let t;
-    return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), wait); };
-  }
+  return cycles.reverse(); // أحدث دورة فوق
+}
 
-  function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY);
-    let mode = saved === "light" || saved === "dark" ? saved : null;
-    if (!mode) {
-      mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    }
-    document.documentElement.setAttribute("data-theme", mode);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", mode === "dark" ? "#050806" : "#f1f5f9");
-  }
-  function toggleTheme() {
-    const cur = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", cur);
-    localStorage.setItem(THEME_KEY, cur);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", cur === "dark" ? "#050806" : "#f1f5f9");
-  }
+function getTargetPercentages(){
+  const e=localStorage.getItem(TARGET_PCT_KEY);
+  if(e)try{return JSON.parse(e)}catch(e){}
+  return{fixed:30,regular:30,personal:10,transfer:20,debt:0,savings:0};
+}
 
-  function loadIDB() {
-    return new Promise((resolve, reject) => {
-      if (!("indexedDB" in window)) return reject(new Error("no idb"));
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onsuccess = e => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) return resolve([]);
-        const tx = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
-        tx.onsuccess = () => resolve(Array.isArray(tx.result) ? tx.result : []);
-        tx.onerror = () => reject(tx.error);
-      };
-      req.onerror = () => reject(req.error);
-    });
-  }
-  async function loadTxs() {
-    try {
-      const rows = await loadIDB();
-      if (rows.length) return rows;
-    } catch (_) {}
-    try {
-      const raw = JSON.parse(localStorage.getItem(FALLBACK_TX_KEY) || "[]");
-      if (Array.isArray(raw) && raw.length) return raw;
-    } catch (_) {}
-    return [];
-  }
+function realAmount(e){return e?(e.type==="transfer"||e.type==="internal_transfer")?Number(e.totalKwd??e.amount)||0:Number(e.amount)||0:0}
+function isCreditorEntry(e){return e.type==="debt"&&window.FinanceCore.debtImpact(e).cash>0}
+function isDebtorEntry(e){return e.type==="debt"&&window.FinanceCore.debtImpact(e).cash<0}
 
-  function getTargets() {
-    try {
-      const p = JSON.parse(localStorage.getItem(TARGET_PCT_KEY) || "{}");
-      return {
-        fixed: Number(p.fixed) || 30, regular: Number(p.regular) || 30,
-        personal: Number(p.personal) || 10, transfer: Number(p.transfer) || 20,
-        debt: Number(p.debt) || 0
-      };
-    } catch (_) {
-      return { fixed: 30, regular: 30, personal: 10, transfer: 20, debt: 0 };
-    }
+function getTxBudgetId(tx){
+  if(!tx)return null;
+  if(tx.type==="expense"){
+    if(tx.budgetId&&BUDGET_BY_KEY[tx.budgetId])return tx.budgetId;
+    if(tx.isFixed)return "fixed";
+    if(tx.isPersonalPurchase||tx.category==="أدوات ومشتريات شخصية"||tx.category==="نثريات ومتفرقات")return "personal";
+    return "regular";
   }
+  if(tx.type==="transfer")return "transfer";
+  if(tx.type==="debt"&&window.FinanceCore.debtImpact(tx).cash<0)return "debt";
+  return null;
+}
 
-  function realAmount(tx) {
-    if (!tx) return 0;
-    if (tx.type === "transfer" || tx.type === "internal_transfer") {
-      return Number(tx.totalKwd ?? tx.amount) || 0;
-    }
-    return Number(tx.amount) || 0;
+function inPeriod(e,t){return e&&e.date>=t.start&&e.date<=t.end;}
+
+async function initAnalytics(){
+  await openDB();
+  allTxs=await new Promise((res,rej)=>{
+    const tx=db.transaction(STORE_NAME,"readonly").objectStore(STORE_NAME).getAll();
+    tx.onsuccess=()=>res(tx.result);
+    tx.onerror=()=>rej(tx.error);
+  });
+  
+  const cycles=getAllSalaryCycles(allTxs);
+  const sel=$("cycle-select");
+  if(!cycles.length){
+    sel.innerHTML='<option value="">لا توجد دورات مسجلة بعد</option>';
+    return;
   }
+  sel.innerHTML=cycles.map((c,i)=>`<option value="${c.start}|${c.end}">${c.label} [${fmtDate(c.start)} ← ${fmtDate(c.end)}]</option>`).join("");
+  onCycleChange();
+}
 
-  function debtImpact(tx) {
-    if (window.FinanceCore && typeof window.FinanceCore.debtImpact === "function") {
-      return window.FinanceCore.debtImpact(tx) || { cash: 0, owed: 0, due: 0 };
-    }
-    const a = Number(tx.amount) || 0;
-    const d = tx.direction, m = tx.mode;
-    if (d === "borrowed" || m === "borrow") return { cash: a, owed: a, due: 0 };
-    if (d === "repay_owed") return { cash: -a, owed: -a, due: 0 };
-    if (d === "lent" || m === "lend") return { cash: -a, owed: 0, due: a };
-    if (d === "collect_due") return { cash: a, owed: 0, due: -a };
-    console.warn("[debtImpact] اتجاه دين غير معروف:", { id: tx.id, direction: d, mode: m });
-    return { cash: 0, owed: 0, due: 0 };
-  }
+function onCycleChange(){
+  const val=$("cycle-select").value;
+  if(!val)return;
+  const [start, end]=val.split("|");
+  const cycle={start, end};
+  $("cycle-dates-info").textContent=`الفترة: من ${fmtDate(start)} إلى ${fmtDate(end)}`;
+  
+  calculateAndRenderStats(allTxs, cycle);
+}
 
-  function getBudgetKey(tx) {
-    if (!tx) return null;
-    if (tx.type === "expense") {
-      if (tx.budgetId && BUDGET_MAP[tx.budgetId]) return tx.budgetId;
-      if (tx.isFixed) return "fixed";
-      if (tx.isPersonalPurchase ||
-          tx.category === "أدوات ومشتريات شخصية" ||
-          tx.category === "نثريات ومتفرقات") return "personal";
-      return "regular";
-    }
-    if (tx.type === "transfer") return "transfer";
-    if (tx.type === "debt" && debtImpact(tx).cash < 0) return "debt";
-    return null;
-  }
+function calculateAndRenderStats(txs, cycle){
+  const daysCount=dateDiffDays(cycle.start, cycle.end)+1;
+  const totalInc=txs.filter(x=>inPeriod(x,cycle)).reduce((s,x)=>(x.type==="income"||isCreditorEntry(x))?s+realAmount(x):s,0);
+  const totalExp=txs.filter(x=>inPeriod(x,cycle)).reduce((s,x)=>(x.type==="expense"||x.type==="transfer"||isDebtorEntry(x))?s+realAmount(x):s,0);
+  
+  // القوانين الإحصائية والرياضية
+  const burnRate=daysCount>0?(totalExp/daysCount):0; // المعدل اليومي للمنصرف
+  const depletionDay=burnRate>0?Math.round(totalInc/burnRate):daysCount; // يوم النفاد الافتراضي
+  const savingsRate=totalInc>0?((totalInc-totalExp)/totalInc)*100:0; // نسبة الفائض/الادخار
+  
+  const statsGrid=$("stats-grid");
+  statsGrid.innerHTML=`
+    <div class="stat-card"><span class="stat-title">⏱️ مدة الدورة</span><span class="stat-val">${daysCount} يوم</span></div>
+    <div class="stat-card"><span class="stat-title">📥 إجمالي الدخل</span><span class="stat-val good">${money(totalInc)}</span></div>
+    <div class="stat-card"><span class="stat-title">📤 إجمالي المنصرف</span><span class="stat-val bad">${money(totalExp)}</span></div>
+    <div class="stat-card"><span class="stat-title">🔥 المعدل اليومي للمنصرف</span><span class="stat-val">${money(burnRate)} / يوم</span></div>
+    <div class="stat-card"><span class="stat-title">⚡ يوم نفاد السيولة الافتراضي</span><span class="stat-val">اليوم الـ ${depletionDay}</span></div>
+    <div class="stat-card"><span class="stat-title">🛡️ نسبة الفائض / الادخار</span><span class="stat-val ${savingsRate>=0?"good":"bad"}">${savingsRate.toFixed(1)}%</span></div>
+  `;
 
-  function inCycle(tx, c) { return tx && c && tx.date >= c.start && tx.date <= c.end; }
-
-  function buildCycles(txs) {
-    const today = todayISO();
-    const salaryDates = txs.filter(x => x.type === "income" && x.isSalaryBase).map(x => x.date).sort();
-    const salaries = [...new Set(salaryDates)];
-    if (salaries.length !== salaryDates.length) {
-      console.warn("[buildCycles] تواريخ رواتب مكررة:", salaryDates);
-    }
-    if (!salaries.length) {
-      const dates = txs.map(x => x.date).sort();
-      const start = dates[0] || today;
-      return [{ id: `${start}|${today}`, label: "الدورة الحالية", start, end: today, isClosed: false }];
-    }
-    const list = [];
-    for (let i = 0; i < salaries.length; i++) {
-      const start = salaries[i];
-      const isLast = i === salaries.length - 1;
-      const end = isLast ? today : shiftDays(salaries[i + 1], -1);
-      list.push({
-        id: `${start}|${end}`,
-        label: isLast ? `الدورة الحالية (${fmtDate(start)})` : `دورة ${fmtDate(start)}`,
-        start, end, isClosed: !isLast
+  // تحليل الصناديق
+  const targets=getTargetPercentages();
+  const boxesContainer=$("boxes-container");
+  
+  let boxesHTML="";
+  BUDGET_ITEMS.forEach(b=>{
+    let max=0, spent=0;
+    if(b.isDynamic){
+      // حساب الطوارئ التلقائي
+      let surplus=0, totalMaxBase=0;
+      ["fixed","regular","personal","transfer","debt"].forEach(k=>{
+        const p=targets[k]||0;
+        const bm=totalInc*(p/100);
+        const bs=txs.filter(x=>inPeriod(x,cycle)&&getTxBudgetId(x)===k).reduce((s,x)=>s+realAmount(x),0);
+        surplus+=(bm-bs);
+        totalMaxBase+=bm;
       });
+      const unalloc=Math.max(0,totalInc-totalMaxBase);
+      max=unalloc+Math.max(0,surplus);
+      spent=txs.filter(x=>inPeriod(x,cycle)&&getTxBudgetId(x)==="emergency").reduce((s,x)=>s+realAmount(x),0);
+    }else{
+      const pct=targets[b.key]||0;
+      max=totalInc*(pct/100);
+      spent=txs.filter(x=>inPeriod(x,cycle)&&getTxBudgetId(x)===b.key).reduce((s,x)=>s+realAmount(x),0);
     }
-    return list.reverse();
-  }
+    
+    const boxPct=max>0?Math.min(100,(spent/max)*100):(spent>0?100:0);
+    const catWeight=totalExp>0?(spent/totalExp)*100:0; // وزنه من إجمالي الصرف
+    const rem=max-spent;
 
-  function summarizeCycle(cycle, txs) {
-    const rows = txs.filter(x => inCycle(x, cycle));
-    const days = daysInclusive(cycle.start, cycle.end);
-    const income = rows.filter(x => x.type === "income").reduce((s, x) => s + realAmount(x), 0);
-    const opsExpense = rows.filter(x => x.type === "expense").reduce((s, x) => s + realAmount(x), 0);
-    const externalTransfers = rows.filter(x => x.type === "transfer").reduce((s, x) => s + realAmount(x), 0);
-    const internalTransfers = rows.filter(x => x.type === "internal_transfer").reduce((s, x) => s + realAmount(x), 0);
-    const debtOut = rows.filter(x => x.type === "debt" && debtImpact(x).cash < 0).reduce((s, x) => s + realAmount(x), 0);
-    const debtIn = rows.filter(x => x.type === "debt" && debtImpact(x).cash > 0).reduce((s, x) => s + realAmount(x), 0);
-    const totalOut = opsExpense + externalTransfers + debtOut;
-    const totalIn = income + debtIn + internalTransfers;
-    const net = totalIn - totalOut;
-    const opsBurn = opsExpense / days;
-    const sumRows = rows.reduce((s, x) => {
-      if (x.type === "income" || x.type === "internal_transfer") return s + realAmount(x);
-      if (x.type === "expense" || x.type === "transfer") return s - realAmount(x);
-      if (x.type === "debt") return s + debtImpact(x).cash;
-      console.warn("[summarizeCycle] نوع حركة غير معروف:", { id: x.id, type: x.type });
-      return s;
-    }, 0);
-    return {
-      rows, days, income, opsExpense,
-      transfers: externalTransfers, internalTransfers,
-      debtOut, debtIn, totalOut, totalIn, net, opsBurn, sumRows
-    };
-  }
-
-  function barCard(title, badgeText, pct, color, subHTML = "") {
-    const p = Math.max(0, Math.min(100, Number(pct) || 0));
-    return `
-      <div class="item-card">
-        <div class="row">
-          <strong style="font-size:11.5px">${title}</strong>
-          <span class="badge num">${badgeText}</span>
+    boxesHTML+=`
+      <div class="bud-card">
+        <div class="bud-head">
+          <span class="bud-name">${b.icon} ${b.label}</span>
+          <span class="bud-pct">${boxPct.toFixed(0)}% مستهلك</span>
         </div>
-        <div class="track"><div class="bar" style="width:${p}%;background:${color}"></div></div>
-        ${subHTML ? `<div class="muted">${subHTML}</div>` : ""}
-      </div>
-    `;
-  }
-
-  function loadFilters() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(FILTERS_KEY) || "null");
-      if (saved && typeof saved === "object") {
-        filters.type = saved.type || "";
-        filters.budget = saved.budget || "";
-        filters.range = saved.range || "all";
-        filters.search = saved.search || "";
-      }
-    } catch (_) {}
-    syncUIWithFilters();
-  }
-  function saveFilters() {
-    try { localStorage.setItem(FILTERS_KEY, JSON.stringify(filters)); } catch (_) {}
-  }
-  function isFilterActive() {
-    return Boolean(filters.type || filters.budget || filters.range !== "all" || filters.search);
-  }
-  function syncUIWithFilters() {
-    if ($("f-type")) $("f-type").value = filters.type;
-    if ($("f-budget")) $("f-budget").value = filters.budget;
-    if ($("f-range")) $("f-range").value = filters.range;
-    if ($("f-search")) $("f-search").value = filters.search;
-  }
-
-  function applyFilters(cycle, txs) {
-    let rows = txs.filter(x => inCycle(x, cycle));
-    if (filters.type) rows = rows.filter(x => x.type === filters.type);
-    if (filters.budget) rows = rows.filter(x => getBudgetKey(x) === filters.budget);
-    if (filters.range !== "all") {
-      const n = Number(filters.range);
-      const start = shiftDays(cycle.end, -n + 1);
-      rows = rows.filter(x => x.date >= start && x.date <= cycle.end);
-    }
-    if (filters.search) {
-      const q = filters.search.toLowerCase();
-      rows = rows.filter(x =>
-        (x.note || "").toLowerCase().includes(q) ||
-        (x.category || "").toLowerCase().includes(q) ||
-        (x.person || "").toLowerCase().includes(q)
-      );
-    }
-    return rows;
-  }
-
-  function renderFilterChips() {
-    const box = $("filter-chips");
-    if (!box) return;
-    const chips = [];
-    if (filters.type) chips.push({ key: "type", label: `النوع: ${TYPE_LABELS[filters.type] || filters.type}` });
-    if (filters.budget) chips.push({ key: "budget", label: `التصنيف: ${BUDGET_MAP[filters.budget]?.label || filters.budget}` });
-    if (filters.range !== "all") chips.push({ key: "range", label: `الفترة: آخر ${filters.range} يوم` });
-    if (filters.search) chips.push({ key: "search", label: `بحث: "${filters.search}"` });
-    box.innerHTML = chips.map(c =>
-      `<span class="filter-chip">${esc(c.label)}<button type="button" data-clear="${c.key}" aria-label="مسح">✕</button></span>`
-    ).join("");
-    box.querySelectorAll("button[data-clear]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const k = btn.getAttribute("data-clear");
-        filters[k] = k === "range" ? "all" : "";
-        syncUIWithFilters(); saveFilters(); rerender();
-      });
-    });
-  }
-
-  function exportCSV(cycle) {
-    const rows = [["التاريخ", "النوع", "التصنيف", "المبلغ", "ملاحظة"]];
-    allTxs.filter(x => inCycle(x, cycle)).forEach(x => {
-      rows.push([x.date, TYPE_LABELS[x.type] || x.type, x.category || "", realAmount(x).toFixed(3), x.note || ""]);
-    });
-    const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `cycle-${cycle.start}_${cycle.end}.csv`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(a.href);
-    showToast("تم تصدير CSV");
-  }
-
-  // ================= ANALYSIS FUNCTIONS =================
-  function setSectionVisibility(map) {
-    Object.entries(map).forEach(([id, visible]) => {
-      const el = $(id);
-      if (el) el.hidden = !visible;
-    });
-  }
-
-  function renderModeBanner(text, tone = "sky") {
-    const cls = tone === "warn" ? "warn" : tone === "emerald" ? "emerald" : "";
-    return `<span class="analysis-mode-banner ${cls}">🔬 ${esc(text)}</span>`;
-  }
-
-  function computeEmergencyFund() {
-    // رصيد تراكمي تقديري = مجموع الفوائض (net > 0) من كل الدورات
-    let cumulative = 0;
-    currentCycles.forEach(c => {
-      const s = summarizeCycle(c, allTxs);
-      cumulative += Math.max(0, s.net);
-    });
-    // متوسط المصروف الشهري (تشغيلي) لآخر 3 دورات
-    const recent = currentCycles.slice(0, 3).map(c => summarizeCycle(c, allTxs));
-    const opsSum = recent.reduce((s, x) => s + x.opsExpense, 0);
-    const avgMonthlyOps = recent.length ? opsSum / recent.length : 0;
-    return { balance: cumulative, avgMonthlyOps };
-  }
-
-  function renderExpenseAnalysis(cur, cycle) {
-    const expRows = cur.rows.filter(x => x.type === "expense");
-    const catSorted = Object.entries(expRows.reduce((m, x) => {
-      const c = x.category || "أخرى";
-      m[c] = (m[c] || 0) + realAmount(x);
-      return m;
-    }, {})).sort((a, b) => b[1] - a[1]);
-
-    let acc = 0, paretoCount = 0;
-    for (const [, v] of catSorted) {
-      if (cur.opsExpense <= 0) break;
-      acc += v; paretoCount += 1;
-      if (acc / cur.opsExpense >= 0.8) break;
-    }
-    const dailyMap = {};
-    expRows.forEach(x => { dailyMap[x.date] = (dailyMap[x.date] || 0) + realAmount(x); });
-    const peakEntry = Object.entries(dailyMap).sort((a, b) => b[1] - a[1])[0];
-    const activeDays = Object.keys(dailyMap).length;
-    const zeroDays = Math.max(0, cur.days - activeDays);
-
-    const dayVals = Array.from({ length: cur.days }, (_, d) => dailyMap[shiftDays(cycle.start, d)] || 0);
-    const mean = dayVals.reduce((s, v) => s + v, 0) / Math.max(1, dayVals.length);
-    const variance = dayVals.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, dayVals.length);
-    const cv = mean > 0 ? (Math.sqrt(variance) / mean) * 100 : 0;
-    const microSum = expRows.filter(x => realAmount(x) > 0 && realAmount(x) <= 5).reduce((s, x) => s + realAmount(x), 0);
-
-    $("advanced-title").textContent = "🧾 تحليلات المصروفات";
-    $("advanced-box").innerHTML = `
-      <div class="item-card num">
-        <div class="row"><strong>📊 قاعدة باريتو (80/20)</strong><span class="badge sky">${paretoCount} من ${catSorted.length || 1}</span></div>
-        <div class="muted">أعلى ${paretoCount} تصنيفات تستحوذ على ~80% من المصروف التشغيلي.</div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>📈 مؤشر التذبذب (CV)</strong><span class="badge purple">${cv.toFixed(0)}%</span></div>
-        <div class="muted">${cv > 110 ? "صرفك موجات حادة." : "إيقاع صرفك متقارب."}</div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>🔍 كشف التسريبات (≤ 5 د.ك)</strong><span class="badge warn">${money(microSum)}</span></div>
-        <div class="muted">إجمالي النثريات الصغيرة.</div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>🏔️ يوم الذروة</strong><span class="badge badge-bad">${peakEntry ? `${fmtDate(peakEntry[0])} (${money(peakEntry[1])})` : "—"}</span></div>
-        <div class="muted">الأيام الصفرية: <strong>${zeroDays}/${cur.days}</strong></div>
-      </div>
-    `;
-  }
-
-  function renderIncomeAnalysis(cur, cycle) {
-    const rows = cur.rows.filter(x => x.type === "income");
-    const total = rows.reduce((s, x) => s + realAmount(x), 0);
-    const avg = rows.length ? total / rows.length : 0;
-    const catMap = {};
-    rows.forEach(x => {
-      const c = x.category || "دخل آخر";
-      catMap[c] = (catMap[c] || 0) + realAmount(x);
-    });
-    const cats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
-    const maxEntry = rows.slice().sort((a, b) => realAmount(b) - realAmount(a))[0];
-
-    const dayMap = {};
-    rows.forEach(x => { dayMap[x.date] = (dayMap[x.date] || 0) + realAmount(x); });
-    const dayVals = Object.values(dayMap);
-    const mean = dayVals.length ? total / dayVals.length : 0;
-    const variance = dayVals.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, dayVals.length);
-    const cv = mean > 0 ? (Math.sqrt(variance) / mean) * 100 : 0;
-
-    $("advanced-title").textContent = "💰 تحليلات الدخل";
-    $("advanced-box").innerHTML = `
-      <div class="item-card num">
-        <div class="row"><strong>💰 إجمالي الدخل</strong><span class="badge emerald">${money(total)}</span></div>
-        <div class="row muted">
-          <span>عدد الحركات: <strong>${rows.length}</strong></span>
-          <span>متوسط الدفعة: <strong>${money(avg)}</strong></span>
+        <div class="cap-track"><div class="cap-bar" style="width:${boxPct}%;background:${boxPct>=100?'var(--red-val)':boxPct>=80?'var(--amber-val)':'var(--emerald-neon)'}"></div></div>
+        <div class="row-between small" style="margin-top:2px">
+          <span>الحد/المتاح: <strong>${money(max)}</strong></span>
+          <span>المنصرف: <strong class="bad">${money(spent)}</strong></span>
+          <span>المتبقي: <strong class="${rem>=0?'good':'bad'}">${money(rem)}</strong></span>
         </div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>🏆 أكبر مصدر دخل</strong><span class="badge sky">${maxEntry ? esc(maxEntry.category || "دخل") : "—"}</span></div>
-        <div class="muted">${maxEntry ? `القيمة: <strong>${money(realAmount(maxEntry))}</strong> بتاريخ ${fmtDate(maxEntry.date)}` : "لا يوجد"}</div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>📊 توزيع مصادر الدخل</strong></div>
-        ${cats.length
-          ? cats.map(([c, v]) => barCard(
-              esc(c), `${((v / total) * 100).toFixed(0)}%`, (v / total) * 100,
-              "var(--emerald-neon)", `<strong>${money(v)}</strong>`
-            )).join("")
-          : `<div class="muted">لا يوجد</div>`}
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>📈 انتظام الدخل (CV)</strong><span class="badge purple">${cv.toFixed(0)}%</span></div>
-        <div class="muted">${cv > 80 ? "الدخل متذبذب — قد يكون هناك دخل غير منتظم." : "الدخل منتظم نسبياً."}</div>
+        <div class="small" style="color:var(--ink-muted)">وزن الصندوق من إجمالي المصاريف: <strong>${catWeight.toFixed(1)}%</strong></div>
       </div>
     `;
-  }
+  });
+  boxesContainer.innerHTML=boxesHTML;
+  renderExtraAnalysis(txs,cycle,totalInc,totalExp);
+}
 
-  function renderDebtAnalysis(cur, cycle) {
-    const rows = cur.rows.filter(x => x.type === "debt");
-    const balances = {};
-    rows.forEach(x => {
-      const p = x.person || "غير محدد";
-      const imp = debtImpact(x);
-      balances[p] = (balances[p] || 0) + (imp.owed - imp.due);
-    });
-    const owed = Object.entries(balances).filter(([, v]) => v > 0.001).sort((a, b) => b[1] - a[1]);
-    const due = Object.entries(balances).filter(([, v]) => v < -0.001).sort((a, b) => a[1] - b[1]);
-    const totalOwed = owed.reduce((s, [, v]) => s + v, 0);
-    const totalDue = due.reduce((s, [, v]) => s + Math.abs(v), 0);
-    const borrowed = rows.filter(x => debtImpact(x).cash > 0).reduce((s, x) => s + realAmount(x), 0);
-    const repaid = rows.filter(x => debtImpact(x).cash < 0).reduce((s, x) => s + realAmount(x), 0);
+function barRow(label,val,max,color,sub){
+  const pct=max>0?Math.min(100,(val/max)*100):0;
+  return `<div class="bud-card"><div class="bud-head"><span class="bud-name">${label}</span><span class="bud-pct">${money(val)}</span></div><div class="cap-track"><div class="cap-bar" style="width:${pct}%;background:${color}"></div></div>${sub?`<div class="small">${sub}</div>`:""}</div>`;
+}
+function renderExtraAnalysis(txs,cycle,totalInc,totalExp){
+  const esc=v=>String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  // categories
+  const cats={};
+  txs.filter(x=>inPeriod(x,cycle)&&x.type==="expense").forEach(x=>{const c=x.category||"أخرى";cats[c]=(cats[c]||0)+realAmount(x);});
+  const catEntries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const catMax=catEntries.length?catEntries[0][1]:0,expTotal=catEntries.reduce((a,[,v])=>a+v,0);
+  $("cats-box").innerHTML=catEntries.length?catEntries.map(([c,v])=>barRow(esc(c),v,catMax,"var(--emerald-neon)",expTotal>0?(v/expTotal*100).toFixed(1)+"% من مصروفات الدورة":"")).join(""):'<span class="small">لا مصروفات في الدورة.</span>';
+  // transfers all-time cost per 1000
+  const trs=txs.filter(x=>x.type==="transfer").sort((a,b)=>a.date.localeCompare(b.date));
+  const trHtml=trs.slice(-6).map(x=>{
+    const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);
+    const kwd=Number(x.totalKwd??x.amount)||0;
+    const rate=egp>0?(kwd/egp*1000):0;
+    return `<div class="row-between small"><span>${fmtDate(x.date)} — ${egp.toLocaleString("en-US")} ج.م</span><strong style="color:var(--amber-val)">${rate?rate.toFixed(3)+" د.ك / 1,000":"—"}</strong></div>`;
+  }).join("");
+  const rates=trs.map(x=>{const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);return egp>0?(Number(x.totalKwd??x.amount)||0)/egp*1000:0;}).filter(Boolean);
+  const best=rates.length?Math.min(...rates):0,last=rates.length?rates[rates.length-1]:0;
+  $("transfers-box").innerHTML=trs.length?trHtml+`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:6px;margin-top:6px"><span class="small">أفضل تكلفة وصلت لها: <strong class="good">${best.toFixed(3)}</strong></span><span class="small">آخر حوالة: <strong style="color:var(--amber-val)">${last.toFixed(3)}</strong></span></div>`:'<span class="small">لا حوالات مسجلة.</span>';
+  // debts outstanding per person (all time)
+  const by={};
+  txs.filter(x=>x.type==="debt").forEach(x=>{const i=window.FinanceCore.debtImpact(x);by[x.person||"غير محدد"]=(by[x.person||"غير محدد"]||0)+i.owed-i.due;});
+  const owed=Object.entries(by).filter(([,n])=>n>0.001).sort((a,b)=>b[1]-a[1]);
+  const due=Object.entries(by).filter(([,n])=>n<-0.001).sort((a,b)=>a[1]-b[1]);
+  $("debts-box").innerHTML=
+    `<div class="row-between"><span>لسه عليك (${owed.length}):</span><strong class="bad">${money(owed.reduce((a,[,n])=>a+n,0))}</strong></div>`+
+    owed.map(([n,v])=>`<div class="row-between small"><span>${esc(n)}</span><strong class="bad">${money(v)}</strong></div>`).join("")+
+    `<div class="row-between" style="margin-top:6px"><span>لسه ليك (${due.length}):</span><strong class="good">${money(-due.reduce((a,[,n])=>a+n,0))}</strong></div>`+
+    due.map(([n,v])=>`<div class="row-between small"><span>${esc(n)}</span><strong class="good">${money(-v)}</strong></div>`).join("");
+  // cycles comparison
+  const cycles=getAllSalaryCycles(txs).slice(0,6).reverse();
+  const cycData=cycles.map(c=>{
+    const inc=txs.filter(x=>inPeriod(x,c)).reduce((a,x)=>(x.type==="income"||isCreditorEntry(x))?a+realAmount(x):a,0);
+    const exp=txs.filter(x=>inPeriod(x,c)).reduce((a,x)=>(x.type==="expense"||x.type==="transfer"||isDebtorEntry(x))?a+realAmount(x):a,0);
+    return{label:c.label,inc,exp,net:inc-exp};
+  });
+  const cycMax=Math.max(1,...cycData.map(c=>Math.max(c.inc,c.exp)));
+  $("cycles-box").innerHTML=cycData.map(c=>barRow(esc(c.label)+" — منصرف",c.exp,cycMax,"var(--sky-val)",`دخل ${money(c.inc)} • صافي <strong class="${c.net>=0?"good":"bad"}">${money(c.net)}</strong>`)).join("")||'<span class="small">لا دورات.</span>';
+  // insights
+  const ins=[];
+  const net=totalInc-totalExp;
+  ins.push(net>=0?`✅ الدورة دي فائضها ${money(net)}، يعني ماشي في الأمان.`:`⚠️ المنصرف أعلى من الدخل بـ ${money(-net)} في الدورة دي.`);
+  if(catEntries.length&&expTotal>0)ins.push(`🧾 أكبر تصنيف مصروفات: ${esc(catEntries[0][0])} بـ ${money(catEntries[0][1])} (${(catEntries[0][1]/expTotal*100).toFixed(0)}% من مصروفات الدورة).`);
+  if(owed.length)ins.push(`🤝 لسه عليك ${money(owed.reduce((a,[,n])=>a+n,0))} لـ ${owed.length} أشخاص، أكبرهم ${esc(owed[0][0])} بـ ${money(owed[0][1])}.`);
+  if(rates.length&&last>best)ins.push(`✈️ آخر حوالة تكلفتها ${last.toFixed(3)} لكل ألف، وأفضل تكلفة وصلت لها ${best.toFixed(3)}، استنى السعر ينزل زي ما بيحصل بعد 10 بالليل.`);
+  else if(rates.length)ins.push(`✈️ آخر حوالة كانت بأفضل تكلفة وصلت لها: ${last.toFixed(3)} لكل ألف.`);
+  $("insights-box").innerHTML=ins.map(t=>`<div class="small" style="background:rgba(16,185,129,.06);border:1px solid var(--border-neon);border-radius:10px;padding:8px;color:var(--ink)">${t}</div>`).join("");
+}
 
-    $("advanced-title").textContent = "🤝 تحليلات الديون";
-    $("advanced-box").innerHTML = `
-      <div class="item-card num">
-        <div class="row"><strong>💸 حركة الديون</strong><span class="badge badge-purple">${rows.length} حركة</span></div>
-        <div class="row muted">
-          <span>اقتراض/استلام: <strong class="good">${money(borrowed)}</strong></span>
-          <span>سداد/إقراض: <strong class="bad">${money(repaid)}</strong></span>
-          <span>الصافي: <strong class="${borrowed - repaid >= 0 ? "good" : "bad"}">${money(borrowed - repaid)}</strong></span>
-        </div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>🔴 أكبر دائن (عليك)</strong></div>
-        ${owed.length
-          ? owed.slice(0, 5).map(([n, v]) => `<div class="row muted"><span>${esc(n)}</span><strong class="bad">${money(v)}</strong></div>`).join("")
-          : `<div class="muted">لا يوجد</div>`}
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>🟢 أكبر مدين (ليك)</strong></div>
-        ${due.length
-          ? due.slice(0, 5).map(([n, v]) => `<div class="row muted"><span>${esc(n)}</span><strong class="good">${money(Math.abs(v))}</strong></div>`).join("")
-          : `<div class="muted">لا يوجد</div>`}
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>📊 صافي المركز</strong><span class="badge ${totalDue >= totalOwed ? "emerald" : "badge-warn"}">${totalDue >= totalOwed ? "دائن" : "مدين"}</span></div>
-        <div class="muted">لك: <strong class="good">${money(totalDue)}</strong> • عليك: <strong class="bad">${money(totalOwed)}</strong> • الصافي: <strong class="${totalDue - totalOwed >= 0 ? "good" : "bad"}">${money(totalDue - totalOwed)}</strong></div>
-      </div>
-    `;
-  }
-
-  function renderTransferAnalysis(cur, cycle) {
-    const rows = cur.rows.filter(x => x.type === "transfer");
-    const rates = rows.map(x => {
-      const egp = (x.beneficiaries || []).reduce((s, b) => s + (Number(b.egp) || 0), 0);
-      const kwd = realAmount(x);
-      return { date: x.date, egp, kwd, rate: egp > 0 ? (kwd / egp) * 1000 : 0, beneficiaries: x.beneficiaries || [] };
-    }).filter(r => r.rate > 0);
-
-    const totalEgp = rates.reduce((s, r) => s + r.egp, 0);
-    const totalKwd = rates.reduce((s, r) => s + r.kwd, 0);
-    const best = rates.length ? Math.min(...rates.map(r => r.rate)) : 0;
-    const worst = rates.length ? Math.max(...rates.map(r => r.rate)) : 0;
-    const avg = rates.length ? rates.reduce((s, r) => s + r.rate, 0) / rates.length : 0;
-
-    const benMap = {};
-    rates.forEach(r => {
-      r.beneficiaries.forEach(b => {
-        const n = b.name || "غير محدد";
-        benMap[n] = (benMap[n] || 0) + (Number(b.egp) || 0);
-      });
-    });
-    const bens = Object.entries(benMap).sort((a, b) => b[1] - a[1]);
-
-    $("advanced-title").textContent = "✈️ تحليلات الحوالات";
-    $("advanced-box").innerHTML = `
-      <div class="item-card num">
-        <div class="row"><strong>✈️ إجمالي الحوالات</strong><span class="badge warn">${rates.length} حوالة</span></div>
-        <div class="row muted">
-          <span>بالدينار: <strong>${money(totalKwd)}</strong></span>
-          <span>بالجنيه: <strong>${totalEgp.toLocaleString("en-US")} ج.م</strong></span>
-        </div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>💱 تحليل تكلفة الألف</strong></div>
-        <div class="row muted">
-          <span>أفضل: <strong class="good">${best.toFixed(3)}</strong></span>
-          <span>المتوسط: <strong class="warn">${avg.toFixed(3)}</strong></span>
-          <span>الأسوأ: <strong class="bad">${worst.toFixed(3)}</strong></span>
-        </div>
-        <div class="muted">${best > 0 ? `لو حولت بنفس إجمالي الجنيه بأفضل سعر، هتوفر <strong class="good">${money((avg - best) * totalEgp / 1000)}</strong>.` : ""}</div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>👥 توزيع المستفيدين</strong></div>
-        ${bens.length
-          ? bens.map(([n, v]) => `<div class="row muted"><span>${esc(n)}</span><strong>${v.toLocaleString("en-US")} ج.م</strong></div>`).join("")
-          : `<div class="muted">لا يوجد</div>`}
-      </div>
-    `;
-  }
-
-  function renderCombinedAnalysis(cur, cycle) {
-    // الوضع الشامل: يعرض ملخص كل الأنواع
-    const expRows = cur.rows.filter(x => x.type === "expense");
-    const incRows = cur.rows.filter(x => x.type === "income");
-    const debtRows = cur.rows.filter(x => x.type === "debt");
-    const trRows = cur.rows.filter(x => x.type === "transfer");
-    const dailyMap = {};
-    expRows.forEach(x => { dailyMap[x.date] = (dailyMap[x.date] || 0) + realAmount(x); });
-    const dayVals = Array.from({ length: cur.days }, (_, d) => dailyMap[shiftDays(cycle.start, d)] || 0);
-    const mean = dayVals.reduce((s, v) => s + v, 0) / Math.max(1, dayVals.length);
-    const variance = dayVals.reduce((s, v) => s + (v - mean) ** 2, 0) / Math.max(1, dayVals.length);
-    const cv = mean > 0 ? (Math.sqrt(variance) / mean) * 100 : 0;
-    const microSum = expRows.filter(x => realAmount(x) > 0 && realAmount(x) <= 5).reduce((s, x) => s + realAmount(x), 0);
-
-    $("advanced-title").textContent = "🔬 تحليلات متقدمة (شامل)";
-    $("advanced-box").innerHTML = `
-      <div class="item-card num">
-        <div class="row"><strong>📊 نظرة شاملة على الأنواع</strong></div>
-        <div class="row muted">
-          <span>🧾 مصروفات: <strong>${expRows.length}</strong> (${money(cur.opsExpense)})</span>
-          <span>💰 دخل: <strong>${incRows.length}</strong> (${money(cur.income)})</span>
-        </div>
-        <div class="row muted">
-          <span>✈️ حوالات: <strong>${trRows.length}</strong> (${money(cur.transfers)})</span>
-          <span>🤝 ديون: <strong>${debtRows.length}</strong></span>
-        </div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>📈 تذبذب المصروف (CV)</strong><span class="badge purple">${cv.toFixed(0)}%</span></div>
-        <div class="muted">${cv > 110 ? "صرفك موجات حادة." : "إيقاع صرفك متقارب."}</div>
-      </div>
-      <div class="item-card num">
-        <div class="row"><strong>🔍 كشف التسريبات (≤ 5 د.ك)</strong><span class="badge warn">${money(microSum)}</span></div>
-        <div class="muted">إجمالي النثريات الصغيرة.</div>
-      </div>
-    `;
-  }
-
-  // ================= RENDER ALL =================
-  function renderAll(cycles, idx) {
-    const cycle = cycles[idx];
-    if (!cycle) return;
-    const prevCycle = cycles[idx + 1] || null;
-
-    const filteredTxs = isFilterActive()
-      ? [...allTxs.filter(x => !inCycle(x, cycle)), ...applyFilters(cycle, allTxs)]
-      : allTxs;
-
-    const cur = summarizeCycle(cycle, filteredTxs);
-    const prev = prevCycle ? summarizeCycle(prevCycle, allTxs) : null;
-    const isClosed = Boolean(cycle.isClosed);
-
-    $("cycle-meta").textContent = `الفترة: ${fmtDate(cycle.start)} ← ${fmtDate(cycle.end)}`;
-    $("cycle-status").textContent = isClosed ? "دورة مقفولة (مرجع)" : "دورة جارية";
-    $("cycle-status").className = isClosed ? "badge badge-warn" : "badge";
-    $("cycle-days").textContent = `${cur.days} يوم`;
-
-    // ملخص الفلتر (بـ banner واعي)
-    const filterMode = filters.type || "all";
-    const fs = $("filter-summary");
-    if (isFilterActive()) {
-      let bannerText = "";
-      if (filterMode === "income") bannerText = "وضع تحليل الدخل — التحليلات مخصصة للدخل";
-      else if (filterMode === "debt") bannerText = "وضع تحليل الديون — التحليلات مخصصة للديون";
-      else if (filterMode === "transfer") bannerText = "وضع تحليل الحوالات — التحليلات مخصصة للحوالات";
-      else if (filterMode === "expense") bannerText = "وضع تحليل المصروفات — التحليلات مخصصة للمصروفات";
-      else bannerText = "فلتر جزئي نشط — بعض التحليلات قد تتأثر";
-      fs.innerHTML = `<div class="row" style="gap:6px;margin-bottom:4px">
-        ${renderModeBanner(bannerText, filterMode === "all" ? "warn" : "sky")}
-        <span class="muted num">${cur.rows.length} حركة • صافي: <strong class="${cur.net >= 0 ? "good" : "bad"}">${money(cur.net)}</strong></span>
-      </div>`;
-    } else {
-      fs.innerHTML = renderModeBanner("الوضع الشامل — كل التحليلات متاحة", "emerald");
-    }
-    renderFilterChips();
-
-    const debtNet = cur.debtIn - cur.debtOut;
-    const savingsPct = cur.totalIn > 0 ? (cur.net / cur.totalIn) * 100 : 0;
-    const depletionDay = cur.opsBurn > 0
-      ? (cur.totalIn <= 0 ? 0 : Math.max(1, Math.round(cur.totalIn / cur.opsBurn)))
-      : cur.days;
-    const depletionHTML = depletionDay === 0
-      ? '<span class="bad">نفد فوراً</span>'
-      : `يوم ${depletionDay}`;
-
-    $("kpi-grid").innerHTML = `
-      <div class="stat-card"><span class="stat-label">📥 إجمالي الدخل</span><span class="stat-value num good">${money(cur.totalIn)}</span></div>
-      <div class="stat-card"><span class="stat-label">🧾 مصروف تشغيلي (بدون ديون)</span><span class="stat-value num bad">${money(cur.opsExpense)}</span></div>
-      <div class="stat-card"><span class="stat-label">✈️ حوالات خارجية</span><span class="stat-value num warn">${money(cur.transfers)}</span></div>
-      <div class="stat-card"><span class="stat-label">🤝 حركة الديون (خروج/دخول)</span><span class="stat-value num purple">${money(cur.debtOut)} / ${money(cur.debtIn)}</span></div>
-      <div class="stat-card ${cur.net < 0 ? "danger" : ""}"><span class="stat-label">🛡️ الصافي / نسبة الادخار</span><span class="stat-value num ${cur.net >= 0 ? "good" : "bad"}">${money(cur.net)} (${savingsPct.toFixed(1)}%)</span></div>
-      <div class="stat-card"><span class="stat-label">🔥 معدل التشغيلي / نفاد افتراضي</span><span class="stat-value num sky">${money(cur.opsBurn)}/يوم • ${depletionHTML}</span></div>
-    `;
-
-    // الدورة السابقة
-    if (prev) {
-      const diffOps = cur.opsExpense - prev.opsExpense;
-      const diffNet = cur.net - prev.net;
-      const catMap = {};
-      prev.rows.filter(x => x.type === "expense").forEach(x => {
-        const c = x.category || "أخرى";
-        catMap[c] = (catMap[c] || 0) + realAmount(x);
-      });
-      const topCat = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0];
-      $("prev-cycle-box").innerHTML = `
-        <div class="item-card num">
-          <div class="row"><strong>${esc(prevCycle.label)}</strong><span class="badge">${prev.days} يوم</span></div>
-          <div class="row muted">
-            <span>دخل: <strong>${money(prev.totalIn)}</strong></span>
-            <span>تشغيلي: <strong class="bad">${money(prev.opsExpense)}</strong></span>
-            <span>حوالات: <strong class="warn">${money(prev.transfers)}</strong></span>
-            <span>صافي: <strong class="${prev.net >= 0 ? "good" : "bad"}">${money(prev.net)}</strong></span>
-          </div>
-          ${topCat ? `<div class="muted">أكبر متهم: <strong>${esc(topCat[0])}</strong> (${money(topCat[1])})</div>` : ""}
-          <div class="divider row muted">
-            <span>فرق التشغيلي: <strong class="${diffOps <= 0 ? "good" : "bad"}">${diffOps >= 0 ? "+" : ""}${money(diffOps)}</strong></span>
-            <span>فرق الصافي: <strong class="${diffNet >= 0 ? "good" : "bad"}">${diffNet >= 0 ? "+" : ""}${money(diffNet)}</strong></span>
-          </div>
-        </div>
-      `;
-    } else {
-      $("prev-cycle-box").innerHTML = `<div class="muted">لا توجد دورة سابقة للمقارنة.</div>`;
-    }
-
-    // خطة الدورة الجديدة
-    const recentSummaries = cycles.slice(0, 4).map(c => summarizeCycle(c, allTxs));
-    const incomeCycles = recentSummaries.filter(s => s.income > 0);
-    const avgIncome = incomeCycles.length
-      ? incomeCycles.reduce((s, x) => s + x.income, 0) / incomeCycles.length
-      : cur.income;
-    const targets = getTargets();
-    const estBudget = avgIncome > 0 ? avgIncome : cur.income;
-    const remDays = isClosed ? 0 : Math.max(1, 30 - cur.days);
-    const budgetPool = estBudget * ((targets.fixed + targets.regular + targets.personal) / 100);
-    const safeDailyCap = isClosed ? 0 : Math.max(0, (budgetPool - cur.opsExpense) / remDays);
-
-    $("next-plan-box").innerHTML = `
-      <div class="item-card num">
-        <div class="row"><strong>متوسط الدخل المرجعي</strong><span class="badge emerald">${money(estBudget)}</span></div>
-        <div class="row muted">
-          <span>ثابتة (${targets.fixed}%): <strong>${money(estBudget * targets.fixed / 100)}</strong></span>
-          <span>عادية (${targets.regular}%): <strong>${money(estBudget * targets.regular / 100)}</strong></span>
-          <span>شخصية (${targets.personal}%): <strong>${money(estBudget * targets.personal / 100)}</strong></span>
-        </div>
-        <div class="divider row muted">
-          <span>${isClosed ? "السقف اليومي: <strong>مقفولة</strong>" : `سقف يومي مقترح (${remDays} يوم): <strong class="good">${money(safeDailyCap)} / يوم</strong>`}</span>
-          <span>حوالات مستهدفة (${targets.transfer}%): <strong class="warn">${money(estBudget * targets.transfer / 100)}</strong></span>
-        </div>
-      </div>
-    `;
-
-    // التوقع
-    const optNet = cur.totalIn - (cur.opsExpense * 0.85 + cur.transfers + cur.debtOut);
-    const realNet = cur.totalIn - (cur.opsBurn * 30 + cur.transfers + cur.debtOut);
-    const pesNet = cur.totalIn - (cur.opsExpense * 1.15 + cur.transfers + cur.debtOut);
-
-    $("forecast-box").innerHTML = `
-      <div class="stat-card"><span class="stat-label">🟢 متفائل (-15%)</span><span class="stat-value num ${optNet >= 0 ? "good" : "bad"}">${money(optNet)}</span></div>
-      <div class="stat-card"><span class="stat-label">🔵 واقعي (30 يوم)</span><span class="stat-value num ${realNet >= 0 ? "good" : "bad"}">${money(realNet)}</span></div>
-      <div class="stat-card"><span class="stat-label">🔴 متشائم (+15%)</span><span class="stat-value num ${pesNet >= 0 ? "good" : "bad"}">${money(pesNet)}</span></div>
-    `;
-
-    // الصناديق + صندوق الطوارئ التراكمي
-    const baseKeys = ["fixed", "regular", "personal", "transfer", "debt"];
-    let baseMaxSum = 0, surplusSum = 0;
-    const baseVals = {};
-    baseKeys.forEach(k => {
-      const max = cur.totalIn * ((targets[k] || 0) / 100);
-      const spent = cur.rows.filter(x => getBudgetKey(x) === k).reduce((s, x) => s + realAmount(x), 0);
-      baseVals[k] = { max, spent };
-      baseMaxSum += max;
-      surplusSum += (max - spent);
-    });
-    const ef = computeEmergencyFund();
-    const emergencyCoverage = ef.avgMonthlyOps > 0 ? ef.balance / ef.avgMonthlyOps : 0;
-    const emergencyTarget = ef.avgMonthlyOps * EMERGENCY_TARGET_MONTHS;
-
-    $("boxes-box").innerHTML = BUDGET_ITEMS.map(b => {
-      if (b.isDynamic) {
-        const pct = emergencyTarget > 0 ? Math.min(100, (emergencyCoverage / EMERGENCY_TARGET_MONTHS) * 100) : 0;
-        const color = emergencyCoverage >= EMERGENCY_TARGET_MONTHS ? "var(--emerald-neon)"
-          : emergencyCoverage >= 3 ? "var(--amber-val)" : "var(--red-val)";
-        const label = emergencyCoverage >= EMERGENCY_TARGET_MONTHS ? "✅ آمن"
-          : emergencyCoverage >= 3 ? "⚠️ متوسط" : "🔴 ضعيف";
-        return barCard(
-          `🛡️ صندوق الطوارئ (تقديري)`,
-          `${emergencyCoverage.toFixed(1)} شهر`,
-          pct, color,
-          `<div class="row num">
-            <span>الرصيد التراكمي: <strong class="good">${money(ef.balance)}</strong></span>
-            <span>التغطية: <strong>${emergencyCoverage.toFixed(1)} / ${EMERGENCY_TARGET_MONTHS} شهر</strong> ${label}</span>
-            <span>الهدف: <strong>${money(emergencyTarget)}</strong></span>
-          </div>
-          <div class="muted">تقديري = مجموع فوائض الدورات ÷ متوسط المصروف الشهري</div>`
-        );
-      }
-      const { max, spent } = baseVals[b.key];
-      const pct = max > 0 ? Math.min(100, (spent / max) * 100) : (spent > 0 ? 100 : 0);
-      const color = pct >= 100 ? "var(--red-val)" : pct >= 80 ? "var(--amber-val)" : "var(--emerald-neon)";
-      return barCard(`${b.icon} ${esc(b.label)}`, `${pct.toFixed(0)}%`, pct, color,
-        `<div class="row num"><span>المتاح: <strong>${money(max)}</strong></span><span>المنصرف: <strong class="bad">${money(spent)}</strong></span><span>المتبقي: <strong class="${max - spent >= 0 ? "good" : "bad"}">${money(max - spent)}</strong></span></div>`
-      );
-    }).join("");
-
-    // الذروة + الأيام الصفرية
-    const dailyMap = {};
-    cur.rows.filter(x => x.type === "expense").forEach(x => {
-      dailyMap[x.date] = (dailyMap[x.date] || 0) + realAmount(x);
-    });
-    const peakEntry = Object.entries(dailyMap).sort((a, b) => b[1] - a[1])[0];
-    const activeDays = Object.keys(dailyMap).length;
-    const zeroDays = Math.max(0, cur.days - activeDays);
-    const zeroPct = (zeroDays / cur.days) * 100;
-
-    $("time-kpi-box").innerHTML = `
-      <div class="stat-card"><span class="stat-label">🏔️ يوم الذروة</span><span class="stat-value num bad">${peakEntry ? `${fmtDate(peakEntry[0])} (${money(peakEntry[1])})` : "لا يوجد"}</span></div>
-      <div class="stat-card"><span class="stat-label">🕊️ أيام صفرية</span><span class="stat-value num good">${zeroDays} يوم (${zeroPct.toFixed(0)}%)</span></div>
-    `;
-
-    const wdSum = Array(7).fill(0), wdCnt = Array(7).fill(0);
-    for (let d = 0; d < cur.days; d++) {
-      const iso = shiftDays(cycle.start, d);
-      const idxW = weekdayIdx(iso);
-      wdSum[idxW] += dailyMap[iso] || 0;
-      wdCnt[idxW] += 1;
-    }
-    const wdMax = Math.max(0.001, ...WEEKDAY_ORDER.map(i => wdSum[i] / Math.max(1, wdCnt[i])));
-    $("weekday-box").innerHTML = WEEKDAY_ORDER.map(i => {
-      const avg = wdSum[i] / Math.max(1, wdCnt[i]);
-      return barCard(WEEKDAYS_AR[i], `${money(avg)} / يوم`, (avg / wdMax) * 100, "var(--amber-val)",
-        `إجمالي اليوم: <strong class="num">${money(wdSum[i])}</strong>`);
-    }).join("");
-
-    // الديون (القسم المستقل)
-    const balances = {};
-    allTxs.filter(x => x.type === "debt").forEach(x => {
-      const p = x.person || "غير محدد";
-      const imp = debtImpact(x);
-      balances[p] = (balances[p] || 0) + (imp.owed - imp.due);
-    });
-    const owed = Object.entries(balances).filter(([, v]) => v > 0.001).sort((a, b) => b[1] - a[1]);
-    const due = Object.entries(balances).filter(([, v]) => v < -0.001).sort((a, b) => a[1] - b[1]);
-    $("debts-box").innerHTML = `
-      <div class="row num"><span>لسه عليك (${owed.length}):</span><strong class="bad">${money(owed.reduce((s, [, v]) => s + v, 0))}</strong></div>
-      ${owed.map(([n, v]) => `<div class="row muted num"><span>${esc(n)}</span><strong class="bad">${money(v)}</strong></div>`).join("")}
-      <div class="row divider num"><span>لسه ليك (${due.length}):</span><strong class="good">${money(due.reduce((s, [, v]) => s + Math.abs(v), 0))}</strong></div>
-      ${due.map(([n, v]) => `<div class="row muted num"><span>${esc(n)}</span><strong class="good">${money(Math.abs(v))}</strong></div>`).join("")}
-    `;
-
-    // الحوالات (القسم المستقل)
-    const rates = allTxs.filter(x => x.type === "transfer")
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .map(x => {
-        const egp = (x.beneficiaries || []).reduce((s, b) => s + (Number(b.egp) || 0), 0);
-        const kwd = realAmount(x);
-        return { date: x.date, egp, rate: egp > 0 ? (kwd / egp) * 1000 : 0 };
-      }).filter(r => r.rate > 0);
-    const best = rates.length ? Math.min(...rates.map(r => r.rate)) : 0;
-    const last = rates.length ? rates[rates.length - 1].rate : 0;
-    $("transfers-box").innerHTML = rates.length
-      ? rates.slice(-5).reverse().map(r => `<div class="row item-card num"><span class="muted">${fmtDate(r.date)} — ${r.egp.toLocaleString("en-US")} ج.م</span><strong class="warn">${r.rate.toFixed(3)} / 1,000</strong></div>`).join("") +
-        `<div class="row divider num"><span class="muted">أفضل تكلفة: <strong class="good">${best.toFixed(3)}</strong></span><span class="muted">آخر حوالة: <strong class="warn">${last.toFixed(3)}</strong></span></div>`
-      : `<div class="muted">لا توجد حوالات مسجلة.</div>`;
-
-    // 🎯 التحليل الواعي بالفلتر — الأقسام المرئية + المحتوى
-    const mode = filters.type || "all";
-    const visibility = {
-      "sec-prev": mode === "all" || mode === "expense",
-      "sec-plan": mode === "all" || mode === "expense",
-      "sec-forecast": mode === "all" || mode === "expense",
-      "sec-boxes": mode === "all" || mode === "expense",
-      "sec-time": mode === "all" || mode === "expense",
-      "sec-advanced": true,
-      "sec-debts": mode === "all" || mode === "debt",
-      "sec-transfers": mode === "all" || mode === "transfer"
-    };
-    setSectionVisibility(visibility);
-
-    if (mode === "income") {
-      renderIncomeAnalysis(cur, cycle);
-    } else if (mode === "debt") {
-      renderDebtAnalysis(cur, cycle);
-    } else if (mode === "transfer") {
-      renderTransferAnalysis(cur, cycle);
-    } else if (mode === "expense") {
-      renderExpenseAnalysis(cur, cycle);
-    } else {
-      renderCombinedAnalysis(cur, cycle);
-    }
-
-    // ملاحظات ذكية + فحص البيانات
-    const reconDiff = cur.net - cur.sumRows;
-    const notes = [];
-    notes.push({
-      warn: cur.net < 0,
-      text: cur.net >= 0
-        ? `✅ الدورة تحقق فائضاً ${money(cur.net)}.`
-        : `⚠️ عجز نقدي قدره ${money(Math.abs(cur.net))} (تأثير الديون الصافي: ${debtNet >= 0 ? "+" : ""}${money(debtNet)}).`
-    });
-    if (Math.abs(reconDiff) > 0.005) {
-      notes.push({ warn: true, text: `🔎 تنبيه فحص بيانات: فرق غير مفسّر ${money(Math.abs(reconDiff))} — قد يكون هناك نوع حركة غير معروف.` });
-    }
-    if (peakEntry) {
-      notes.push({ warn: false, text: `🏔️ أعلى يوم صرف: ${fmtDate(peakEntry[0])} (${money(peakEntry[1])}) مقابل ${zeroDays} أيام صفرية.` });
-    }
-    if (owed.length) {
-      notes.push({ warn: false, text: `🤝 إجمالي الديون المستحقة عليك ${money(owed.reduce((s, [, v]) => s + v, 0))}.` });
-    }
-    if (emergencyCoverage < 3 && ef.avgMonthlyOps > 0) {
-      notes.push({ warn: true, text: `🛡️ صندوق الطوارئ تقديري ${emergencyCoverage.toFixed(1)} شهر فقط — أقل من الحد الآمن (3 شهور).` });
-    }
-    if (isFilterActive()) {
-      notes.push({ warn: false, text: `🔎 الفلتر نشط — الملخص يعكس ${cur.rows.length} حركة (${mode === "all" ? "فلتر جزئي" : "وضع تحليل " + TYPE_LABELS[mode]}).` });
-    }
-    $("insights-box").innerHTML = notes.map(n =>
-      `<div class="insight num ${n.warn ? "insight-warn" : ""}">${esc(n.text)}</div>`
-    ).join("");
-
-    // ملخص واتساب
-    const lines = [
-      `📊 ملخص ${cycle.label} (${fmtDate(cycle.start)} ← ${fmtDate(cycle.end)})${isClosed ? " [مقفولة]" : ""}`,
-      isFilterActive() ? `🔎 الفلتر نشط (${cur.rows.length} حركة)` : null,
-      `• الدخل: ${money(cur.totalIn)}`,
-      `• المصروف التشغيلي: ${money(cur.opsExpense)} (${money(cur.opsBurn)}/يوم)`,
-      `• الحوالات: ${money(cur.transfers)}`,
-      `• حركة الديون: خروج ${money(cur.debtOut)} | دخول ${money(cur.debtIn)}`,
-      `• الصافي: ${money(cur.net)}`,
-      `• الأيام الصفرية: ${zeroDays}/${cur.days}`,
-      `• التوقع (30 يوم): ${money(realNet)}`,
-      `• السقف المقترح: ${isClosed ? "مقفولة (مرجع)" : `${money(safeDailyCap)}/يوم`}`,
-      `• صندوق الطوارئ (تقديري): ${money(ef.balance)} (${emergencyCoverage.toFixed(1)} شهر)`
-    ].filter(Boolean);
-    if (Math.abs(reconDiff) > 0.005) {
-      lines.push(`• تنبيه فحص بيانات: فرق ${money(Math.abs(reconDiff))}`);
-    }
-    latestReportText = lines.join("\n");
-  }
-
-  function rerender() {
-    if (!currentCycles.length) return;
-    renderAll(currentCycles, currentIdx);
-  }
-
-  async function init() {
-    initTheme();
-    loadFilters();
-    $("theme-toggle").addEventListener("click", toggleTheme);
-
-    $("copy-whatsapp").addEventListener("click", async () => {
-      if (!latestReportText) return;
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(latestReportText);
-        } else {
-          const ta = document.createElement("textarea");
-          ta.value = latestReportText;
-          ta.style.position = "fixed"; ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-        }
-        showToast("تم نسخ ملخص واتساب");
-      } catch (_) {
-        showToast("تعذر النسخ التلقائي");
-      }
-    });
-
-    $("export-csv").addEventListener("click", () => {
-      if (!currentCycles.length) return;
-      exportCSV(currentCycles[currentIdx]);
-    });
-
-    const kpi = $("kpi-grid");
-    if (kpi) kpi.innerHTML = Array(6).fill('<div class="skeleton"></div>').join("");
-
-    const raw = await loadTxs();
-    allTxs = raw.filter(x => x && x.date).map(x => ({ ...x, date: normalizeISO(x.date) }));
-    currentCycles = buildCycles(allTxs);
-
-    const sel = $("cycle-select");
-    sel.innerHTML = currentCycles.map((c, i) =>
-      `<option value="${i}">${esc(c.label)} [${fmtDate(c.start)} ← ${fmtDate(c.end)}]</option>`
-    ).join("");
-
-    const savedIdx = Number(localStorage.getItem(LAST_CYCLE_KEY));
-    if (!Number.isNaN(savedIdx) && savedIdx >= 0 && savedIdx < currentCycles.length) {
-      currentIdx = savedIdx;
-      sel.value = String(savedIdx);
-    } else {
-      currentIdx = 0;
-      sel.value = "0";
-    }
-
-    const sync = () => {
-      currentIdx = Number(sel.value) || 0;
-      localStorage.setItem(LAST_CYCLE_KEY, String(currentIdx));
-      renderAll(currentCycles, currentIdx);
-    };
-    sel.addEventListener("change", sync);
-
-    const updateFilters = debounce(() => {
-      filters.type = $("f-type").value;
-      filters.budget = $("f-budget").value;
-      filters.range = $("f-range").value;
-      filters.search = $("f-search").value.trim();
-      saveFilters();
-      rerender();
-    }, 100);
-
-    ["f-type", "f-budget", "f-range", "f-search"].forEach(id => {
-      const el = $(id);
-      if (!el) return;
-      el.addEventListener("input", updateFilters);
-      el.addEventListener("change", updateFilters);
-    });
-
-    $("clear-filters").addEventListener("click", () => {
-      filters.type = ""; filters.budget = "";
-      filters.search = ""; filters.range = "all";
-      syncUIWithFilters(); saveFilters(); rerender();
-      showToast("تم مسح الفلاتر");
-    });
-
-    sync();
-  }
-
-  window.addEventListener("DOMContentLoaded", init);
-})();
+window.addEventListener("DOMContentLoaded", initAnalytics);
 </script>
 </body>
 </html>
