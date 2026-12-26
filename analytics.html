@@ -88,6 +88,11 @@ body{padding-bottom:76px}
     <div class="panel"><strong style="font-size:12px">🧾 المصروفات حسب التصنيف</strong><div id="cats-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
     <div class="panel"><strong style="font-size:12px;color:var(--amber-val)">✈️ حوالات مصر وتكلفة الألف</strong><div id="transfers-box"></div></div>
     <div class="panel"><strong style="font-size:12px;color:var(--red-val)">🤝 الديون اللي لسه باقية</strong><div id="debts-box"></div></div>
+    <div class="panel"><strong style="font-size:12px;color:var(--purple-val)">🤖 توصيات Gemini للشهر الجاي</strong>
+      <div class="small">المفتاح بيتحفظ على جهازك بس، وبيتبعت أرقام مجمعة من غير أسماء.</div>
+      <input type="password" id="gemini-key" placeholder="مفتاح Gemini API" autocomplete="off">
+      <button type="button" class="btn btn-primary" id="gemini-btn" onclick="askGemini()">اطلب توصيات</button>
+      <div id="gemini-out" class="small" style="white-space:pre-wrap;color:var(--ink)"></div></div>
     <div class="panel"><strong style="font-size:12px;color:var(--sky-val)">📊 تحليل ومقارنة كل الدورات</strong><div id="cycles-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
   </main>
   <nav class="nav-bottom">
@@ -119,7 +124,6 @@ function money(e){return Number(e||0).toFixed(3)+" د.ك"}
 function formatStrictISO(e,t,a){return`${String(e).padStart(4,"0")}-${String(t).padStart(2,"0")}-${String(a).padStart(2,"0")}`}
 function todayISO(){const e=new Date;return formatStrictISO(e.getFullYear(),e.getMonth()+1,e.getDate())}
 function fmtDate(e){if(!e)return"";const t=e.split("-");if(t.length<3)return e;return`${t[2]}/${t[1]}/${t[0]}`}
-function dateAddDays(iso,days){const p=iso.split("-");const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));d.setUTCDate(d.getUTCDate()+days);return formatStrictISO(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}
 function dateDiffDays(fromISO,toISO){const f=fromISO.split("-"),t=toISO.split("-");const d1=new Date(Date.UTC(+f[0],+f[1]-1,+f[2]));const d2=new Date(Date.UTC(+t[0],+t[1]-1,+t[2]));return Math.max(1,Math.floor((d2-d1)/864e5)+1);}
 
 function openDB(){
@@ -376,7 +380,38 @@ function renderExtraAnalysis(txs,cycle,totalInc,totalExp){
   $("insights-box").innerHTML=ins.map(t=>`<div class="small" style="background:rgba(16,185,129,.06);border:1px solid var(--border-neon);border-radius:10px;padding:8px;color:var(--ink)">${t}</div>`).join("");
 }
 
-window.addEventListener("DOMContentLoaded", initAnalytics);
+const GEMINI_KEY_STORE="pf_gemini_key";
+async function askGemini(){
+  const keyEl=$("gemini-key"),out=$("gemini-out"),btn=$("gemini-btn");
+  const key=(keyEl.value||localStorage.getItem(GEMINI_KEY_STORE)||"").trim();
+  if(!key){out.textContent="الصق مفتاح Gemini الأول، هتلاقيه في Google AI Studio.";return;}
+  localStorage.setItem(GEMINI_KEY_STORE,key);keyEl.value="";
+  btn.disabled=true;out.textContent="Gemini بيفكر...";
+  try{
+    const cycles=getAllSalaryCycles(allTxs);
+    const cur=cycles[0]||{start:todayISO(),end:todayISO()};
+    const inC=allTxs.filter(x=>inPeriod(x,cur));
+    const sum=f=>inC.filter(f).reduce((a,x)=>a+realAmount(x),0);
+    const cats={};inC.filter(x=>x.type==="expense").forEach(x=>{cats[x.category||"أخرى"]=(cats[x.category||"أخرى"]||0)+realAmount(x);});
+    const by={};allTxs.filter(x=>x.type==="debt").forEach(x=>{const i=window.FinanceCore.debtImpact(x);by.p=(by.p||0)+i.owed-i.due;});
+    const trs=allTxs.filter(x=>x.type==="transfer");
+    const rates=trs.map(x=>{const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);return egp>0?realAmount(x)/egp*1000:0;}).filter(Boolean);
+    const summary={cycle:{start:cur.start,end:cur.end},income:sum(x=>x.type==="income"),
+      expensesByCategory:cats,transfersKwd:sum(x=>x.type==="transfer"),
+      debtRepaid:sum(isRepayEntry),debtCollected:sum(isCollectEntry),
+      netDebtRemaining:by.p||0,bestTransferRatePer1000:rates.length?Math.min(...rates):null,
+      lastTransferRatePer1000:rates.length?rates[rates.length-1]:null,cyclesCount:cycles.length};
+    const prompt="انت مستشار مالي لمغترب مصري في الكويت بيحول لأهله وعليه التزامات. دي أرقام مجمعة من دورته الحالية بالدينار الكويتي: "+JSON.stringify(summary)+" اديني توصيات عملية قصيرة للشهر الجاي: ايه يقلله، يسدد ديون ازاي، يحول امتى. نقاط بالعربي البسيط، من غير ما تخترع أرقام مش موجودة.";
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
+      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data?.error?.message||res.status);
+    out.textContent=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"Gemini ما ردش، جرب تاني.";
+  }catch(e){out.textContent="حصلت مشكلة: "+e.message+" — اتأكد من المفتاح والنت.";}
+  finally{btn.disabled=false;}
+}
+window.addEventListener("DOMContentLoaded",()=>{initAnalytics();if(localStorage.getItem(GEMINI_KEY_STORE))$("gemini-key").placeholder="المفتاح محفوظ على جهازك ✓";});
 </script>
 </body>
 </html>
