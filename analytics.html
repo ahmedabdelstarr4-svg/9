@@ -7,13 +7,6 @@
 <title>أرشيف وتحليل الدورات المتقدم — النظام المالي الشخصي</title>
 <style>
 :root {
-  --bg-main: #050806; --bg-app: #090d0b; --bg-card: #0e1612; --bg-card-hover: #14201a;
-  --bg-input: #0a110d; --border-neon: rgba(16, 185, 129, 0.22); --border-subtle: rgba(255, 255, 255, 0.07);
-  --ink: #f8fafc; --ink-muted: #94a3b8; --emerald-neon: #10b981; --emerald-glow: rgba(16, 185, 129, 0.35);
-  --green-val: #34d399; --red-val: #fb7185; --amber-val: #fbbf24; --sky-val: #38bdf8; --purple-val: #c084fc;
-  --header-bg: #070c09; --app-max: 480px; --shadow-neon: 0 0 20px rgba(16, 185, 129, 0.15);
-}
-:root {
   --bg-main: #f1f5f9; --bg-app: #ffffff; --bg-card: #f8fafc; --bg-card-hover: #f1f5f9;
   --bg-input: #ffffff; --border-neon: rgba(5, 150, 105, 0.25); --border-subtle: #e2e8f0;
   --ink: #0f172a; --ink-muted: #64748b; --emerald-neon: #059669; --emerald-glow: rgba(5, 150, 105, 0.2);
@@ -24,7 +17,7 @@
 html,body{margin:0;padding:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--ink);overflow-x:hidden}
 body{padding:8px;display:flex;justify-content:center;align-items:flex-start}
 .app{width:100%;max-width:var(--app-max);background:var(--bg-app);border:1px solid var(--border-neon);border-radius:24px;box-shadow:var(--shadow-neon);display:flex;flex-direction:column;overflow:hidden;position:relative;padding-bottom:20px;}
-.header{background:var(--header-bg);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;border-bottom:1px solid var(--border-subtle);}
+.header{background:var(--header-bg);color:#f8fafc;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;border-bottom:1px solid var(--border-subtle);}
 .content{padding:10px;display:flex;flex-direction:column;gap:10px}
 .panel{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
 label{display:block;color:var(--ink-muted);font-size:11px;font-weight:800;margin-bottom:4px}
@@ -49,13 +42,23 @@ select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var
 .good{color:var(--green-val)!important}
 .bad{color:var(--red-val)!important}
 @media (min-width: 600px){:root{--app-max: 600px}}
+.header-brand{display:flex;align-items:center;gap:6px}
+.header-brand svg{width:16px;height:16px;fill:#d4af37;flex-shrink:0}
+.header-actions{display:flex;align-items:center;gap:6px}
+.theme-toggle-btn{background:rgba(255,255,255,.1);border:1px solid var(--border-subtle);color:#f8fafc;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;min-height:26px;display:inline-flex;align-items:center;gap:4px}
+.pill{font-size:10px;font-weight:800;background:rgba(255,255,255,.1);padding:2px 8px;border-radius:99px}
+.nav-bottom{position:fixed;bottom:4px;left:50%;transform:translateX(-50%);width:calc(100% - 10px);max-width:440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--border-neon);background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:30}
+.nav-bottom .nav-btn{background:transparent;border:0;color:var(--ink-muted);padding:4px 2px;font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;text-decoration:none}
+.nav-bottom .nav-btn span:first-child{font-size:14px}
+.nav-bottom .nav-btn.active{background:rgba(16,185,129,.15);color:var(--emerald-neon)}
+body{padding-bottom:76px}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="header">
-    <span>📈 التحليل المالي</span>
-    <span style="display:flex;gap:4px"><button type="button" class="btn btn-muted" style="min-height:26px;padding:2px 8px;font-size:10.5px" onclick="window.location.href='index.html'">← العودة للرئيسية</button><button type="button" class="btn btn-muted" style="min-height:26px;padding:2px 8px;font-size:12px" onclick="window.location.href='index.html?view=backup'" title="الإعدادات" aria-label="الإعدادات">⚙️</button></span>
+    <div class="header-brand"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span>النظام المالي الشخصي — التحليل</span></div>
+    <div class="header-actions"><span class="pill">الكويت · د.ك</span><button type="button" class="theme-toggle-btn" onclick="window.location.href='index.html?view=backup'" title="الإعدادات" aria-label="الإعدادات">⚙️</button></div>
   </header>
 
   <main class="content">
@@ -87,6 +90,11 @@ select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var
     <div class="panel"><strong style="font-size:12px;color:var(--red-val)">🤝 الديون اللي لسه باقية</strong><div id="debts-box"></div></div>
     <div class="panel"><strong style="font-size:12px;color:var(--sky-val)">📊 تحليل ومقارنة كل الدورات</strong><div id="cycles-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
   </main>
+  <nav class="nav-bottom">
+    <a href="index.html" class="nav-btn"><span>🏠</span><span>الرئيسية</span></a>
+    <a href="reports.html" class="nav-btn"><span>📜</span><span>التقارير</span></a>
+    <a href="analytics.html" class="nav-btn active"><span>📈</span><span>التحليل</span></a>
+  </nav>
 </div>
 
 <script src="finance-core.js"></script>
