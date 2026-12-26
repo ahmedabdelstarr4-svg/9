@@ -7,7 +7,6 @@
 <title>النظام المالي الشخصي — Neon Emerald Premium</title>
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg-main:#050806;--bg-app:#090d0b;--bg-card:#0e1612;--bg-card-hover:#14201a;--bg-input:#0a110d;--border-neon:rgba(16,185,129,.22);--border-subtle:rgba(255,255,255,.07);--ink:#f8fafc;--ink-muted:#94a3b8;--emerald-neon:#10b981;--emerald-glow:rgba(16,185,129,.35);--green-val:#34d399;--red-val:#fb7185;--amber-val:#fbbf24;--sky-val:#38bdf8;--header-bg:#070c09;--nav-bg:rgba(10,17,13,.85);--modal-overlay:rgba(3,7,5,.85);--app-max:480px;--shadow-neon:0 0 20px rgba(16,185,129,.15)}
 :root{--bg-main:#e2e8f0;--bg-app:#f8fafc;--bg-card:#fff;--bg-card-hover:#f1f5f9;--bg-input:#fff;--border-neon:rgba(5,150,105,.3);--border-subtle:#cbd5e1;--ink:#0f172a;--ink-muted:#475569;--emerald-neon:#047857;--emerald-glow:rgba(5,150,105,.15);--green-val:#047857;--red-val:#be123c;--amber-val:#b45309;--sky-val:#0369a1;--header-bg:#1e293b;--nav-bg:rgba(255,255,255,.92);--modal-overlay:rgba(15,23,42,.5);--app-max:480px;--shadow-neon:0 10px 25px rgba(5,150,105,.1)}
 *{box-sizing:border-box;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s}
 html,body{margin:0;padding:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--ink);overflow-x:hidden}
@@ -15,7 +14,7 @@ body{padding:4px;padding-bottom:calc(65px + env(safe-area-inset-bottom,8px));dis
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;touch-action:manipulation;min-height:36px}
 .app{width:100%;max-width:var(--app-max);background:var(--bg-app);border:1px solid var(--border-neon);border-radius:24px;box-shadow:var(--shadow-neon);display:flex;flex-direction:column;overflow:hidden;position:relative}
-.header{background:var(--header-bg);color:#f8fafc;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;gap:8px;border-bottom:1px solid var(--border-subtle)}
+.header{background:var(--header-bg);color:#f8fafc;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;gap:8px;border-bottom:1px solid var(--border-subtle)}
 .header-brand{display:flex;align-items:center;gap:6px}
 .header-brand svg{width:16px;height:16px;fill:#d4af37;flex-shrink:0}
 .header-actions{display:flex;align-items:center;gap:6px}
@@ -144,7 +143,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 <header class="header">
   <div class="header-brand">
     <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-    <span>النظام المالي الشخصي — خطوتك نحو الاستقرار المالي</span>
+    <span>النظام المالي الشخصي — الرئيسية</span>
   </div>
   <div class="header-actions">
     <span class="pill" id="hdr-pill">الكويت · د.ك</span>
