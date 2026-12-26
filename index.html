@@ -121,6 +121,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 <main class="content">
 <section id="view-dashboard" class="view">
   <div id="dash-alert-strip" class="alert-strip hidden" onclick="switchMainView('backup')"></div>
+  <div id="dash-obligations-strip" class="alert-strip warning hidden" onclick="openObligationsModal()"></div>
 
   <div class="balance-card">
     <div class="balance-top-row">
@@ -128,11 +129,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <button type="button" class="privacy-btn" onclick="togglePrivacy()" id="privacy-toggle-btn" title="إظهار/إخفاء الأرقام">👁️</button>
     </div>
     <strong class="balance-main-val" id="dash-total-wealth">0.000 د.ك</strong>
-    <div class="small hidden" id="wealth-obligations-note" style="color:#fde68a;font-weight:800;text-align:center"></div>
     <div class="balance-meta-row">
       <span id="dash-spent-income">اتصرف 0.000 د.ك / الدخل 0.000 د.ك</span>
       <span id="dash-savings-inline">الادخار: 0.000 د.ك</span>
     </div>
+    <div class="small hidden" id="wealth-obligations-note" style="color:#fde68a;font-weight:800;text-align:center"></div>
   </div>
 
   <div class="sum-grid">
@@ -398,7 +399,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 <script>
 const DB_NAME="PersonalFinanceDB",DB_VER=1,STORE="transactions";
 const K_PEOPLE="pf_people_list",K_CATS="pf_expense_cats_list",K_TARGET="pf_target_percentages",K_STORE_MEM="pf_store_memory";
-const K_THEME="pf_theme_pref",K_PRIVACY="pf_privacy_hidden",K_EDIT_TX="pf_edit_tx_id";
+const K_PRIVACY="pf_privacy_hidden",K_EDIT_TX="pf_edit_tx_id";
 const OUTSIDE="outside";
 const CYCLE_DAYS_FALLBACK=35;
 const SUB_ITEMS=[{key:"fixed",label:"📌 المصروفات الثابتة"},{key:"regular",label:"📊 المصروفات العادية"},{key:"personal",label:"🛍️ المشتريات والنثريات"}];
@@ -446,7 +447,7 @@ const cycleLength=cyc=>{
   return Number.isFinite(len)&&len>=1?len:CYCLE_DAYS_FALLBACK;
 };
 
-function initTheme(){document.documentElement.setAttribute("data-theme","light");localStorage.removeItem(K_THEME);}
+function initTheme(){document.documentElement.setAttribute("data-theme","light");localStorage.removeItem("pf_theme_pref");}
 function togglePrivacy(){privacyHidden=!privacyHidden;localStorage.setItem(K_PRIVACY,privacyHidden?"1":"0");const b=$("privacy-toggle-btn");if(b)b.textContent=privacyHidden?"🙈":"👁️";refreshDashboard();}
 
 const getAccounts=()=>[{id:"cash_default",name:"الكاش",icon:"💵"},{id:"bank_default",name:"الحساب البنكي",icon:"🏦"},{id:OUTSIDE,name:"خارج النظام",icon:"🌐",hidden:true}];
@@ -738,7 +739,7 @@ function renderTodayCard(items){
   note.textContent=over?`تجاوزت بـ ${money(spent-allowed)}`:`من حد ${money(allowed)}`;
 }
 
-function renderAlertStrip(items,obligationsInfo){
+function renderAlertStrip(items){
   const el=$("dash-alert-strip");if(!el)return;
   const bad=[],warn=[];
   (items||[]).forEach(it=>{
@@ -753,20 +754,24 @@ function renderAlertStrip(items,obligationsInfo){
   const lines=[];
   if(bad.length)lines.push(`<div>🚨 تعدّى حده / عجز: ${bad.join("، ")}</div>`);
   if(warn.length)lines.push(`<div>⚠️ قارب على حده: ${warn.join("، ")}</div>`);
-  if(obligationsInfo?.unpaidCount>0){
-    const kwdPart=obligationsInfo.reservedKwd>0?` (${money(obligationsInfo.reservedKwd)})`:"";
-    const egpPart=obligationsInfo.reservedEgp>0?` + ${obligationsInfo.reservedEgp.toLocaleString()} ج.م`:"";
-    lines.push(`<div onclick="event.stopPropagation();openObligationsModal()">📌 التزامات ثابتة متبقية: ${obligationsInfo.unpaidCount}${kwdPart}${egpPart} · اضغط للتفاصيل</div>`);
-  }
   if(!lines.length)return void el.classList.add("hidden");
   el.className="alert-strip "+(bad.length?"bad":"warning");
   el.innerHTML=lines.join("");
 }
 
+function renderObligationsStrip(obligationsInfo){
+  const el=$("dash-obligations-strip");if(!el)return;
+  if(!obligationsInfo||obligationsInfo.unpaidCount<=0)return void el.classList.add("hidden");
+  const kwdPart=obligationsInfo.reservedKwd>0?` (${money(obligationsInfo.reservedKwd)})`:"";
+  const egpPart=obligationsInfo.reservedEgp>0?` + ${obligationsInfo.reservedEgp.toLocaleString()} ج.م`:"";
+  el.className="alert-strip warning";
+  el.innerHTML=`<div>📌 التزامات ثابتة متبقية: ${obligationsInfo.unpaidCount}${kwdPart}${egpPart} · اضغط للتفاصيل</div>`;
+}
+
 async function renderDashBudget(txs){
   const el=$("dash-budget-summary");if(!el)return;
   const data=txs||await allTx(),cyc=currentCycle(data);
-  if(!cyc){el.innerHTML='<span class="small">لا توجد بيانات كافية لعرض التوزيع.</span>';renderSegmentedBar([]);renderTodayCard(null);renderAlertStrip(null,null);return}
+  if(!cyc){el.innerHTML='<span class="small">لا توجد بيانات كافية لعرض التوزيع.</span>';renderSegmentedBar([]);renderTodayCard(null);renderAlertStrip(null);renderObligationsStrip(null);return}
   const{items}=calcAllBudgets(data,cyc);
   renderSegmentedBar(items);
   el.innerHTML=items.map(renderBudgetRow).join("");
@@ -816,12 +821,14 @@ let obligationsState=null;
 function renderObligationsPanel(txs,items){
   const obs=getObligations(),cyc=currentCycle(txs);
   obligationsState={obs,cyc,txs};
-  const wealthEl=$("dash-total-wealth"),noteEl=$("wealth-obligations-note");
+  const wealthEl=$("dash-total-wealth"),noteEl=$("wealth-obligations-note"),savEl=$("dash-savings-inline");
   const{totalLiquid}=getActualLiquidSavings(txs);
+  if(savEl)savEl.textContent=`الادخار: ${money(totalLiquid)}`;
+  renderAlertStrip(items);
   if(!obs.length||!cyc){
     if(wealthEl)wealthEl.textContent=money(totalLiquid);
     if(noteEl)noteEl.classList.add("hidden");
-    renderAlertStrip(items,null);
+    renderObligationsStrip(null);
     return;
   }
   let paidCount=0,unpaidCount=0,reservedEgp=0,reservedKwd=0;
@@ -840,17 +847,20 @@ function renderObligationsPanel(txs,items){
       }
     }
   });
-  if(wealthEl&&noteEl){
-    if(reservedKwd>0){
-      wealthEl.textContent=money(totalLiquid-reservedKwd);
-      noteEl.textContent=`بعد حجز التزامات ${money(reservedKwd)} (الأصل ${money(totalLiquid)})`;
+  const availableAfterReserve=totalLiquid-reservedKwd;
+  if(wealthEl)wealthEl.textContent=money(availableAfterReserve);
+  if(noteEl){
+    const parts=[];
+    if(reservedKwd>0)parts.push(`محجوز: ${money(reservedKwd)}`);
+    if(reservedEgp>0)parts.push(`حوالات محجوزة: ${reservedEgp.toLocaleString()} ج.م${ratePer1000>0?"":" (بدون سعر صرف)"}`);
+    if(parts.length){
+      noteEl.textContent=`المتاح بعد الحجز · ${parts.join(" · ")}`;
       noteEl.classList.remove("hidden");
     }else{
-      wealthEl.textContent=money(totalLiquid);
       noteEl.classList.add("hidden");
     }
   }
-  renderAlertStrip(items,{paidCount,unpaidCount,reservedKwd,reservedEgp});
+  renderObligationsStrip({paidCount,unpaidCount,reservedKwd,reservedEgp});
 }
 function openObligationsModal(){
   const modal=$("fund-detail-modal"),title=$("fund-modal-title"),content=$("fund-modal-content");
