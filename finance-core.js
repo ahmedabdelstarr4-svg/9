@@ -39,7 +39,7 @@
     const n = normalizeDebtTx(tx);
     if (!n) return { cash: 0, owed: 0, due: 0 };
     const amt = toNum(n.amount);
-    if (n.viaTransfer) return n.debtType === "lend" ? { cash: 0, owed: 0, due: amt } : { cash: 0, owed: 0, due: 0 };
+    if (n.viaTransfer) return n.debtType === "lend" ? { cash: 0, owed: 0, due: amt } : n.debtType === "repay" ? { cash: 0, owed: -amt, due: 0 } : { cash: 0, owed: 0, due: 0 };
     switch (n.debtType) {
       case "non_cash": return n.debtDirection === "creditor" ? { cash: 0, owed: 0, due: amt } : { cash: 0, owed: amt, due: 0 };
       case "agreement": return n.debtDirection === "creditor" ? { cash: 0, owed: 0, due: -amt } : { cash: 0, owed: -amt, due: 0 };
