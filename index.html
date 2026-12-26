@@ -615,9 +615,12 @@ function populateReconcileSelect(){const sel=$("reconcile-account-select");if(!s
 
 function renderPeopleHints(){const has=getPeople().length>0;const dh=$("debt-people-hint"),th=$("transfer-people-hint");if(dh){dh.className=has?"field-note":"field-note warn";dh.textContent=has?"":"لسه مفيش أسماء. اضغط زر ➕ لإضافة أول اسم."}if(th){th.className=has?"field-note":"field-note warn";th.textContent=has?"لو الاسم مش موجود، دوس زر ➕ جنبه لإضافته للقائمة.":"لسه مفيش أسماء. اضغط زر ➕ جنب الصف لإضافة أول مستفيد."}}
 
-function renderPeopleList(){const el=$("persons-manage-list");if(!el)return;const ppl=getPeople();el.innerHTML=ppl.length?ppl.map(p=>`<div class="person-item"><span>${esc(p)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-person" data-person="${esc(p)}">حذف</button></div>`).join(""):`<span class="small">لا توجد أسماء محفوظة بعد.</span>`;}
+async function renderPeopleList(){const el=$("persons-manage-list");if(!el)return;const ppl=getPeople();el.innerHTML=ppl.length?ppl.map(p=>`<div class="person-item"><span>${esc(p)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-person" data-person="${esc(p)}">حذف</button></div>`).join(""):`<span class="small">لا توجد أسماء محفوظة بعد.</span>`;
+  try{const txs=await allTx();const used=new Set();txs.forEach(t=>{if(t.person)used.add(t.person);(t.beneficiaries||[]).forEach(b=>used.add(b.name));});
+  const orphans=[...used].filter(n=>n&&!ppl.includes(n));
+  if(orphans.length)el.innerHTML+=`<div class="field-note warn">⚠️ أسماء عندها حركات ومش في القائمة: ${orphans.map(esc).join("، ")} — ضيفها عشان تظهر في الاختيارات.</div>`;}catch(e){}}
 
-function renderCatsList(){const el=$("expense-cats-manage-list");if(!el)return;const cats=getCats();const subMap={fixed:"📌 ثابتة",regular:"📊 عادية",personal:"🛍️ شخصية ونثريات"};el.innerHTML=cats.length?cats.map(c=>`<div class="person-item" style="flex-direction:column;align-items:stretch;gap:4px"><div class="row-between"><span>${esc(c.name)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-cat" data-cat="${esc(c.name)}">حذف</button></div><div class="small">البند التابع: <strong>${subMap[c.budgetId]||"📊 عادية"}</strong></div></div>`).join(""):`<span class="small">لا توجد تصنيفات بعد. أضف تصنيفًا من الأعلى.</span>`;}
+async function renderCatsList(){const el=$("expense-cats-manage-list");if(!el)return;const cats=getCats();const subMap={fixed:"📌 ثابتة",regular:"📊 عادية",personal:"🛍️ شخصية ونثريات"};el.innerHTML=cats.length?cats.map(c=>`<div class="person-item" style="flex-direction:column;align-items:stretch;gap:4px"><div class="row-between"><span>${esc(c.name)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-cat" data-cat="${esc(c.name)}">حذف</button></div><div class="small">البند التابع: <strong>${subMap[c.budgetId]||"📊 عادية"}</strong></div></div>`).join(""):`<span class="small">لا توجد تصنيفات بعد. أضف تصنيفًا من الأعلى.</span>`;}
 
 function updateExpenseBudgetHint(){const hint=$("expense-budget-hint"),cat=$("expense-category")?.value;if(!hint)return;if(!cat)return void(hint.textContent="");const lbl={fixed:"📌 المصروفات الثابتة",regular:"📊 المصروفات العادية",personal:"🛍️ المشتريات والنثريات"}[budgetIdForCat(cat)]||"مصروفات عادية";hint.innerHTML=`سيتم احتساب هذا المصروف تحت بند المعيشة (<strong style="color:var(--green-val)">${lbl}</strong>)`;}
 
@@ -935,7 +938,13 @@ async function saveTransaction(){
       }
     }
 
+    if(tx.date>todayISO()&&!confirm("التاريخ ده في المستقبل ("+tx.date+"). متأكد إنك عاوز تسجله؟"))return;
     if(!db)await openDB();
+    if(!editId){
+      const dup=(await allTx()).find(t=>t.date===tx.date&&t.type===tx.type&&Math.abs(realAmt(t)-realAmt(tx))<0.001&&
+        (tx.type==="debt"?t.person===tx.person:tx.type==="transfer"?true:(t.category||"")===(tx.category||"")));
+      if(dup&&!confirm("فيه حركة شبه دي مسجلة في نفس اليوم بنفس المبلغ. دي حركة جديدة فعلاً ولا تكرار؟\nاضغط موافق للحفظ، وإلغاء للرجوع."))return;
+    }
     await putTx(tx);
     if(tx.type==="transfer"){
       const oldLinked=(await allTx()).filter(t=>t.linkedTransferId===tx.id);
