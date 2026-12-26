@@ -162,6 +162,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <button type="button" class="privacy-btn" onclick="togglePrivacy()" id="privacy-toggle-btn" title="إظهار/إخفاء الأرقام">👁️</button>
       </div>
       <strong class="balance-main-val" id="dash-total-wealth">0.000 د.ك</strong>
+      <div class="small hidden" id="wealth-obligations-note" style="color:#fbbf24;font-weight:800"></div>
       <div><span class="monthly-trend" id="monthly-trend-badge">📈 +0.0% من الدورة السابقة</span></div>
     </div>
     <div class="accounts-stack-side">
@@ -181,8 +182,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
   </div>
 
   <div class="second-dash-grid">
-    <div class="panel today-card hidden" id="obligations-box" style="border-color:var(--amber-val);background:rgba(251,191,36,.06)"></div>
-    <div class="panel today-card" id="today-card">
+    <div class="panel today-card">
       <div class="today-label-row"><span>⚡</span><span>المتاح للصرف اليوم</span></div>
       <div>
         <strong class="today-val" id="dash-today-val">0.000 د.ك</strong>
@@ -868,28 +868,60 @@ function obligationMatch(txs,ob,cyc){
   if(ob.kind==="debt")return inC.some(t=>t.type==="debt"&&t.person===ob.sub&&window.FinanceCore.normalizeDebtType(t.debtType)==="repay"&&Math.abs(realAmount(t)-ob.amount)<0.001);
   return inC.some(t=>t.type==="expense"&&t.category===ob.sub&&Math.abs(realAmount(t)-ob.amount)<0.001);
 }
+let obligationsState=null;
 function renderObligationsPanel(txs){
-  const box=$("obligations-box"),today=$("today-card");if(!box)return;
+  const grid=$("dash-budget-summary");if(!grid)return;
+  grid.querySelector("[data-obligations-card]")?.remove();
   const obs=getObligations(),cyc=currentCycle(txs);
-  if(!obs.length||!cyc){box.classList.add("hidden");today?.classList.remove("hidden");return;}
-  const dueDate=dateAdd(cyc.start,3),todayISOv=todayISO();
-  let paidTotal=0,total=0,reserved=0;
+  obligationsState={obs,cyc,txs};
+  if(!obs.length||!cyc)return;
+  const dueDate=dateAdd(cyc.start,3);
+  let paidCount=0,reserved=0,reservedKwd=0;
+  const lastTr=[...txs].filter(t=>t.type==="transfer").sort((a,b)=>a.date<b.date?-1:1).pop();
+  const lastEgp=lastTr?(lastTr.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0):0;
+  const ratePer1000=lastTr&&lastEgp>0?realAmt(lastTr)/lastEgp*1000:0;
+  obs.forEach(ob=>{
+    if(obligationMatch(txs,ob,cyc))paidCount++;
+    else{reserved+=ob.amount;reservedKwd+=ob.kind==="transfer"?(ratePer1000?ob.amount/1000*ratePer1000:0):ob.amount;}
+  });
+  const wealthEl=$("dash-total-wealth"),noteEl=$("wealth-obligations-note");
+  if(wealthEl&&noteEl){
+    const{totalLiquid}=getActualLiquidSavings(txs);
+    if(reservedKwd>0){
+      wealthEl.textContent=money(totalLiquid-reservedKwd);
+      noteEl.textContent=`بعد خصم التزامات ثابتة محجوزة ${money(reservedKwd)} (الأصل ${money(totalLiquid)})`;
+      noteEl.classList.remove("hidden");
+    }else{wealthEl.textContent=money(totalLiquid);noteEl.classList.add("hidden");}
+  }
+  const pct=Math.round(paidCount/obs.length*100);
+  const card=document.createElement("div");
+  card.className="bud-mini-card";card.dataset.obligationsCard="1";
+  card.style.borderColor="var(--amber-val)";
+  card.onclick=openObligationsModal;
+  card.innerHTML=`<div class="bud-mini-head"><span class="bud-mini-name">📌 الالتزامات الثابتة</span><span class="bud-mini-pct" style="color:var(--amber-val)">${pct}%</span></div>
+    <div class="cap-track"><div class="cap-bar" style="width:${pct}%;background:var(--amber-val)"></div></div>
+    <div class="bud-mini-meta"><div>اتدفع: <strong>${paidCount} من ${obs.length}</strong> | محجوز: <strong style="color:var(--amber-val)">${reserved}</strong></div>
+    <div style="font-size:9px;color:var(--amber-val)">تستحق ${dueDate} · انقر للتفاصيل ›</div></div>`;
+  grid.appendChild(card);
+}
+function openObligationsModal(){
+  const modal=$("fund-detail-modal"),title=$("fund-modal-title"),content=$("fund-modal-content");
+  if(!modal||!obligationsState?.cyc)return;
+  const{obs,cyc,txs}=obligationsState,dueDate=dateAdd(cyc.start,3),today=todayISO();
+  title.textContent="📌 تفاصيل الالتزامات الثابتة";
+  let reserved=0;
   const rows=obs.map(ob=>{
     const m=OB_KINDS[ob.kind]||OB_KINDS.expense,paid=obligationMatch(txs,ob,cyc);
-    total+=ob.amount;if(paid)paidTotal+=ob.amount;else reserved+=ob.amount;
+    if(!paid)reserved+=ob.amount;
     const state=paid?'<span style="color:var(--green-val);font-weight:800">✅ مسجل</span>'
-      :todayISOv>dueDate?'<span style="color:var(--red-val);font-weight:800">🚨 فات معاده</span>'
-      :todayISOv===dueDate?'<span style="color:var(--amber-val);font-weight:800">⏰ النهاردة</span>'
-      :'<span style="color:var(--ink-muted)">لسه</span>';
-    const btn=paid?"":`<button type="button" class="btn btn-primary" style="padding:2px 8px;font-size:10px;min-height:24px" onclick="payObligation('${ob.id}')">${ob.kind==="transfer"?"سجل الحوالة":"دفعت"}</button>`;
-    return `<div class="row-between"><span>${m.icon} ${esc(ob.name)} <small>(${esc(ob.sub||"")})</small><br><strong>${ob.amount} ${m.cur}</strong> ${state}</span>${btn}</div>`;
+      :today>dueDate?'<span style="color:var(--red-val);font-weight:800">🚨 فات معاده</span>'
+      :today===dueDate?'<span style="color:var(--amber-val);font-weight:800">⏰ يستحق النهاردة</span>'
+      :`<span style="color:var(--ink-muted)">يستحق ${dueDate}</span>`;
+    const btn="";
+    return `<div class="row-between"><span>${m.icon} ${esc(ob.name)} <small>(${m.label} / ${esc(ob.sub||"")})</small><br><strong>${ob.amount} ${m.cur}</strong> ${state}</span>${btn}</div>`;
   }).join("");
-  const pct=total>0?Math.round(paidTotal/total*100):0;
-  box.innerHTML=`<div class="row-between"><span style="font-weight:900;color:var(--amber-val);font-size:12px">📌 الالتزامات الثابتة</span><small>تستحق ${dueDate}</small></div>
-    <div class="cap-track" style="margin:2px 0"><div class="cap-bar" style="width:${pct}%;background:var(--amber-val)"></div></div>
-    ${rows}
-    <div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>محجوز من فلوسك:</span><strong style="color:var(--amber-val)">${reserved}</strong></div>`;
-  box.classList.remove("hidden");today?.classList.add("hidden");
+  content.innerHTML=rows+`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>محجوز من فلوسك:</span><strong style="color:var(--amber-val)">${reserved}</strong></div>`;
+  modal.classList.remove("hidden");
 }
 async function payObligation(id){
   const ob=getObligations().find(o=>o.id===id);if(!ob)return;
@@ -910,7 +942,7 @@ async function payObligation(id){
     :{...base,type:"expense",category:ob.sub,budgetId:getTxBudgetId({...base,type:"expense",category:ob.sub})};
   await putTx(tx);toast("اتسجل الدفع ✅");await refreshAllViews();
 }
-async function refreshDashboard(txs){const t=txs||await allTx();renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);renderObligationsPanel(t);await renderDashBudget(t);}
+async function refreshDashboard(txs){const t=txs||await allTx();renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);await renderDashBudget(t);renderObligationsPanel(t);}
 async function refreshAllViews(txs){const t=txs||await allTx();if($("backup-count"))$("backup-count").textContent=t.length;if($("last-saved"))$("last-saved").textContent=new Date().toLocaleTimeString("en-US");await refreshDashboard(t);renderTargetValuesPreview();updateReconcileCurrentBalance();}
 
 function readDate(prefix){const d=$(prefix+"-day")?.value,m=$(prefix+"-month")?.value,y=$(prefix+"-year")?.value;if(!d||!m||!y)return"";const dn=Number(d),mn=Number(m),yn=Number(y);if(!(yn>=2000&&yn<=2100&&mn>=1&&mn<=12&&dn>=1&&dn<=31))return"";const dt=new Date(Date.UTC(yn,mn-1,dn));return dt.getUTCFullYear()===yn&&dt.getUTCMonth()===mn-1&&dt.getUTCDate()===dn?isoDate(yn,mn,dn):"";}
