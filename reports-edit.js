@@ -84,22 +84,27 @@ async function confirmEditTransaction(){
   const chk=new Date(Date.UTC(year,month-1,day));
   if(!(year>=2000&&year<=2100&&month>=1&&month<=12&&day>=1&&day<=31)||chk.getUTCFullYear()!==year||chk.getUTCMonth()!==month-1||chk.getUTCDate()!==day)return showToast("تاريخ غير صالح");
   const updates={date:formatStrictISO(year,month,day),notes:$("edit-notes")?.value.trim()||""};
+  if(updates.date>todayISO()&&!confirm("التاريخ ده في المستقبل. متأكد؟"))return;
   if(rec.type==="transfer"){
     const tk=Number($("edit-total-kwd")?.value);
-    if(!Number.isFinite(tk)||tk<0)return showToast("مبلغ غير صالح");
+    if(!Number.isFinite(tk)||tk<=0)return showToast("المبلغ لازم يكون أكبر من صفر ⚠️");
     updates.totalKwd=updates.amount=Number(tk.toFixed(3));
     const benefs=[];
     for(const row of document.querySelectorAll("#edit-benefs-container .benef-edit-row")){
       const name=row.querySelector(".edit-benef-name")?.value.trim()||"";
       const egp=Number(row.querySelector(".edit-benef-egp")?.value)||0;
-      if(!Number.isFinite(egp)||egp<0)return showToast("مبلغ الجنيه يجب أن يكون موجباً أو صفراً");
-      if(name||egp>0)benefs.push({name,egp});
+      if(!Number.isFinite(egp)||egp<=0)return showToast("مبلغ الجنيه لازم يكون أكبر من صفر ⚠️");
+      if(!name)return showToast("اكتب اسم المستفيد ⚠️");
+      const old=(rec.beneficiaries||[]).find(b=>b.name===name);
+      benefs.push({name,egp,debtRole:old?.debtRole||""});
     }
     if(!benefs.length)return showToast("أضف مستفيدًا واحدًا على الأقل");
-    updates.beneficiaries=benefs;
+    const totalEgp=benefs.reduce((s,b)=>s+b.egp,0);
+    updates.exchangeRate=totalEgp>0?updates.totalKwd/totalEgp*1000:0;
+    updates.beneficiaries=benefs.map(b=>({...b,shareKwd:totalEgp>0?b.egp/totalEgp*updates.totalKwd:0}));
   }else if(rec.type==="debt"){
     const amt=Number($("edit-amount")?.value);
-    if(!Number.isFinite(amt)||amt<0)return showToast("مبلغ غير صالح");
+    if(!Number.isFinite(amt)||amt<=0)return showToast("المبلغ لازم يكون أكبر من صفر ⚠️");
     updates.amount=Number(amt.toFixed(3));
     updates.person=($("edit-person")?.value||"").trim();
     const newType=$("edit-debt-type")?.value;
@@ -109,7 +114,7 @@ async function confirmEditTransaction(){
     if($("edit-account"))updates.account=$("edit-account").value;
   }else{
     const amt=Number($("edit-amount")?.value);
-    if(!Number.isFinite(amt)||amt<0)return showToast("مبلغ غير صالح");
+    if(!Number.isFinite(amt)||amt<=0)return showToast("المبلغ لازم يكون أكبر من صفر ⚠️");
     updates.amount=Number(amt.toFixed(3));
     if($("edit-category"))updates.category=$("edit-category").value.trim();
     if($("edit-account"))updates.account=$("edit-account").value;
@@ -117,7 +122,18 @@ async function confirmEditTransaction(){
     if($("edit-budget"))updates.budgetId=$("edit-budget").value;
     if($("edit-salary"))updates.isSalaryBase=$("edit-salary").checked;
   }
-  try{await mutateTransaction("update",{id:editingTransactionId,updates});closeEditModal();showToast("تم حفظ التعديلات ✅");await generateReport(true);}catch(err){console.error(err);showToast("تعذر حفظ التعديلات");}
+  try{await mutateTransaction("update",{id:editingTransactionId,updates});
+    if(rec.type==="transfer"){
+      const linked=(await allTransactions()).filter(t=>t.linkedTransferId===rec.id);
+      for(const t of linked)await mutateTransaction("delete",t.id);
+      for(const b of updates.beneficiaries.filter(b=>b.debtRole)){
+        const isDebtor=b.debtRole==="debtor";
+        await mutateTransaction("put",{id:"tx_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),date:updates.date,time:rec.time||"00:00",type:"debt",
+          person:b.name,amount:b.shareKwd,debtType:isDebtor?"lend":"repay",debtDirection:isDebtor?"creditor":"debtor",account:"outside",
+          viaTransfer:true,linkedTransferId:rec.id,notes:(isDebtor?"دين عليه عبر حوالة مصر — ":"سداد دين عبر حوالة مصر — ")+b.egp.toLocaleString()+" ج.م"});
+      }
+    }
+    closeEditModal();showToast("تم حفظ التعديلات ✅");await generateReport(true);}catch(err){console.error(err);showToast("تعذر حفظ التعديلات");}
 }
 
 
