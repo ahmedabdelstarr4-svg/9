@@ -119,7 +119,16 @@ function renderReportTableRows(records){
   if(!records.length)return void(body.innerHTML='<tr><td colspan="7" style="text-align:center;padding:15px">لا توجد حركات مطابقة.</td></tr>');
   const sorted=sortByDate(records,$("report-sort-order")?.value||"desc");
   let html="";
-  sorted.forEach(x=>{
+  const isComprehensive=typeVal==="all"&&beneficiaryVal!=="all";
+  const groupOf=x=>x.type==="transfer"?"transfer":x.type==="debt"?"debt":"other";
+  let lastGroup=null;
+  const ordered=isComprehensive?[...sorted.filter(x=>groupOf(x)==="transfer"),...sorted.filter(x=>groupOf(x)==="debt"),...sorted.filter(x=>groupOf(x)==="other")]:sorted;
+  ordered.forEach(x=>{
+    if(isComprehensive&&groupOf(x)!==lastGroup){
+      lastGroup=groupOf(x);
+      const gTitle=lastGroup==="transfer"?"✈️ الحوالات":lastGroup==="debt"?"🤝 الديون":"حركات أخرى";
+      html+=`<tr style="background:rgba(16,185,129,.12)"><td colspan="5" style="font-weight:900;color:var(--emerald-neon)">${gTitle}</td></tr>`;
+    }
     const amt=effectiveAmount(x,beneficiaryVal),acc=getAccountById(x.account||"cash_default").name,act=rowActionsHTML(x.id);
     const reconBadge=isReconciliationTx(x)?' <small style="color:var(--amber-val);font-weight:700">(تسوية)</small>':"";
     if(typeVal==="expense"){
@@ -174,6 +183,15 @@ function renderReportTableRows(records){
     const netText=Math.abs(netSum)<0.001?"متوازن":(netSum>0?`${money(netSum)} دين عليك`:`${money(-netSum)} دين ليك`);
     const netColor=Math.abs(netSum)<0.001?"var(--ink-muted)":(netSum>0?"var(--red-val)":"var(--green-val)");
     html+=`<tr style="background:rgba(251,113,133,.08);font-weight:900;border-top:2px solid var(--red-val)"><td>صافي الحساب النهائي</td><td colspan="4"></td><td class="amount" style="color:${netColor}">${netText}</td><td class="no-print"></td></tr>`;
+  }else if(isComprehensive){
+    const trs=records.filter(r=>r.type==="transfer"),dbs=records.filter(r=>r.type==="debt");
+    const trKwd=trs.reduce((s,x)=>s+effectiveAmount(x,beneficiaryVal),0);
+    const trEgp=trs.reduce((s,x)=>s+getTransferBeneficiaryBreakdown(x,beneficiaryVal).matchedEgp,0);
+    let owed=0,due=0;dbs.forEach(x=>{const imp=debtImpact(x);owed+=imp.owed;due+=imp.due;});
+    const net=owed-due;
+    const netText=Math.abs(net)<0.001?"متوازن":(net>0?`${money(net)} دين عليك`:`${money(-net)} دين ليك`);
+    html+=`<tr style="background:rgba(56,189,248,.08);font-weight:900"><td>إجمالي الحوالات</td><td colspan="2"></td><td class="amount" style="color:var(--sky-val)">${money(trKwd)}<br><small>${moneyEGP(trEgp)}</small></td><td class="no-print"></td></tr>`;
+    html+=`<tr style="background:rgba(251,113,133,.08);font-weight:900;border-top:2px solid var(--red-val)"><td>صافي الديون الباقي</td><td colspan="2"></td><td class="amount">${netText}</td><td class="no-print"></td></tr>`;
   }else{
     const validRecords=records.filter(r=>r.type!=="internal_transfer");
     const internalSum=records.filter(r=>r.type==="internal_transfer").reduce((s,x)=>s+effectiveAmount(x,beneficiaryVal),0);
@@ -195,6 +213,16 @@ function updateReportSummaries(txs,originalTxs=null){
     if(sub==="outstanding_owed"||sub==="outstanding_due"){const e=outstandingEntries(txs,sub);totals=e.reduce((s,p)=>s+p.amount,0);lbl=sub==="outstanding_owed"?"إجمالي اللي لسه عليك:":"إجمالي اللي لسه ليك:";cls=sub==="outstanding_owed"?"bad":"good";}
     else lbl=net>0.001?"صافي الحساب النهائي (دين عليك):":(net<-0.001?"صافي الحساب النهائي (دين ليك):":"صافي الحساب النهائي (متوازن):");
     cls=net>0.001?"bad":(net<-0.001?"good":"");
+  }else if(typeVal==="all"&&beneficiaryVal!=="all"){
+    const trs=txs.filter(x=>x.type==="transfer"),dbs=txs.filter(x=>x.type==="debt");
+    const trKwd=trs.reduce((s,x)=>s+effectiveAmount(x,beneficiaryVal),0);
+    const trEgp=trs.reduce((s,x)=>s+getTransferBeneficiaryBreakdown(x,beneficiaryVal).matchedEgp,0);
+    let owed=0,due=0;dbs.forEach(x=>{const imp=debtImpact(x);owed+=imp.owed;due+=imp.due;});
+    const net=owed-due;totals=Math.abs(net);
+    const netText=Math.abs(net)<0.001?"متوازن":(net>0?`${money(net)} دين عليك`:`${money(-net)} دين ليك`);
+    sumEl.innerHTML=`<div class="row-between"><span>✈️ إجمالي الحوالات (${trs.length}):</span><strong style="color:var(--sky-val)">${money(trKwd)} <small>(${moneyEGP(trEgp)})</small></strong></div><div class="row-between"><span>🤝 صافي الديون الباقي (${dbs.length}):</span><strong class="${net>0.001?"bad":net<-0.001?"good":""}" style="font-size:13px">${netText}</strong></div>`;
+    $("tafqit-box").textContent="تفقيط صافي الديون: "+numberToArabicWords(totals);
+    return;
   }else{
     totals=txs.filter(x=>x.type!=="internal_transfer").reduce((s,x)=>s+effectiveAmount(x,beneficiaryVal),0);
     cls=typeVal==="expense"?"bad":(typeVal==="income"?"good":"");
