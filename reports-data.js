@@ -79,9 +79,8 @@ function getAccountById(id){if(!id)return{id:"unknown",name:"حساب غير م�
 function getIncomeCategories(){return["راتب أساسي","عمل إضافي","أرباح / عوائد","أخرى"];}
 function debtTypeLabel(type){const n=normalizeDebtTx({type:"debt",debtType:type});return n?n.meta.label:(type||"");}
 
-function initTheme(){applyTheme(localStorage.getItem(THEME_KEY)||"dark");}
-function toggleTheme(){const next=(document.documentElement.getAttribute("data-theme")||"dark")==="dark"?"light":"dark";localStorage.setItem(THEME_KEY,next);applyTheme(next);}
-function applyTheme(theme){document.documentElement.setAttribute("data-theme",theme);if($("theme-toggle-icon"))$("theme-toggle-icon").textContent=theme==="dark"?"🌙":"☀️";if($("theme-toggle-text"))$("theme-toggle-text").textContent=theme==="dark"?"داكن":"فاتح";}
+function initTheme(){applyTheme("light");localStorage.removeItem(THEME_KEY);}
+function applyTheme(){document.documentElement.setAttribute("data-theme","light");}
 
 function showToast(msg,actionText=null,actionCallback=null){
   const t=$("toast");if(!t)return;
