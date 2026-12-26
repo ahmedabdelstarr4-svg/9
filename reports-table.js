@@ -94,6 +94,7 @@ async function generateReport(isRestoring=false){
 
 const rowActionsHTML=id=>`<div class="action-group"><button type="button" class="btn btn-soft action-btn-mini" onclick="openEditModal(this.dataset.id)" data-id="${escapeHTML(id)}" title="تعديل">✏️</button><button type="button" class="btn btn-muted action-btn-mini" onclick="openDeleteModal(this.dataset.id)" data-id="${escapeHTML(id)}" title="حذف">🗑️</button></div>`;
 
+let rowLimit=100;function showMoreRows(){rowLimit+=100;renderReportTableRows(visibleReportRecords);}
 function renderReportTableRows(records){
   const body=$("report-table-body"),head=$("report-table-head"),typeVal=$("report-type").value;
   const beneficiaryVal=$("beneficiary-select")?.value||"all",accFilter=$("report-account-filter")?.value||"all";
@@ -122,7 +123,8 @@ function renderReportTableRows(records){
   const isComprehensive=typeVal==="all"&&beneficiaryVal!=="all";
   const groupOf=x=>x.type==="transfer"?"transfer":x.type==="debt"?"debt":"other";
   let lastGroup=null;
-  const ordered=isComprehensive?[...sorted.filter(x=>groupOf(x)==="transfer"),...sorted.filter(x=>groupOf(x)==="debt"),...sorted.filter(x=>groupOf(x)==="other")]:sorted;
+  const orderedAll=isComprehensive?[...sorted.filter(x=>groupOf(x)==="transfer"),...sorted.filter(x=>groupOf(x)==="debt"),...sorted.filter(x=>groupOf(x)==="other")]:sorted;
+  const ordered=orderedAll.slice(0,rowLimit);
   ordered.forEach(x=>{
     if(isComprehensive&&groupOf(x)!==lastGroup){
       lastGroup=groupOf(x);
@@ -199,6 +201,7 @@ function renderReportTableRows(records){
     html+=`<tr style="background:rgba(16,185,129,.08);font-weight:900;border-top:2px solid var(--emerald-neon)"><td>الإجمالي الكلي</td><td colspan="${typeVal==="expense"||typeVal==="all"?3:2}"></td><td class="amount" style="color:var(--emerald-neon)">${money(sum)}</td><td class="no-print"></td></tr>`;
     if(internalSum>0)html+=`<tr style="background:rgba(56,189,248,.05)"><td colspan="100%" class="small" style="color:var(--sky-val);text-align:center">🔄 تحويلات داخلية (محايدة — لا تدخل الإجمالي): ${money(internalSum)}</td></tr>`;
   }
+  if(orderedAll.length>ordered.length)html+=`<tr><td colspan="7" style="text-align:center;padding:10px"><button type="button" class="btn btn-soft" onclick="showMoreRows()">عرض المزيد (${ordered.length} من ${orderedAll.length})</button><br><small>الإجماليات محسوبة على كل الحركات</small></td></tr>`;
   body.innerHTML=html;
 }
 
@@ -241,7 +244,7 @@ function updateReportSummaries(txs,originalTxs=null){
   $("tafqit-box").textContent="التفقيط المالي: "+numberToArabicWords(totals);
 }
 
-function filterReportTable(){reapplyView();}
+let searchTimer=null;function filterReportTable(){rowLimit=100;clearTimeout(searchTimer);searchTimer=setTimeout(reapplyView,200);}
 function backToFilters(){localStorage.removeItem(REPORT_STATE_KEY);$("report-section").classList.add("hidden");$("filter-section").classList.remove("hidden");reportGenerated=false;}
 async function showReportView(){$("filter-section").classList.toggle("hidden",reportGenerated);$("report-section").classList.toggle("hidden",!reportGenerated);await updateReportTargetOptions().catch(()=>{});}
 
