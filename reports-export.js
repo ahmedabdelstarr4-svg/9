@@ -1,7 +1,9 @@
+const CDN_LIBS={XLSX:"https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",html2canvas:"https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",jspdf:"https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"};
+async function ensureLib(name){if(window[name])return true;try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=CDN_LIBS[name];sc.crossOrigin="anonymous";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});return!!window[name];}catch(e){return false;}}
 function getSmartFilename(ext){const baseName=($("report-custom-title")?.value||$("report-title")?.textContent||"تقرير_مالي").trim().replace(/[\\/:*?"<>|]/g,"_").replace(/\s+/g,"_");return`${baseName}_${todayISO()}.${ext}`;}
 
-function exportReportExcel(){
-  if(!window.XLSX)return showToast("مكتبة Excel غير متوفرة");
+async function exportReportExcel(){
+  if(!await ensureLib("XLSX"))return showToast("مكتبة Excel غير متوفرة — محتاجة نت أول مرة");
   const records=visibleReportRecords;
   if(!records.length)return showToast("لا توجد بيانات للتصدير");
   const clean=v=>(typeof v==="string"&&/^[=+\-@]/.test(v))?"'"+v:v;
@@ -74,7 +76,7 @@ function toggleCaptureStyle(enable,container){
 }
 
 async function exportPDF(captureId,orientation="p"){
-  if(!window.jspdf||!window.html2canvas)return showToast("مكتبات PDF غير متوفرة");
+  if(!await ensureLib("html2canvas")||!await ensureLib("jspdf"))return showToast("مكتبات PDF غير متوفرة — محتاجة نت أول مرة");
   const clean=buildCleanExportArea();
   const container=clean||$(captureId);if(!container)return;
   showToast("جاري تجهيز PDF...");
@@ -98,7 +100,7 @@ async function exportPDF(captureId,orientation="p"){
 }
 
 async function shareAsImageSafe(captureId){
-  if(!window.html2canvas)return showToast("مكتبة الصور غير متوفرة");
+  if(!await ensureLib("html2canvas"))return showToast("مكتبة الصور غير متوفرة — محتاجة نت أول مرة");
   const clean=buildCleanExportArea();
   const container=clean||$(captureId);if(!container)return;
   showToast("جاري إنشاء الصورة...");
