@@ -78,7 +78,7 @@ async function exportPDF(captureId,orientation="p"){
   const clean=buildCleanExportArea();
   const container=clean||$(captureId);if(!container)return;
   showToast("جاري تجهيز PDF...");
-  const origTheme=document.documentElement.getAttribute("data-theme")||"dark";
+  const origTheme="light";
   document.documentElement.setAttribute("data-theme","light");
   const restore=toggleCaptureStyle(true,container);
   try{
@@ -102,7 +102,7 @@ async function shareAsImageSafe(captureId){
   const clean=buildCleanExportArea();
   const container=clean||$(captureId);if(!container)return;
   showToast("جاري إنشاء الصورة...");
-  const origTheme=document.documentElement.getAttribute("data-theme")||"dark";
+  const origTheme="light";
   document.documentElement.setAttribute("data-theme","light");
   const restore=toggleCaptureStyle(true,container);
   try{
