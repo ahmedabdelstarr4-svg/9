@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050806">
+<meta name="theme-color" content="#f1f5f9">
 <title>أرشيف وتحليل الدورات المتقدم — النظام المالي الشخصي</title>
 <style>
-:root[data-theme="dark"] {
+:root {
   --bg-main: #050806; --bg-app: #090d0b; --bg-card: #0e1612; --bg-card-hover: #14201a;
   --bg-input: #0a110d; --border-neon: rgba(16, 185, 129, 0.22); --border-subtle: rgba(255, 255, 255, 0.07);
   --ink: #f8fafc; --ink-muted: #94a3b8; --emerald-neon: #10b981; --emerald-glow: rgba(16, 185, 129, 0.35);
   --green-val: #34d399; --red-val: #fb7185; --amber-val: #fbbf24; --sky-val: #38bdf8; --purple-val: #c084fc;
   --header-bg: #070c09; --app-max: 480px; --shadow-neon: 0 0 20px rgba(16, 185, 129, 0.15);
 }
-:root[data-theme="light"] {
+:root {
   --bg-main: #f1f5f9; --bg-app: #ffffff; --bg-card: #f8fafc; --bg-card-hover: #f1f5f9;
   --bg-input: #ffffff; --border-neon: rgba(5, 150, 105, 0.25); --border-subtle: #e2e8f0;
   --ink: #0f172a; --ink-muted: #64748b; --emerald-neon: #059669; --emerald-glow: rgba(5, 150, 105, 0.2);
@@ -24,7 +24,7 @@
 html,body{margin:0;padding:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--ink);overflow-x:hidden}
 body{padding:8px;display:flex;justify-content:center;align-items:flex-start}
 .app{width:100%;max-width:var(--app-max);background:var(--bg-app);border:1px solid var(--border-neon);border-radius:24px;box-shadow:var(--shadow-neon);display:flex;flex-direction:column;overflow:hidden;position:relative;padding-bottom:20px;}
-.header{background:var(--header-bg);color:var(--ink);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;border-bottom:1px solid var(--border-subtle);}
+.header{background:var(--header-bg);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;border-bottom:1px solid var(--border-subtle);}
 .content{padding:10px;display:flex;flex-direction:column;gap:10px}
 .panel{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
 label{display:block;color:var(--ink-muted);font-size:11px;font-weight:800;margin-bottom:4px}
@@ -33,16 +33,16 @@ select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .btn{border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;text-decoration:none;}
 .btn-primary{background:linear-gradient(135deg, #10b981, #059669);color:white;box-shadow:0 4px 12px rgba(16,185,129,0.3)}
-.btn-muted{background:rgba(255,255,255,0.05);color:var(--ink);border:1px solid var(--border-subtle)}
+.btn-muted{background:rgba(5,150,105,0.08);color:var(--ink);border:1px solid var(--border-subtle)}
 .stat-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.stat-card{background:rgba(0,0,0,0.2);border:1px solid var(--border-subtle);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;}
+.stat-card{background:var(--bg-card-hover);border:1px solid var(--border-subtle);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;}
 .stat-title{font-size:9.5px;color:var(--ink-muted);font-weight:700}
 .stat-val{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink)}
 .bud-card{border:1px solid var(--border-subtle);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:var(--bg-card);}
 .bud-head{display:flex;justify-content:space-between;align-items:center}
 .bud-name{font-size:11px;font-weight:900}
-.bud-pct{font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,0.05)}
-.cap-track{height:4px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden}
+.bud-pct{font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(5,150,105,0.08)}
+.cap-track{height:4px;background:#e2e8f0;border-radius:99px;overflow:hidden}
 .cap-bar{height:100%;width:0;transition:width .3s ease}
 .row-between{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .small{font-size:10px;color:var(--ink-muted)}
@@ -60,10 +60,10 @@ select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var
 
   <main class="content">
     <!-- صندوق الفلتر واختيار الدورة -->
-    <div class="panel" style="background:linear-gradient(145deg, #08140e 0%, #0e241a 100%);border-color:var(--border-neon)">
-      <label style="color:#a7f3d0">📅 اختر دورة الراتب للمراجعة والتحليل</label>
+    <div class="panel" style="background:linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);border-color:var(--border-neon)">
+      <label style="color:#065f46">📅 اختر دورة الراتب للمراجعة والتحليل</label>
       <select id="cycle-select" onchange="onCycleChange()"><option value="">جاري تحميل الدورات...</option></select>
-      <div id="cycle-dates-info" class="small" style="color:#a7f3d0;margin-top:2px">—</div>
+      <div id="cycle-dates-info" class="small" style="color:#065f46;margin-top:2px">—</div>
     </div>
 
     <!-- كارت الملخص الإحصائي والرياضي (القوانين الـ 8) -->
@@ -85,7 +85,7 @@ select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var
     <div class="panel"><strong style="font-size:12px">🧾 المصروفات حسب التصنيف</strong><div id="cats-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
     <div class="panel"><strong style="font-size:12px;color:var(--amber-val)">✈️ حوالات مصر وتكلفة الألف</strong><div id="transfers-box"></div></div>
     <div class="panel"><strong style="font-size:12px;color:var(--red-val)">🤝 الديون اللي لسه باقية</strong><div id="debts-box"></div></div>
-    <div class="panel"><strong style="font-size:12px;color:var(--sky-val)">📊 مقارنة الدورات</strong><div id="cycles-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div class="panel"><strong style="font-size:12px;color:var(--sky-val)">📊 تحليل ومقارنة كل الدورات</strong><div id="cycles-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
   </main>
 </div>
 
@@ -159,8 +159,11 @@ function getTargetPercentages(){
 }
 
 function realAmount(e){return e?(e.type==="transfer"||e.type==="internal_transfer")?Number(e.totalKwd??e.amount)||0:Number(e.amount)||0:0}
-function isCreditorEntry(e){return e.type==="debt"&&window.FinanceCore.debtImpact(e).cash>0}
-function isDebtorEntry(e){return e.type==="debt"&&window.FinanceCore.debtImpact(e).cash<0}
+function debtKind(e){return e.type==="debt"?window.FinanceCore.normalizeDebtTx(e).debtType:null}
+function isRepayEntry(e){return debtKind(e)==="repay"&&!e.viaTransfer}
+function isCollectEntry(e){return debtKind(e)==="collect"}
+function isBorrowEntry(e){return debtKind(e)==="borrow"}
+function isLendEntry(e){return debtKind(e)==="lend"&&!e.viaTransfer}
 
 function getTxBudgetId(tx){
   if(!tx)return null;
@@ -171,7 +174,7 @@ function getTxBudgetId(tx){
     return "regular";
   }
   if(tx.type==="transfer")return "transfer";
-  if(tx.type==="debt"&&window.FinanceCore.debtImpact(tx).cash<0)return "debt";
+  if(isRepayEntry(tx))return "debt";
   return null;
 }
 
@@ -207,19 +210,33 @@ function onCycleChange(){
 
 function calculateAndRenderStats(txs, cycle){
   const daysCount=dateDiffDays(cycle.start, cycle.end)+1;
-  const totalInc=txs.filter(x=>inPeriod(x,cycle)).reduce((s,x)=>(x.type==="income"||isCreditorEntry(x))?s+realAmount(x):s,0);
-  const totalExp=txs.filter(x=>inPeriod(x,cycle)).reduce((s,x)=>(x.type==="expense"||x.type==="transfer"||isDebtorEntry(x))?s+realAmount(x):s,0);
+  const inC=txs.filter(x=>inPeriod(x,cycle));
+  const totalInc=inC.filter(x=>x.type==="income").reduce((s,x)=>s+realAmount(x),0);
+  const expOnly=inC.filter(x=>x.type==="expense").reduce((s,x)=>s+realAmount(x),0);
+  const trOnly=inC.filter(x=>x.type==="transfer").reduce((s,x)=>s+realAmount(x),0);
+  const repaid=inC.filter(isRepayEntry).reduce((s,x)=>s+realAmount(x),0);
+  const collected=inC.filter(isCollectEntry).reduce((s,x)=>s+realAmount(x),0);
+  const borrowed=inC.filter(isBorrowEntry).reduce((s,x)=>s+realAmount(x),0);
+  const lent=inC.filter(isLendEntry).reduce((s,x)=>s+realAmount(x),0);
+  const totalExp=expOnly+trOnly+repaid+lent;
+  const cashIn=totalInc+collected+borrowed;
   
   // القوانين الإحصائية والرياضية
   const burnRate=daysCount>0?(totalExp/daysCount):0; // المعدل اليومي للمنصرف
   const depletionDay=burnRate>0?Math.round(totalInc/burnRate):daysCount; // يوم النفاد الافتراضي
-  const savingsRate=totalInc>0?((totalInc-totalExp)/totalInc)*100:0; // نسبة الفائض/الادخار
+  const savingsRate=totalInc>0?((cashIn-totalExp)/totalInc)*100:0; // نسبة الفائض/الادخار
   
   const statsGrid=$("stats-grid");
   statsGrid.innerHTML=`
     <div class="stat-card"><span class="stat-title">⏱️ مدة الدورة</span><span class="stat-val">${daysCount} يوم</span></div>
     <div class="stat-card"><span class="stat-title">📥 إجمالي الدخل</span><span class="stat-val good">${money(totalInc)}</span></div>
     <div class="stat-card"><span class="stat-title">📤 إجمالي المنصرف</span><span class="stat-val bad">${money(totalExp)}</span></div>
+    <div class="stat-card"><span class="stat-title">🧾 مصروفات فقط</span><span class="stat-val">${money(expOnly)}</span></div>
+    <div class="stat-card"><span class="stat-title">✈️ حوالات</span><span class="stat-val">${money(trOnly)}</span></div>
+    <div class="stat-card"><span class="stat-title">🤝 سددت ديون</span><span class="stat-val">${money(repaid)}</span></div>
+    <div class="stat-card"><span class="stat-title">💰 حصّلت ديون ليّ</span><span class="stat-val good">${money(collected)}</span></div>
+    <div class="stat-card"><span class="stat-title">📥 استلفت</span><span class="stat-val">${money(borrowed)}</span></div>
+    <div class="stat-card"><span class="stat-title">🤲 سلّفت</span><span class="stat-val">${money(lent)}</span></div>
     <div class="stat-card"><span class="stat-title">🔥 المعدل اليومي للمنصرف</span><span class="stat-val">${money(burnRate)} / يوم</span></div>
     <div class="stat-card"><span class="stat-title">⚡ يوم نفاد السيولة الافتراضي</span><span class="stat-val">اليوم الـ ${depletionDay}</span></div>
     <div class="stat-card"><span class="stat-title">🛡️ نسبة الفائض / الادخار</span><span class="stat-val ${savingsRate>=0?"good":"bad"}">${savingsRate.toFixed(1)}%</span></div>
@@ -308,15 +325,38 @@ function renderExtraAnalysis(txs,cycle,totalInc,totalExp){
     owed.map(([n,v])=>`<div class="row-between small"><span>${esc(n)}</span><strong class="bad">${money(v)}</strong></div>`).join("")+
     `<div class="row-between" style="margin-top:6px"><span>لسه ليك (${due.length}):</span><strong class="good">${money(-due.reduce((a,[,n])=>a+n,0))}</strong></div>`+
     due.map(([n,v])=>`<div class="row-between small"><span>${esc(n)}</span><strong class="good">${money(-v)}</strong></div>`).join("");
-  // cycles comparison
-  const cycles=getAllSalaryCycles(txs).slice(0,6).reverse();
-  const cycData=cycles.map(c=>{
-    const inc=txs.filter(x=>inPeriod(x,c)).reduce((a,x)=>(x.type==="income"||isCreditorEntry(x))?a+realAmount(x):a,0);
-    const exp=txs.filter(x=>inPeriod(x,c)).reduce((a,x)=>(x.type==="expense"||x.type==="transfer"||isDebtorEntry(x))?a+realAmount(x):a,0);
-    return{label:c.label,inc,exp,net:inc-exp};
+  // cycles comparison: all cycles + champions
+  const allCycles=getAllSalaryCycles(txs).slice().reverse();
+  const cycData=allCycles.map((c,idx)=>{
+    const inC=txs.filter(x=>inPeriod(x,c));
+    const sum=f=>inC.filter(f).reduce((a,x)=>a+realAmount(x),0);
+    const inc=sum(x=>x.type==="income"),exp=sum(x=>x.type==="expense"),tr=sum(x=>x.type==="transfer");
+    const repaid=sum(isRepayEntry),collected=sum(isCollectEntry),borrowed=sum(isBorrowEntry),lent=sum(isLendEntry);
+    const days=dateDiffDays(c.start,c.end);
+    const cashNet=(inc+collected+borrowed)-(exp+tr+repaid+lent);
+    const ratesC=inC.filter(x=>x.type==="transfer").map(x=>{const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);return egp>0?realAmount(x)/egp*1000:0;}).filter(Boolean);
+    return{label:c.label,start:c.start,end:c.end,days,inc,exp,tr,repaid,collected,borrowed,lent,cashNet,
+      dailyExp:days>0?exp/days:0,savingsRate:inc>0?cashNet/inc*100:0,
+      bestRate:ratesC.length?Math.min(...ratesC):0,isCurrent:idx===allCycles.length-1};
   });
-  const cycMax=Math.max(1,...cycData.map(c=>Math.max(c.inc,c.exp)));
-  $("cycles-box").innerHTML=cycData.map(c=>barRow(esc(c.label)+" — منصرف",c.exp,cycMax,"var(--sky-val)",`دخل ${money(c.inc)} • صافي <strong class="${c.net>=0?"good":"bad"}">${money(c.net)}</strong>`)).join("")||'<span class="small">لا دورات.</span>';
+  const completed=cycData.filter(c=>!c.isCurrent);
+  const pool=completed.length?completed:cycData;
+  const champ=(arr,key,dir)=>arr.length?arr.slice().sort((a,b)=>dir==="min"?a[key]-b[key]:b[key]-a[key])[0]:null;
+  const chExp=champ(pool,"dailyExp","min"),chRepay=champ(cycData,"repaid","max"),chInc=champ(cycData,"inc","max"),
+        chSave=champ(pool,"savingsRate","max"),chCollect=champ(cycData,"collected","max"),
+        chRate=champ(cycData.filter(c=>c.bestRate>0),"bestRate","min");
+  const champHtml=[
+    chExp?`🏆 أقل مصروفات يومية: <strong>${esc(chExp.label)}</strong> بـ ${money(chExp.dailyExp)} / يوم`:"",
+    chRepay&&chRepay.repaid>0?`🏆 أكتر دورة سددت فيها ديون: <strong>${esc(chRepay.label)}</strong> بـ ${money(chRepay.repaid)}`:"",
+    chInc?`🏆 أعلى دخل: <strong>${esc(chInc.label)}</strong> بـ ${money(chInc.inc)}`:"",
+    chSave?`🏆 أعلى نسبة فائض: <strong>${esc(chSave.label)}</strong> بـ ${chSave.savingsRate.toFixed(1)}%`:"",
+    chCollect&&chCollect.collected>0?`🏆 أكتر دورة حصّلت فيها ديون: <strong>${esc(chCollect.label)}</strong> بـ ${money(chCollect.collected)}`:"",
+    chRate?`🏆 أفضل تكلفة حوالة: <strong>${esc(chRate.label)}</strong> بـ ${chRate.bestRate.toFixed(3)} لكل ألف`:""
+  ].filter(Boolean).map(t=>`<div class="small" style="background:rgba(5,150,105,.07);border:1px solid var(--border-neon);border-radius:10px;padding:8px;color:var(--ink)">${t}</div>`).join("");
+  const cycMax=Math.max(1,...cycData.map(c=>Math.max(c.inc,c.exp+c.tr)));
+  $("cycles-box").innerHTML=(champHtml?`<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">${champHtml}</div>`:"")+
+    (cycData.map(c=>barRow(esc(c.label)+(c.isCurrent?" ⏳ لسه شغالة":""),c.exp+c.tr,cycMax,"var(--sky-val)",
+      `دخل ${money(c.inc)} • مصروفات ${money(c.exp)} (${money(c.dailyExp)}/يوم) • حوالات ${money(c.tr)}<br>سددت ديون ${money(c.repaid)} • حصّلت ${money(c.collected)} • استلفت ${money(c.borrowed)} • سلّفت ${money(c.lent)}<br>صافي كاش <strong class="${c.cashNet>=0?"good":"bad"}">${money(c.cashNet)}</strong> • فائض ${c.savingsRate.toFixed(1)}% • ${c.days} يوم`)).join("")||'<span class="small">لا دورات.</span>');
   // insights
   const ins=[];
   const net=totalInc-totalExp;
