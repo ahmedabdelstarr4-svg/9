@@ -7,7 +7,7 @@
 <title>النظام المالي الشخصي — Neon Emerald Premium</title>
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg-main:#e2e8f0;--bg-app:#f8fafc;--bg-card:#fff;--bg-card-hover:#f1f5f9;--bg-input:#fff;--border-neon:rgba(5,150,105,.3);--border-subtle:#cbd5e1;--ink:#0f172a;--ink-muted:#475569;--emerald-neon:#047857;--emerald-glow:rgba(5,150,105,.15);--green-val:#047857;--red-val:#be123c;--amber-val:#b45309;--sky-val:#0369a1;--header-bg:#1e293b;--nav-bg:rgba(255,255,255,.92);--modal-overlay:rgba(15,23,42,.5);--app-max:480px;--shadow-neon:0 10px 25px rgba(5,150,105,.1)}
+:root{--bg-main:#e2e8f0;--bg-app:#eef6f3;--bg-card:#fff;--bg-card-hover:#f1f5f9;--bg-input:#fff;--border-neon:rgba(5,150,105,.3);--border-subtle:#cbd5e1;--ink:#0f172a;--ink-muted:#475569;--emerald-neon:#0e7c6b;--emerald-glow:rgba(5,150,105,.15);--green-val:#047857;--red-val:#be123c;--amber-val:#b45309;--sky-val:#0369a1;--header-bg:#0b6e5d;--nav-bg:rgba(255,255,255,.92);--modal-overlay:rgba(15,23,42,.5);--app-max:480px;--shadow-neon:0 10px 25px rgba(5,150,105,.1)}
 *{box-sizing:border-box;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s}
 html,body{margin:0;padding:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--ink);overflow-x:hidden}
 body{padding:4px;padding-bottom:calc(65px + env(safe-area-inset-bottom,8px));display:flex;justify-content:center;align-items:flex-start}
@@ -136,6 +136,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 @media (max-width:600px){.balance-main-val{font-size:20px}.today-val{font-size:18px}}
 @media (min-width:600px){:root{--app-max:720px}}
 @media (min-width:900px){:root{--app-max:1100px}body{padding:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom,16px))}.app{border-radius:28px}.content{padding:20px}#view-dashboard{gap:16px}.balance-card{padding:20px}.balance-main-val{font-size:32px}.dash-cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}.dash-col{gap:16px}.nav-bottom{max-width:750px;bottom:16px}.nav-bottom .nav-btn{padding:10px 6px;font-size:12px}#toast{bottom:90px;font-size:13px;padding:12px 20px}}
+
+.balance-card{background:linear-gradient(160deg,#0e7c6b,#0a5c4f)!important;border-radius:0 0 28px 28px;padding:18px 16px;color:#fff}
+.balance-main-val{font-size:34px!important}
+.greet{font-size:13px;opacity:.9}.greet strong{display:block;font-size:20px}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sum-card{background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 10px rgba(11,110,93,.08)}
+.sum-card small{color:var(--ink-muted);font-weight:700}.sum-card strong{display:block;font-size:17px;margin-top:2px}
+.fab{position:fixed;bottom:84px;inset-inline-end:16px;width:56px;height:56px;border-radius:50%;border:0;background:#0b6e5d;color:#fff;font-size:28px;box-shadow:0 8px 20px rgba(11,110,93,.35);z-index:31}
+.nav-bottom{border-radius:28px!important;padding:6px!important;bottom:10px!important}
+.nav-bottom .nav-btn{border-radius:20px!important;padding:8px 2px!important}
+.nav-bottom .nav-btn.active{background:#dcefe9!important;color:#0b6e5d!important}
 </style>
 </head>
 <body>
@@ -158,11 +169,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
   <div class="top-dash-grid">
     <div class="balance-card">
       <div class="balance-top-row">
-        <span>إجمالي ما تملكه الآن</span>
+        <span class="greet">أهلاً بيك<strong>أحمد</strong></span>
         <button type="button" class="privacy-btn" onclick="togglePrivacy()" id="privacy-toggle-btn" title="إظهار/إخفاء الأرقام">👁️</button>
       </div>
       <strong class="balance-main-val" id="dash-total-wealth">0.000 د.ك</strong>
       <div class="small hidden" id="wealth-obligations-note" style="color:#fbbf24;font-weight:800"></div>
+      <div class="small" id="dash-spent-income" style="opacity:.92;font-weight:700"></div>
       <div><span class="monthly-trend" id="monthly-trend-badge">📈 +0.0% من الدورة السابقة</span></div>
     </div>
     <div class="accounts-stack-side">
@@ -181,6 +193,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     </div>
   </div>
 
+  <div class="sum-grid">
+    <div class="sum-card"><small>🧾 المصروفات</small><strong id="sum-expenses">0.000 د.ك</strong></div>
+    <div class="sum-card"><small>✈️ الحوالات</small><strong id="sum-transfers">0.000 د.ك</strong></div>
+    <div class="sum-card"><small>🤝 ديون اتسددت</small><strong id="sum-repaid">0.000 د.ك</strong></div>
+    <div class="sum-card"><small>🎯 الادخار الفعلي</small><strong id="sum-savings">0.000 د.ك</strong></div>
+  </div>
   <div class="second-dash-grid">
     <div class="panel today-card">
       <div class="today-label-row"><span>⚡</span><span>المتاح للصرف اليوم</span></div>
@@ -442,6 +460,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 </section>
 </main>
 
+<button type="button" class="fab" onclick="openInputForm('expense')" title="تسجيل مصروف">+</button>
 <nav class="nav-bottom">
   <button type="button" id="nav-dashboard" class="nav-btn active" onclick="switchMainView('dashboard')"><span>🏠</span><span>الرئيسية</span></button>
   <a href="reports.html" class="nav-btn"><span>📜</span><span>التقارير</span></a>
@@ -1071,7 +1090,17 @@ function applyUsualTransfer(){
   calculateExchange();
   toast("اتملى الطبيعي ⚡ كمّل إجمالي الدينار");
 }
-async function refreshDashboard(txs){const t=txs||await allTx();renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);await renderDashBudget(t);renderObligationsPanel(t);}
+async function refreshDashboard(txs){const t=txs||await allTx();
+  {const cyc=currentCycle(t);const inC=cyc?t.filter(x=>inPeriod(x,cyc)):[];
+   const sum=f=>inC.filter(f).reduce((a,x)=>a+realAmt(x),0);
+   const set=(id,v)=>{if($(id))$(id).textContent=money(v)};
+   set("sum-expenses",sum(x=>x.type==="expense"));
+   set("sum-transfers",sum(x=>x.type==="transfer"));
+   set("sum-repaid",sum(x=>x.type==="debt"&&window.FinanceCore.normalizeDebtType(x.debtType)==="repay"&&!x.viaTransfer));
+   set("sum-savings",getActualLiquidSavings(t).totalLiquid);
+   if($("dash-spent-income"))$("dash-spent-income").textContent=
+     `اتصرف ${money(sum(x=>x.type==="expense")+sum(x=>x.type==="transfer"))} / الدخل ${money(sum(x=>x.type==="income"))}`;
+  }renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);await renderDashBudget(t);renderObligationsPanel(t);}
 async function refreshAllViews(txs){const t=txs||await allTx();if($("backup-count"))$("backup-count").textContent=t.length;if($("last-saved"))$("last-saved").textContent=new Date().toLocaleTimeString("en-US");await refreshDashboard(t);renderTargetValuesPreview();updateReconcileCurrentBalance();}
 
 function readDate(prefix){const d=$(prefix+"-day")?.value,m=$(prefix+"-month")?.value,y=$(prefix+"-year")?.value;if(!d||!m||!y)return"";const dn=Number(d),mn=Number(m),yn=Number(y);if(!(yn>=2000&&yn<=2100&&mn>=1&&mn<=12&&dn>=1&&dn<=31))return"";const dt=new Date(Date.UTC(yn,mn-1,dn));return dt.getUTCFullYear()===yn&&dt.getUTCMonth()===mn-1&&dt.getUTCDate()===dn?isoDate(yn,mn,dn):"";}
