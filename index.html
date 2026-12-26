@@ -46,15 +46,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .acc-mini-info{display:flex;flex-direction:column}
 .acc-mini-title{font-size:9.5px;color:var(--ink-muted);font-weight:800}
 .acc-mini-val{font-size:11.5px;font-weight:900;color:var(--green-val);font-variant-numeric:tabular-nums}
-.second-dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.second-dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:stretch}
+.dual-slot-stack{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
 .panel{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.today-card{border-color:var(--border-neon);text-align:right;gap:4px;padding:10px;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between}
-.today-label-row{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:var(--emerald-neon)}
-.today-val{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--green-val);letter-spacing:-.5px}
+.today-card{border-color:var(--border-neon);text-align:right;gap:3px;padding:8px 10px;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;min-height:92px}
+.today-card:hover{border-color:var(--emerald-neon);background:var(--bg-card-hover)}
+.today-label-row{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:9.5px;font-weight:800;color:var(--emerald-neon)}
+.today-val{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--green-val);letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .today-val.warning{color:var(--amber-val)}
 .today-val.bad{color:var(--red-val)}
-.today-note{font-size:9px;color:var(--ink-muted);font-weight:700}
-.donut-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0}
+.today-note{font-size:8.5px;color:var(--ink-muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.donut-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0;height:100%}
 .donut-graphic{position:relative;width:68px;height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .donut-svg{width:100%;height:100%;transform:rotate(-90deg)}
 .donut-center-text{position:absolute;text-align:center;font-size:7.5px;font-weight:800;color:var(--ink);line-height:1.15}
@@ -94,7 +96,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .nav-bottom .nav-btn.active{background:rgba(16,185,129,.15);color:var(--emerald-neon);box-shadow:0 0 8px var(--emerald-glow)}
 .small{font-size:10px;color:var(--ink-muted)}
 .hint{font-size:11px;line-height:1.4;color:var(--amber-val);background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:8px}
-#toast{position:fixed;bottom:65px;left:50%;transform:translateX(-50%);z-index:200;background:#090d0b;color:var(--ink);padding:8px 14px;border-radius:12px;font-size:11px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.6);max-width:90vw;text-align:center;display:none;border:1px solid var(--border-neon)}
+#toast{position:fixed;bottom:65px;left:50%;transform:translateX(-50%);z-index:200;background:#090d0b;color:#f8fafc;padding:8px 14px;border-radius:12px;font-size:11px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.6);max-width:90vw;text-align:center;display:none;border:1px solid var(--border-neon)}
 .person-picker{display:grid;grid-template-columns:1fr auto;gap:4px}
 .btn-plus{padding:0 10px;font-size:14px;font-weight:800;min-width:36px}
 .persons-manage-list{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto}
@@ -133,7 +135,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .tc-card summary{cursor:pointer;padding:8px 10px;font-size:11px;font-weight:800;list-style:none;display:flex;flex-direction:column;gap:2px}
 .tc-card summary::-webkit-details-marker{display:none}
 .tc-body{padding:6px 10px 8px;border-top:1px dashed var(--border-subtle);display:flex;flex-direction:column;gap:3px;font-size:10.5px}
-@media (max-width:600px){.balance-main-val{font-size:20px}.today-val{font-size:18px}}
+@media (max-width:600px){.balance-main-val{font-size:20px}.today-val{font-size:14px}}
 @media (min-width:600px){:root{--app-max:720px}}
 @media (min-width:900px){:root{--app-max:1100px}body{padding:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom,16px))}.app{border-radius:28px}.content{padding:20px}#view-dashboard{gap:16px}.balance-card{padding:20px}.balance-main-val{font-size:32px}.dash-cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}.dash-col{gap:16px}.nav-bottom{max-width:750px;bottom:16px}.nav-bottom .nav-btn{padding:10px 6px;font-size:12px}#toast{bottom:90px;font-size:13px;padding:12px 20px}}
 </style>
@@ -182,14 +184,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
   </div>
 
   <div class="second-dash-grid">
-    <div class="panel today-card">
-      <div class="today-label-row"><span>⚡</span><span>المتاح للصرف اليوم</span></div>
-      <div>
+    <div class="dual-slot-stack">
+      <div class="panel today-card" onclick="openFundDetailModal('living')" title="انقر لتفاصيل الصرف اليومي">
+        <div class="today-label-row"><span>⚡ المتاح اليوم</span><span class="small" style="color:var(--emerald-neon)">‹</span></div>
         <strong class="today-val" id="dash-today-val">0.000 د.ك</strong>
-        <div class="cap-track" style="margin:4px 0"><div class="cap-bar" id="dash-today-bar" style="width:0%"></div></div>
-        <small class="today-note" id="dash-today-note">من الحد اليومي المحدد 0.000 د.ك</small>
+        <div class="cap-track"><div class="cap-bar" id="dash-today-bar" style="width:0%"></div></div>
+        <small class="today-note" id="dash-today-note">انقر للتفاصيل الكاملة ›</small>
+      </div>
+      <div class="panel today-card" id="dash-obligations-box" onclick="openObligationsModal()" style="border-color:rgba(180,83,9,.45)" title="انقر لتفاصيل الالتزامات الثابتة">
+        <div class="today-label-row" style="color:var(--amber-val)"><span>📌 الالتزامات</span><span class="small" id="dash-ob-pct" style="color:var(--amber-val)">0%</span></div>
+        <strong class="today-val warning" id="dash-ob-val">0 / 0</strong>
+        <div class="cap-track"><div class="cap-bar" id="dash-ob-bar" style="width:0%;background:var(--amber-val)"></div></div>
+        <small class="today-note" id="dash-ob-note">انقر للتفاصيل الكاملة ›</small>
       </div>
     </div>
+
     <div class="donut-card" onclick="window.location.href='reports.html'">
       <div class="donut-graphic">
         <svg class="donut-svg" viewBox="0 0 36 36">
@@ -371,11 +380,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <div class="acc-header" onclick="toggleAccordion('acc-people')"><span>👥 قائمة الأسماء والجهات</span><span class="acc-icon">▼</span></div>
       <div class="acc-body stack">
         <div class="person-picker"><input id="new-person-name" placeholder="اسم جديد..." maxlength="80"><button type="button" class="btn btn-primary btn-plus" onclick="addPersonFromSettings()" title="إضافة">+</button></div>
-        <div class="grid2">
-          <button type="button" class="btn btn-soft" onclick="pickFromContacts()">📇 اختيار من جهات الاتصال</button>
-          <label class="btn btn-soft" style="text-align:center;cursor:pointer">📥 استيراد ملف جهات<input type="file" id="vcf-file" accept=".vcf,text/vcard" style="display:none" onchange="importVcf(this)"></label>
-        </div>
-        <div class="field-note">الاسم ورقمه بيتحفظوا على جهازك بس، والرقم بيظهر جنب الاسم مع رابط واتساب.</div>
+        <div class="field-note">قائمة أسماء خفيفة للديون والمستفيدين في الحوالات.</div>
         <div id="persons-manage-list" class="persons-manage-list"><span class="small">لا توجد أسماء بعد.</span></div>
       </div>
     </div>
@@ -447,7 +452,6 @@ const SUB_LABEL={fixed:"ثابتة",regular:"عادية",personal:"شخصية و
 const BUDGETS=[{key:"living",icon:"🏠",short:"المعيشة"},{key:"transfer",icon:"✈️",short:"التحويلات"},{key:"debt",icon:"🤝",short:"الديون والادخار"},{key:"emergency",icon:"📋",short:"الملخص"}];
 const BUDGET_MAP=Object.fromEntries(BUDGETS.map(b=>[b.key,b]));
 
-// نظام ديون يشمل الحركات النقدية الأربع + "التزامات (دين)" (أثر كاش = 0، ولا يدخل في الدخل)
 const {DEBT_TYPES,normalizeDebtTx,debtImpact}=window.FinanceCore;
 
 function toggleNonCashSide(){
@@ -503,6 +507,7 @@ function getAccountBalance(txs,accId){
   let bal=0;
   (txs||[]).forEach(tx=>{
     if(tx.type==="internal_transfer"){if(tx.account===accId)bal-=realAmt(tx);if(tx.toAccount===accId)bal+=realAmt(tx);return;}
+    if(tx.account===OUTSIDE)return;
     const txAcc=["cash_default","bank_default"].includes(tx.account)?tx.account:"cash_default";if(txAcc!==accId)return;
     if(tx.type==="income")bal+=realAmt(tx);
     else if(tx.type==="expense"||tx.type==="transfer")bal-=realAmt(tx);
@@ -636,40 +641,7 @@ function populateReconcileSelect(){const sel=$("reconcile-account-select");if(!s
 
 function renderPeopleHints(){const has=getPeople().length>0;const dh=$("debt-people-hint"),th=$("transfer-people-hint");if(dh){dh.className=has?"field-note":"field-note warn";dh.textContent=has?"":"لسه مفيش أسماء. اضغط زر ➕ لإضافة أول اسم."}if(th){th.className=has?"field-note":"field-note warn";th.textContent=has?"لو الاسم مش موجود، دوس زر ➕ جنبه لإضافته للقائمة.":"لسه مفيش أسماء. اضغط زر ➕ جنب الصف لإضافة أول مستفيد."}}
 
-const K_PHONES="pf_people_phones";
-const getPhones=()=>{try{const o=JSON.parse(localStorage.getItem(K_PHONES)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
-const savePhones=o=>localStorage.setItem(K_PHONES,JSON.stringify(o));
-function addPersonWithPhone(name,phone){
-  name=(name||"").trim();if(!name)return false;
-  const ppl=getPeople();if(!ppl.includes(name)){ppl.push(name);savePeople(ppl);}
-  const clean=(phone||"").replace(/[^+0-9]/g,"");
-  if(clean){const phones=getPhones();phones[name]=clean;savePhones(phones);}
-  return true;
-}
-async function pickFromContacts(){
-  if(!("contacts" in navigator&&navigator.contacts?.select)){
-    return void toast("المتصفح مش داعم اختيار جهات الاتصال — استخدم استيراد ملف جهات 📥");
-  }
-  try{
-    const picked=await navigator.contacts.select(["name","tel"],{multiple:true});
-    let added=0;
-    (picked||[]).forEach(c=>{if(addPersonWithPhone(c.name?.[0],c.tel?.[0]))added++;});
-    renderPeopleList();populatePeopleSelects();
-    toast(added?`اتضاف ${added} اسم من جهات الاتصال 📇`:"ما اخترتش حد");
-  }catch(e){if(e?.name!=="AbortError")toast("تعذر فتح جهات الاتصال ❌");}
-}
-async function importVcf(input){
-  const file=input.files?.[0];input.value="";if(!file)return;
-  const text=await file.text();let added=0;
-  text.split(/BEGIN:VCARD/i).slice(1).forEach(card=>{
-    const fn=card.match(/^FN[^:]*:(.+)$/im)?.[1]?.trim();
-    const tel=card.match(/^TEL[^:]*:(.+)$/im)?.[1]?.trim();
-    if(fn&&addPersonWithPhone(fn,tel))added++;
-  });
-  renderPeopleList();populatePeopleSelects();
-  toast(added?`اتستورد ${added} اسم من الملف 📥`:"الملف مفيهوش أسماء صالحة ❌");
-}
-async function renderPeopleList(){const el=$("persons-manage-list");if(!el)return;const ppl=getPeople();const phones=getPhones();el.innerHTML=ppl.length?ppl.map(p=>`<div class="person-item"><span>${esc(p)}${phones[p]?` <small>${esc(phones[p])}</small> <a href="https://wa.me/${phones[p].replace("+","")}" target="_blank" rel="noopener" title="واتساب">💬</a>`:""}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-person" data-person="${esc(p)}">حذف</button></div>`).join(""):`<span class="small">لا توجد أسماء محفوظة بعد.</span>`;
+async function renderPeopleList(){const el=$("persons-manage-list");if(!el)return;const ppl=getPeople();el.innerHTML=ppl.length?ppl.map(p=>`<div class="person-item"><span>${esc(p)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" data-action="del-person" data-person="${esc(p)}">حذف</button></div>`).join(""):`<span class="small">لا توجد أسماء محفوظة بعد.</span>`;
   try{const txs=await allTx();const used=new Set();txs.forEach(t=>{if(t.person)used.add(t.person);(t.beneficiaries||[]).forEach(b=>used.add(b.name));});
   const orphans=[...used].filter(n=>n&&!ppl.includes(n));
   if(orphans.length)el.innerHTML+=`<div class="field-note warn">⚠️ أسماء عندها حركات ومش في القائمة: ${orphans.map(esc).join("، ")} — ضيفها عشان تظهر في الاختيارات.</div>`;}catch(e){}}
@@ -693,7 +665,8 @@ function renderRecentTx(txs){
     const label=tx.type==="expense"||tx.type==="income"?tx.category:tx.type==="transfer"?"حوالة":tx.type==="debt"?`دين${tx.person?" — "+tx.person:""}`:tx.type==="internal_transfer"?`${accById(tx.account).name} ← ${accById(tx.toAccount).name}`:tx.type;
     const accName=tx.type==="internal_transfer"?"":accById(tx.account||"cash_default").name;
     const cashDelta=tx.type==="debt"?debtImpact(tx).cash:0;
-    const isNonCashDebt=tx.type==="debt"&&normalizeDebtTx(tx)?.debtType==="non_cash";
+    const debtType=tx.type==="debt"?normalizeDebtTx(tx)?.debtType:"";
+    const isNonCashDebt=tx.type==="debt"&&(debtType==="non_cash"||debtType==="agreement");
     const isIn=tx.type==="income"||(tx.type==="debt"&&cashDelta>0);
     const isOut=tx.type==="expense"||tx.type==="transfer"||(tx.type==="debt"&&cashDelta<0);
     const color=isNonCashDebt?"var(--amber-val)":(isIn?"var(--green-val)":isOut?"var(--red-val)":"var(--ink-muted)");
@@ -744,9 +717,9 @@ async function openFundDetailModal(budgetId){
       const txEgp=(t.beneficiaries||[]).reduce((s,b)=>s+toNum(b.egp),0);
       (t.beneficiaries||[]).forEach(b=>{const egp=toNum(b.egp);totalEgpAll+=egp;if(!beneficiaryMap[b.name])beneficiaryMap[b.name]={egp:0,kwd:0};beneficiaryMap[b.name].egp+=egp;beneficiaryMap[b.name].kwd+=toNum(b.shareKwd||(txEgp>0?egp/txEgp*realAmt(t):0));});
     });
-    const avgRate=totalEgpAll>0?(totalTransKwd/totalEgpAll*1000).toFixed(3):"0.000";
+    const lastRate=getLastTransferRatePer1000(txs);
     const cycLen=cycleLength(cyc);
-    html+=`<div class="row-between"><span>إجمالي التحويلات بالدينار:</span><strong>${money(totalTransKwd)}</strong></div><div class="row-between"><span>متوسط تكلفة الألف جنيه:</span><strong>${avgRate} د.ك / 1000 ج.م</strong></div><div style="font-weight:800;color:var(--emerald-neon);margin-top:6px">👥 المستفيدون:</div>`;
+    html+=`<div class="row-between"><span>إجمالي التحويلات بالدينار:</span><strong>${money(totalTransKwd)}</strong></div><div class="row-between"><span>سعر آخر حوالة مسجلة:</span><strong>${lastRate!=null?lastRate.toFixed(3)+" د.ك / 1000 ج.م":"غير متاح"}</strong></div><div style="font-weight:800;color:var(--emerald-neon);margin-top:6px">👥 المستفيدون:</div>`;
     html+=Object.keys(beneficiaryMap).length?Object.entries(beneficiaryMap).map(([name,vals])=>`<div class="row-between small" style="background:rgba(255,255,255,.02);padding:4px;border-radius:6px;margin-bottom:2px"><span>• ${esc(name)}:</span><span>إجمالي <strong>${vals.egp.toLocaleString()} ج.م</strong> (${money(vals.kwd)})<br><small style="color:var(--emerald-neon)">المتوسط اليومي: <strong>${(vals.egp/cycLen).toFixed(1)} ج.م / يوم</strong></small></span></div>`).join(""):`<span class="small">لا توجد تحويلات مسجلة بهذه الدورة.</span>`;
   }else if(budgetId==="debt"){
     html+=`<div class="stack" style="background:rgba(16,185,129,.05);border:1px solid var(--border-neon);padding:6px;border-radius:8px;gap:2px"><div style="font-weight:900;color:var(--emerald-neon)">💰 الادخار المستهدف مقابل الادخار الفعلي:</div><div class="row-between small"><span>الادخار المستهدف (${d.savingsPct||0}%):</span><strong>${money(d.savingsTarget||0)}</strong></div><div class="row-between small"><span>الصافي بعد الديون (بنك + كاش + ليك − عليك):</span><strong class="good">${money(d.actualSavings||0)}</strong></div><div class="row-between small"><span>— البنك: <strong>${money(d.bankBal||0)}</strong> | الكاش: <strong>${money(d.cashBal||0)}</strong></span></div></div>`;
@@ -773,7 +746,7 @@ function renderTodayCard(items){
   const v=$("dash-today-val"),bar=$("dash-today-bar"),note=$("dash-today-note");if(!v||!bar||!note)return;
   v.className="today-val";
   const living=items?.find(i=>i.budgetId==="living"&&i.daysRemaining>0);
-  if(!living){v.textContent=money(0);bar.style.width="0%";note.textContent=items?"الدورة انتهت — سجّل الراتب الأساسي الجديد.":"سجّل دخلًا لحساب حد اليوم.";return}
+  if(!living){v.textContent=money(0);bar.style.width="0%";note.textContent=items?"الدورة انتهت — سجّل الراتب الأساسي.":"سجّل دخلًا لحساب حد اليوم.";return}
   const allowed=Math.max(0,living.dailyActual),spent=living.spentToday,left=living.remainingToday,over=spent>allowed;
   const pct=allowed>0?Math.min(100,(spent/allowed)*100):(spent>0?100:0);
   const level=over?"bad":pct>=80?"warning":"good";
@@ -781,7 +754,7 @@ function renderTodayCard(items){
   v.textContent=money(left);
   bar.style.width=pct+"%";
   bar.style.background=level==="bad"?"var(--red-val)":level==="warning"?"var(--amber-val)":"var(--emerald-neon)";
-  note.textContent=over?`تجاوزت حد اليوم بـ ${money(spent-allowed)}`:`من حد يومي ${money(allowed)}`;
+  note.textContent=over?`تجاوزت بـ ${money(spent-allowed)}`:`من حد ${money(allowed)} · تفاصيل ›`;
 }
 
 function renderAlertStrip(items){
@@ -834,6 +807,22 @@ const K_OBLIGATIONS="pf_obligations";
 const getObligations=()=>{try{const a=JSON.parse(localStorage.getItem(K_OBLIGATIONS)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
 const saveObligations=a=>{localStorage.setItem(K_OBLIGATIONS,JSON.stringify(a));renderObligationsList();};
 const OB_KINDS={transfer:{icon:"✈️",label:"حوالات مصر",subLabel:"المستفيد",cur:"ج.م"},debt:{icon:"🤝",label:"ديون",subLabel:"الشخص",cur:"د.ك"},expense:{icon:"🧾",label:"مصروفات",subLabel:"التصنيف",cur:"د.ك"}};
+
+function getLastTransferRatePer1000(txs){
+  const transfers=(txs||[])
+    .filter(t=>t&&t.type==="transfer")
+    .slice()
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.time||"").localeCompare(a.time||"")||String(b.id).localeCompare(String(a.id)));
+  for(const t of transfers){
+    const direct=toNum(t.ratePer1000??t.exchangeRate);
+    if(direct>0)return direct;
+    const egp=(t.beneficiaries||[]).reduce((s,b)=>s+toNum(b.egp),0);
+    const kwd=realAmt(t);
+    if(egp>0&&kwd>0)return (kwd/egp)*1000;
+  }
+  return null;
+}
+
 function updateObligationForm(){
   const kind=$("ob-kind")?.value||"transfer",meta=OB_KINDS[kind];
   if($("ob-sub-label"))$("ob-sub-label").textContent=meta.subLabel;
@@ -843,6 +832,7 @@ function updateObligationForm(){
   const opts=kind==="expense"?getCats().map(c=>c.name):getPeople();
   dl.innerHTML=opts.map(o=>`<option value="${esc(o)}">`).join("");
 }
+
 function addObligation(){
   const name=$("ob-name")?.value.trim(),amount=toNum($("ob-amount")?.value),
         kind=$("ob-kind")?.value||"transfer",sub=$("ob-sub")?.value.trim();
@@ -855,93 +845,112 @@ function addObligation(){
   saveObligations(obs);$("ob-name").value="";$("ob-amount").value="";$("ob-sub").value="";toast("اتضاف الالتزام 📌");
   allTx().then(t=>renderObligationsPanel(t));
 }
+
 function deleteObligation(id){saveObligations(getObligations().filter(o=>o.id!==id));allTx().then(t=>renderObligationsPanel(t));}
+
 function renderObligationsList(){
   const el=$("obligations-list");if(!el)return;const obs=getObligations();
   el.innerHTML=obs.length?obs.map(o=>{const m=OB_KINDS[o.kind]||OB_KINDS.expense;return `<div class="person-item"><span>${m.icon} ${esc(o.name)} — <strong>${o.amount} ${m.cur}</strong> <small>(${m.label} / ${esc(o.sub||o.name)}، بعد الراتب بـ3 أيام)</small></span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" onclick="deleteObligation('${o.id}')">حذف</button></div>`}).join(""):`<span class="small">لا التزامات ثابتة بعد.</span>`;
   updateObligationForm();
 }
+
 function obligationMatch(txs,ob,cyc){
   const inC=txs.filter(t=>inPeriod(t,cyc));
   if(inC.some(t=>t.obligationId===ob.id))return true;
   if(ob.kind==="transfer")return inC.some(t=>t.type==="transfer"&&(t.beneficiaries||[]).some(b=>b.name===ob.sub&&Math.abs((Number(b.egp)||0)-ob.amount)<=1));
-  if(ob.kind==="debt")return inC.some(t=>t.type==="debt"&&t.person===ob.sub&&window.FinanceCore.normalizeDebtType(t.debtType)==="repay"&&Math.abs(realAmount(t)-ob.amount)<0.001);
-  return inC.some(t=>t.type==="expense"&&t.category===ob.sub&&Math.abs(realAmount(t)-ob.amount)<0.001);
+  if(ob.kind==="debt")return inC.some(t=>t.type==="debt"&&t.person===ob.sub&&normalizeDebtTx(t)?.debtType==="repay"&&Math.abs(realAmt(t)-ob.amount)<0.001);
+  return inC.some(t=>t.type==="expense"&&t.category===ob.sub&&Math.abs(realAmt(t)-ob.amount)<0.001);
 }
+
 let obligationsState=null;
 function renderObligationsPanel(txs){
-  const grid=$("dash-budget-summary");if(!grid)return;
-  grid.querySelector("[data-obligations-card]")?.remove();
   const obs=getObligations(),cyc=currentCycle(txs);
-  obligationsState={obs,cyc,txs};
-  if(!obs.length||!cyc)return;
+  const ratePer1000=getLastTransferRatePer1000(txs);
+  obligationsState={obs,cyc,txs,ratePer1000};
+
+  const valEl=$("dash-ob-val"),pctEl=$("dash-ob-pct"),barEl=$("dash-ob-bar"),noteEl=$("dash-ob-note");
+  const wealthEl=$("dash-total-wealth"),wNoteEl=$("wealth-obligations-note");
+  const{totalLiquid}=getActualLiquidSavings(txs);
+
+  if(!obs.length||!cyc){
+    if(valEl)valEl.textContent="0 / 0";
+    if(pctEl)pctEl.textContent="—";
+    if(barEl)barEl.style.width="0%";
+    if(noteEl)noteEl.textContent="لا التزامات · تفاصيل ›";
+    if(wealthEl)wealthEl.textContent=money(totalLiquid);
+    if(wNoteEl)wNoteEl.classList.add("hidden");
+    return;
+  }
+
   const dueDate=dateAdd(cyc.start,3);
-  let paidCount=0,reserved=0,reservedKwd=0;
-  const lastTr=[...txs].filter(t=>t.type==="transfer").sort((a,b)=>a.date<b.date?-1:1).pop();
-  const lastEgp=lastTr?(lastTr.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0):0;
-  const ratePer1000=lastTr&&lastEgp>0?realAmt(lastTr)/lastEgp*1000:0;
+  let paidCount=0,reservedKwd=0,missingFxCount=0;
   obs.forEach(ob=>{
     if(obligationMatch(txs,ob,cyc))paidCount++;
-    else{reserved+=ob.amount;reservedKwd+=ob.kind==="transfer"?(ratePer1000?ob.amount/1000*ratePer1000:0):ob.amount;}
+    else if(ob.kind==="transfer"){
+      if(ratePer1000!=null)reservedKwd+=(toNum(ob.amount)/1000)*ratePer1000;
+      else missingFxCount++;
+    }else{
+      reservedKwd+=toNum(ob.amount);
+    }
   });
-  const wealthEl=$("dash-total-wealth"),noteEl=$("wealth-obligations-note");
-  if(wealthEl&&noteEl){
-    const{totalLiquid}=getActualLiquidSavings(txs);
+
+  if(wealthEl&&wNoteEl){
     if(reservedKwd>0){
       wealthEl.textContent=money(totalLiquid-reservedKwd);
-      noteEl.textContent=`بعد خصم التزامات ثابتة محجوزة ${money(reservedKwd)} (الأصل ${money(totalLiquid)})`;
-      noteEl.classList.remove("hidden");
-    }else{wealthEl.textContent=money(totalLiquid);noteEl.classList.add("hidden");}
+      wNoteEl.textContent=`بعد خصم التزامات محجوزة ${money(reservedKwd)} (الأصل ${money(totalLiquid)})`;
+      wNoteEl.classList.remove("hidden");
+    }else{
+      wealthEl.textContent=money(totalLiquid);
+      wNoteEl.classList.add("hidden");
+    }
   }
+
   const pct=Math.round(paidCount/obs.length*100);
-  const card=document.createElement("div");
-  card.className="bud-mini-card";card.dataset.obligationsCard="1";
-  card.style.borderColor="var(--amber-val)";
-  card.onclick=openObligationsModal;
-  card.innerHTML=`<div class="bud-mini-head"><span class="bud-mini-name">📌 الالتزامات الثابتة</span><span class="bud-mini-pct" style="color:var(--amber-val)">${pct}%</span></div>
-    <div class="cap-track"><div class="cap-bar" style="width:${pct}%;background:var(--amber-val)"></div></div>
-    <div class="bud-mini-meta"><div>اتدفع: <strong>${paidCount} من ${obs.length}</strong> | محجوز: <strong style="color:var(--amber-val)">${reserved}</strong></div>
-    <div style="font-size:9px;color:var(--amber-val)">تستحق ${dueDate} · انقر للتفاصيل ›</div></div>`;
-  grid.appendChild(card);
+  if(valEl)valEl.textContent=`${paidCount} / ${obs.length}`;
+  if(pctEl)pctEl.textContent=`${pct}%`;
+  if(barEl)barEl.style.width=pct+"%";
+  if(noteEl){
+    noteEl.textContent=missingFxCount
+      ?`بانتظار سعر حوالة (${missingFxCount}) · تفاصيل ›`
+      :`محجوز ${money(reservedKwd)} · ${fmtDate(dueDate)} ›`;
+  }
 }
+
 function openObligationsModal(){
   const modal=$("fund-detail-modal"),title=$("fund-modal-title"),content=$("fund-modal-content");
-  if(!modal||!obligationsState?.cyc)return;
-  const{obs,cyc,txs}=obligationsState,dueDate=dateAdd(cyc.start,3),today=todayISO();
+  if(!modal)return;
+  if(!obligationsState?.obs?.length||!obligationsState?.cyc){
+    title.textContent="📌 الالتزامات الثابتة";
+    content.innerHTML='<span class="small">لا توجد التزامات ثابتة مسجلة. يمكنك إضافتها من الإعدادات.</span>';
+    modal.classList.remove("hidden");
+    return;
+  }
+  const{obs,cyc,txs,ratePer1000}=obligationsState,dueDate=dateAdd(cyc.start,3),today=todayISO();
   title.textContent="📌 تفاصيل الالتزامات الثابتة";
-  let reserved=0;
+  let reservedKwd=0,missingFx=false;
   const rows=obs.map(ob=>{
     const m=OB_KINDS[ob.kind]||OB_KINDS.expense,paid=obligationMatch(txs,ob,cyc);
-    if(!paid)reserved+=ob.amount;
+    let kwdEquiv=null;
+    if(!paid){
+      if(ob.kind==="transfer"){
+        if(ratePer1000!=null){kwdEquiv=(toNum(ob.amount)/1000)*ratePer1000;reservedKwd+=kwdEquiv;}
+        else missingFx=true;
+      }else{
+        kwdEquiv=toNum(ob.amount);reservedKwd+=kwdEquiv;
+      }
+    }
     const state=paid?'<span style="color:var(--green-val);font-weight:800">✅ مسجل</span>'
       :today>dueDate?'<span style="color:var(--red-val);font-weight:800">🚨 فات معاده</span>'
       :today===dueDate?'<span style="color:var(--amber-val);font-weight:800">⏰ يستحق النهاردة</span>'
-      :`<span style="color:var(--ink-muted)">يستحق ${dueDate}</span>`;
-    const btn="";
-    return `<div class="row-between"><span>${m.icon} ${esc(ob.name)} <small>(${m.label} / ${esc(ob.sub||"")})</small><br><strong>${ob.amount} ${m.cur}</strong> ${state}</span>${btn}</div>`;
+      :`<span style="color:var(--ink-muted)">يستحق ${fmtDate(dueDate)}</span>`;
+    const kwdTxt=paid?"":(kwdEquiv!=null?` ≈ ${money(kwdEquiv)}`:' <span class="warning">(بانتظار سعر آخر حوالة)</span>');
+    return `<div class="row-between" style="background:rgba(255,255,255,.02);padding:6px;border-radius:8px"><span>${m.icon} ${esc(ob.name)} <small>(${m.label} / ${esc(ob.sub||"")})</small><br><strong>${ob.amount} ${m.cur}</strong>${kwdTxt} · ${state}</span></div>`;
   }).join("");
-  content.innerHTML=rows+`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>محجوز من فلوسك:</span><strong style="color:var(--amber-val)">${reserved}</strong></div>`;
+  const fxNote=ratePer1000!=null?`<div class="small">سعر آخر حوالة: <strong>${ratePer1000.toFixed(3)} د.ك / 1000 ج.م</strong></div>`:(missingFx?'<div class="small warning">⚠️ لا توجد حوالة مسجلة لحساب بعض التزامات الجنيه.</div>':"");
+  content.innerHTML=rows+fxNote+`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>إجمالي المحجوز بالدينار:</span><strong style="color:var(--amber-val)">${money(reservedKwd)}</strong></div>`;
   modal.classList.remove("hidden");
 }
-async function payObligation(id){
-  const ob=getObligations().find(o=>o.id===id);if(!ob)return;
-  if(ob.kind==="transfer"){
-    openInputForm("transfer");
-    setTimeout(()=>{const sel=document.querySelector(".beneficiary-name-select"),amt=document.querySelector(".beneficiary-amount");
-      if(sel)sel.value=ob.sub;if(amt)amt.value=ob.amount;toast("كمّل إجمالي الحوالة وسعر الصرف ✈️");},50);
-    return;
-  }
-  if(!confirm(`تسجيل دفع «${ob.name}» بمبلغ ${money(ob.amount)} النهاردة؟`))return;
-  if(!db)await openDB();
-  const now=new Date();
-  const base={id:`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,date:todayISO(),
-    time:`${pad2(now.getHours())}:${pad2(now.getMinutes())}`,amount:toNum(ob.amount),
-    account:"cash_default",obligationId:ob.id,notes:"التزام ثابت: "+ob.name};
-  const tx=ob.kind==="debt"
-    ?{...base,type:"debt",person:ob.sub,debtType:"repay",debtDirection:"debtor",budgetId:"debt"}
-    :{...base,type:"expense",category:ob.sub,budgetId:getTxBudgetId({...base,type:"expense",category:ob.sub})};
-  await putTx(tx);toast("اتسجل الدفع ✅");await refreshAllViews();
-}
+
 async function refreshDashboard(txs){const t=txs||await allTx();renderAccountsBalance(t);renderMonthlyTrend(t);renderRecentTx(t);await renderDashBudget(t);renderObligationsPanel(t);}
 async function refreshAllViews(txs){const t=txs||await allTx();if($("backup-count"))$("backup-count").textContent=t.length;if($("last-saved"))$("last-saved").textContent=new Date().toLocaleTimeString("en-US");await refreshDashboard(t);renderTargetValuesPreview();updateReconcileCurrentBalance();}
 
@@ -1083,7 +1092,7 @@ async function saveTransaction(){
       const namesInTransfer=new Set();
       for(const b of bs){if(namesInTransfer.has(b.name))return void toast(`"${b.name}" مكرر — استخدم صفًا واحدًا لكل مستفيد ⚠️`);namesInTransfer.add(b.name);}
       const totalEGP=bs.reduce((s,b)=>s+b.egp,0);
-      Object.assign(tx,{totalKwd:amt,amount:amt,budgetId:"transfer",account:acc,exchangeRate:amt/totalEGP*1000,beneficiaries:bs.map(b=>({...b,shareKwd:b.egp/totalEGP*amt}))});
+      Object.assign(tx,{totalKwd:amt,amount:amt,budgetId:"transfer",account:acc,exchangeRate:amt/totalEGP*1000,ratePer1000:amt/totalEGP*1000,beneficiaries:bs.map(b=>({...b,shareKwd:b.egp/totalEGP*amt}))});
     }else if(inputTab==="debt"){
       const amt=toNum($("debt-amount").value),person=$("debt-person-select").value,debtType=$("debt-type").value;
       if(!person)return void toast("حدد الشخص أو الجهة.");
@@ -1110,8 +1119,9 @@ async function saveTransaction(){
     if(tx.date>todayISO()&&!confirm("التاريخ ده في المستقبل ("+tx.date+"). متأكد إنك عاوز تسجله؟"))return;
     if(!db)await openDB();
     if(!editId){
+      const txNames=(tx.beneficiaries||[]).map(b=>b.name).sort().join(",");
       const dup=(await allTx()).find(t=>t.date===tx.date&&t.type===tx.type&&Math.abs(realAmt(t)-realAmt(tx))<0.001&&
-        (tx.type==="debt"?t.person===tx.person:tx.type==="transfer"?true:(t.category||"")===(tx.category||"")));
+        (tx.type==="debt"?t.person===tx.person:tx.type==="transfer"?((t.beneficiaries||[]).map(b=>b.name).sort().join(",")===txNames):(t.category||"")===(tx.category||"")));
       if(dup&&!confirm("فيه حركة شبه دي مسجلة في نفس اليوم بنفس المبلغ. دي حركة جديدة فعلاً ولا تكرار؟\nاضغط موافق للحفظ، وإلغاء للرجوع."))return;
     }
     await putTx(tx);
@@ -1294,7 +1304,7 @@ async function loadTransactionForEdit(id){
     const dtVal=norm?.debtType||"borrow";
     if([...$("debt-type").options].some(o=>o.value===dtVal))$("debt-type").value=dtVal;
     toggleNonCashSide();
-    if(dtVal==="non_cash"&&$("debt-noncash-side")){
+    if((dtVal==="non_cash"||dtVal==="agreement")&&$("debt-noncash-side")){
       $("debt-noncash-side").value=norm?.debtDirection==="creditor"?"creditor":"debtor";
     }
   }
