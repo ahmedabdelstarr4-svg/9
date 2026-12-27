@@ -49,7 +49,7 @@ function renderEditFields(rec){
   let html=`<div class="row-between" style="background:rgba(16,185,129,.06);padding:6px 8px;border-radius:8px"><span class="small">تحرير متقدم بكل الحقول:</span><button type="button" class="btn btn-soft action-btn-mini" data-open-main-id="${escapeHTML(rec.id)}">فتح في الرئيسية ↗️</button></div>`;
   html+=`<div><label>التاريخ</label><div class="date-parts"><input type="number" id="edit-day" value="${d||""}" min="1" max="31" placeholder="يوم"><input type="number" id="edit-month" value="${m||""}" min="1" max="12" placeholder="شهر"><input type="number" id="edit-year" value="${y||""}" min="2000" max="2100" placeholder="سنة"></div></div>`;
   if(rec.type==="expense"||rec.type==="income"){
-    html+=`<div><label>المبلغ (د.ك)</label><input type="number" step="0.001" id="edit-amount" value="${safeNum(rec.amount)}"></div><div><label>التصنيف</label><input type="text" id="edit-category" value="${escapeHTML(rec.category||"")}"></div><div><label>الحساب</label><select id="edit-account">${accOpts}</select></div>`;
+    html+=rec.egypt?`<div><label>المبلغ (ج.م)</label><input type="number" step="0.01" id="edit-amount" value="${safeNum(rec.egpAmount)}"></div><div><label>التصنيف</label>`:`<div><label>المبلغ (د.ك)</label><input type="number" step="0.001" id="edit-amount" value="${safeNum(rec.amount)}"></div><div><label>التصنيف</label>`;html+=`<input type="text" id="edit-category" value="${escapeHTML(rec.category||"")}"></div><div><label>الحساب</label><select id="edit-account">${accOpts}</select></div>`;
     if(rec.type==="expense")html+=`<div><label>نوع المصروف</label><select id="edit-budget"><option value="regular" ${!isFixedExpense(rec)&&!isPersonalExpense(rec)?"selected":""}>📊 عادية</option><option value="fixed" ${isFixedExpense(rec)?"selected":""}>📌 ثابتة</option><option value="personal" ${isPersonalExpense(rec)?"selected":""}>🛍️ شخصية ونثريات</option></select></div>`;
     else html+=`<label style="display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:600"><input type="checkbox" id="edit-salary" ${rec.isSalaryBase?"checked":""} style="width:auto"> راتب أساسي</label>`;
   }else if(rec.type==="debt"){
@@ -115,7 +115,8 @@ async function confirmEditTransaction(){
   }else{
     const amt=Number($("edit-amount")?.value);
     if(!Number.isFinite(amt)||amt<=0)return showToast("المبلغ لازم يكون أكبر من صفر ⚠️");
-    updates.amount=Number(amt.toFixed(3));
+    if(rec.egypt){updates.egpAmount=Number(amt.toFixed(2));updates.amount=Number((amt*(rec.egyptRate||0)/1000).toFixed(3));}
+    else updates.amount=Number(amt.toFixed(3));
     if($("edit-category"))updates.category=$("edit-category").value.trim();
     if($("edit-account"))updates.account=$("edit-account").value;
     if($("edit-to-account"))updates.toAccount=$("edit-to-account").value;
