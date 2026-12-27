@@ -473,3 +473,13 @@ async function renamePerson(oldName){
     x=>{if(x.person===oldName)x.person=name;(x.beneficiaries||[]).forEach(b=>{if(b.name===oldName)b.name=name;});});
   toast("اتعدل الاسم واتحدث "+n+" حركة ✅");refreshAllViews();
 }
+
+// لوحة حاسبة للمبلغ
+(function(){const pad=document.getElementById("calc-pad");if(!pad)return;let expr="";
+const keys=["7","8","9","+","4","5","6","-","1","2","3","×","0",".","⌫","="];
+pad.innerHTML=keys.map(k=>`<button type="button" class="btn btn-soft" style="font-size:16px;padding:10px">${k}</button>`).join("");
+pad.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.textContent;const inp=document.getElementById("expense-amount");
+if(k==="⌫"){expr=expr.slice(0,-1)}
+else if(k==="="){try{const v=Function("return ("+expr.replace(/×/g,"*")+")")();if(isFinite(v)){inp.value=Number(v.toFixed(3));expr=String(v)}}catch(e){}}
+else expr+=k;
+if(k!=="="&&/^[0-9.]+$/.test(expr))inp.value=expr;});})();
