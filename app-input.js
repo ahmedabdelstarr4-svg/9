@@ -218,7 +218,7 @@ async function saveTransaction(){
 
 function loadTargetPercentages(){const t=getTargets();["fixed","regular","personal","transfer","debt","savings"].forEach(k=>{if($("target-"+k+"-pct"))$("target-"+k+"-pct").value=t[k]||0});}
 
-function saveTargetPercentages(){const t={};const _sum=["fixed","regular","personal","transfer","debt","savings"].reduce((s,k)=>s+toNum($("target-"+k+"-pct")?.value),0);if(_sum>100)return void toast("مجموع النسب "+_sum+"% تجاوز 100% — عدّلها الأول ⚠️");["fixed","regular","personal","transfer","debt","savings"].forEach(k=>t[k]=toNum($("target-"+k+"-pct")?.value));localStorage.setItem(K_TARGET,JSON.stringify(t));toast("تم حفظ النسب المستهدفة ✅");renderTargetValuesPreview();renderDashBudget();}
+function saveTargetPercentages(){const t={};const _sum=["fixed","regular","personal","transfer","debt","savings"].reduce((s,k)=>s+toNum($("target-"+k+"-pct")?.value),0);if(_sum>100)return void toast("مجموع النسب "+_sum+"% تجاوز 100% — عدّلها الأول ⚠️");["fixed","regular","personal","transfer","debt","savings"].forEach(k=>t[k]=toNum($("target-"+k+"-pct")?.value));localStorage.setItem(targetsKey(),JSON.stringify(t));toast("تم حفظ النسب المستهدفة ✅");renderTargetValuesPreview();renderDashBudget();}
 
 async function renderTargetValuesPreview(){
   try{
@@ -250,7 +250,7 @@ function renderCyclesList(txs,s){
 
 function addPersonFromSettings(){const el=$("new-person-name"),name=el?.value.trim();if(!name)return;const arr=getPeople();if(arr.includes(name))return void toast("الاسم موجود بالفعل");arr.push(name);savePeople(arr);el.value="";toast("تمت الإضافة بنجاح");}
 async function deletePerson(name){const used=(await allTx()).some(t=>t.person===name||(t.beneficiaries||[]).some(b=>b.name===name));if(used&&!confirm(`"${name}" عنده معاملات محفوظة. سيتم حذفه من القائمة فقط. متابعة؟`))return;savePeople(getPeople().filter(x=>x!==name));toast("تم الحذف من القائمة");}
-function renderEgyptCatsList(){const el=$("egypt-cats-manage-list");if(!el)return;const cats=getEgyptCats();el.innerHTML=cats.length?cats.map(c=>`<div class="person-item"><span>${esc(c)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" onclick="deleteEgyptCategory('${esc(c)}')">حذف</button></div>`).join(""):`<span class="small">لا توجد تصنيفات مصر بعد.</span>`;}
+function renderEgyptCatsList(){const el=$("egypt-cats-manage-list");if(!el)return;const cats=getEgyptCats();el.innerHTML=cats.length?cats.map(c=>`<div class="person-item"><span>${esc(c)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" onclick="renameEgyptCategory('${esc(c)}')">تعديل</button> <button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" onclick="deleteEgyptCategory('${esc(c)}')">حذف</button></div>`).join(""):`<span class="small">لا توجد تصنيفات مصر بعد.</span>`;}
 function addEgyptCategoryFromSettings(){const input=$("new-egypt-cat-name"),name=input?.value.trim();if(!name)return void toast("اكتب اسم التصنيف");const list=getEgyptCats();if(list.includes(name))return void toast("التصنيف موجود بالفعل");list.push(name);localStorage.setItem(K_EGYPT_CATS,JSON.stringify(list));input.value="";renderEgyptCatsList();toast("تمت إضافة تصنيف مصر ✅");}
 function deleteEgyptCategory(name){localStorage.setItem(K_EGYPT_CATS,JSON.stringify(getEgyptCats().filter(c=>c!==name)));renderEgyptCatsList();toast("تم حذف التصنيف");}
 function addExpenseCategoryFromSettings(){const input=$("new-expense-cat-name"),name=input?.value.trim(),budgetId=$("new-expense-cat-budget")?.value||"regular";if(!name)return void toast("اكتب اسم التصنيف");const list=getCats();if(list.some(c=>c.name===name))return void toast("التصنيف موجود بالفعل");list.push({name,budgetId});saveCats(list);input.value="";toast("تمت إضافة التصنيف ✅");}
@@ -431,3 +431,33 @@ window.addEventListener("DOMContentLoaded",async()=>{
     if(editQ)await loadTransactionForEdit(editQ);
   }catch(e){console.warn("Init:",e)}
 });
+
+async function migrateTxField(match,apply){
+  const txs=await allTx();let n=0;
+  if(!db)await openDB();
+  const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);
+  txs.forEach(x=>{if(match(x)){apply(x);store.put(x);n++;}});
+  return new Promise(res=>{tx.oncomplete=()=>res(n);tx.onerror=tx.onabort=()=>res(-1);});
+}
+async function renameCategory(oldName){
+  const name=prompt("الاسم الجديد للتصنيف:",oldName)?.trim();if(!name||name===oldName)return;
+  const list=getCats();if(list.some(c=>c.name===name))return void toast("التصنيف موجود بالفعل");
+  saveCats(list.map(c=>c.name===oldName?{...c,name}:c));
+  const n=await migrateTxField(x=>x.category===oldName&&!x.egypt,x=>x.category=name);
+  toast("اتعدل التصنيف واتحدث "+n+" حركة ✅");refreshAllViews();
+}
+async function renameEgyptCategory(oldName){
+  const name=prompt("الاسم الجديد لتصنيف مصر:",oldName)?.trim();if(!name||name===oldName)return;
+  const list=getEgyptCats();if(list.includes(name))return void toast("التصنيف موجود بالفعل");
+  localStorage.setItem(K_EGYPT_CATS,JSON.stringify(list.map(c=>c===oldName?name:c)));renderEgyptCatsList();
+  const n=await migrateTxField(x=>x.category===oldName&&x.egypt,x=>x.category=name);
+  toast("اتعدل التصنيف واتحدث "+n+" حركة ✅");refreshAllViews();
+}
+async function renamePerson(oldName){
+  const name=prompt("الاسم الجديد:",oldName)?.trim();if(!name||name===oldName)return;
+  savePeople(getPeople().map(p=>p===oldName?name:p));
+  const n=await migrateTxField(
+    x=>x.person===oldName||(x.beneficiaries||[]).some(b=>b.name===oldName),
+    x=>{if(x.person===oldName)x.person=name;(x.beneficiaries||[]).forEach(b=>{if(b.name===oldName)b.name=name;});});
+  toast("اتعدل الاسم واتحدث "+n+" حركة ✅");refreshAllViews();
+}
