@@ -142,7 +142,7 @@ let debtActionState=null;
 function openDebtAction(btn){
   const person=btn.dataset.person,amount=Number(btn.dataset.amount)||0,kind=btn.dataset.kind,dir=btn.dataset.dir||"";
   debtActionState={person,kind,dir};
-  const titles={repay:"💸 سداد دين عليك",collect:"📥 تحصيل دين ليك",agreement:"🤝 تسوية بالتراضي (من غير دفع)"};
+  const titles={repay:"💸 سداد دين عليك",collect:"📥 تحصيل دين ليك",agreement:"🤝 تسوية بالتراضي"};
   $("debt-action-title").textContent=(titles[kind]||"حركة دين")+" — "+person;
   $("debt-action-person").value=person;
   $("debt-action-amount").value=amount.toFixed(3);
