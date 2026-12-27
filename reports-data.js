@@ -9,7 +9,7 @@ const escapeHTML=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").rep
 
 const safeNum=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
 const moneyKwd=v=>safeNum(v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3})+" د.ك";
-const money=(v,c)=>{const eg=localStorage.getItem("pf_country_mode")==="egypt",rate=safeNum(localStorage.getItem("pf_last_rate"));if(eg&&rate>0&&!c)return Math.round(safeNum(v)/rate*1000).toLocaleString("en-US")+" ج.م<br><small style=\"opacity:.65\">"+moneyKwd(v)+"</small>";return safeNum(v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3})+" "+(c||"د.ك")};
+const money=(v,c)=>{const eg=localStorage.getItem("pf_country_mode")==="egypt",rate=safeNum(localStorage.getItem("pf_last_rate"));if(eg&&rate>0&&!c)return Math.round(safeNum(v)/rate*1000).toLocaleString("en-US")+" ج.م ("+moneyKwd(v)+")";return safeNum(v).toLocaleString("en-US",{minimumFractionDigits:3,maximumFractionDigits:3})+" "+(c||"د.ك")};
 const moneyEGP=v=>safeNum(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ج.م";
 const ratePer1000EGP=(kwd,egp)=>{const e=safeNum(egp),k=safeNum(kwd);return e>0?moneyKwd((k/e)*1000)+" / 1,000 ج.م":"—";};
 const formatStrictISO=(y,m,d)=>`${String(y).padStart(4,"0")}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
