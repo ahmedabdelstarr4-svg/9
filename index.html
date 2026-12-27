@@ -220,8 +220,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     </div>
     <div id="section-expense" class="stack">
       <label class="checkline"><input type="checkbox" id="expense-egypt" onchange="toggleEgyptExpense()"><span>🇪🇬 مصروف مصر (بالجنيه)</span></label>
-      <div><label id="expense-amount-label">المبلغ (د.ك)</label><input id="expense-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"></div>
-      <div><label>التصنيف</label><select id="expense-category"></select><div class="field-note" id="expense-cat-hint"></div></div>
+      <div><label id="expense-amount-label">المبلغ (د.ك)</label><input id="expense-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"><div id="calc-pad" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px"></div></div>
+      <div><label>التصنيف</label><div id="expense-cat-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div><select id="expense-category" style="display:none"></select><div class="field-note" id="expense-cat-hint"></div></div>
       <div id="expense-budget-hint" class="field-note"></div><div id="expense-egypt-hint" class="field-note"></div>
     </div>
     <div id="section-income" class="stack hidden">
