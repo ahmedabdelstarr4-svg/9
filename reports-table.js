@@ -99,12 +99,12 @@ function renderReportTableRows(records){
   const body=$("report-table-body"),head=$("report-table-head"),typeVal=$("report-type").value;
   const beneficiaryVal=$("beneficiary-select")?.value||"all",accFilter=$("report-account-filter")?.value||"all";
   const heads={
-    expense:'<tr><th>التاريخ</th><th>التصنيف</th><th>نوع المصروف</th><th>الحساب</th><th class="amount">المبلغ</th><th class="no-print">إجراءات</th></tr>',
-    internal_transfer:'<tr><th>التاريخ</th><th>من حساب</th><th>إلى حساب</th><th class="amount">المبلغ</th><th class="no-print">إجراءات</th></tr>',
-    income:'<tr><th>التاريخ</th><th>مصدر الدخل / التصنيف</th><th>الحساب</th><th class="amount">المبلغ</th><th class="no-print">إجراءات</th></tr>',
-    transfer:'<tr><th>التاريخ</th><th>البيان</th><th>المستفيد</th><th class="amount">بالجنيه</th><th class="amount">حصته بالد.ك</th><th class="amount">سعر / 1,000 ج.م</th><th class="no-print">إجراءات</th></tr>',
-    debt:'<tr><th>التاريخ</th><th>الطرف</th><th>نوع الحركة</th><th>اتجاه الدين</th><th>الحساب</th><th class="amount">المبلغ (د.ك)</th><th class="no-print">إجراءات</th></tr>',
-    all:'<tr><th>التاريخ</th><th>البيان</th><th>الطرف</th><th class="amount">المبلغ</th><th class="no-print">إجراءات</th></tr>'
+    expense:'<tr><th>التاريخ</th><th>التصنيف</th><th>نوع المصروف</th><th>الحساب</th><th class="amount">المبلغ</th><th class="amount">الرصيد بعدها</th><th class="no-print">إجراءات</th></tr>',
+    internal_transfer:'<tr><th>التاريخ</th><th>من حساب</th><th>إلى حساب</th><th class="amount">المبلغ</th><th class="amount">الرصيد بعدها</th><th class="no-print">إجراءات</th></tr>',
+    income:'<tr><th>التاريخ</th><th>مصدر الدخل / التصنيف</th><th>الحساب</th><th class="amount">المبلغ</th><th class="amount">الرصيد بعدها</th><th class="no-print">إجراءات</th></tr>',
+    transfer:'<tr><th>التاريخ</th><th>البيان</th><th>المستفيد</th><th class="amount">بالجنيه</th><th class="amount">حصته بالد.ك</th><th class="amount">سعر / 1,000 ج.م</th><th class="amount">الرصيد بعدها</th><th class="no-print">إجراءات</th></tr>',
+    debt:'<tr><th>التاريخ</th><th>الطرف</th><th>نوع الحركة</th><th>اتجاه الدين</th><th>الحساب</th><th class="amount">المبلغ (د.ك)</th><th class="amount">الرصيد بعدها</th><th class="no-print">إجراءات</th></tr>',
+    all:'<tr><th>التاريخ</th><th>البيان</th><th>الطرف</th><th class="amount">المبلغ</th><th class="amount">الرصيد بعدها</th><th class="no-print">إجراءات</th></tr>'
   };
   const subtypeVal=$("report-subtype")?.value||"all";
   if(typeVal==="debt"&&(subtypeVal==="outstanding_owed"||subtypeVal==="outstanding_due")){
@@ -125,6 +125,8 @@ function renderReportTableRows(records){
   let lastGroup=null;
   const orderedAll=isComprehensive?[...sorted.filter(x=>groupOf(x)==="transfer"),...sorted.filter(x=>groupOf(x)==="debt"),...sorted.filter(x=>groupOf(x)==="other")]:sorted;
   const ordered=orderedAll.slice(0,rowLimit);
+  const signedAmt=x=>{const a=effectiveAmount(x,beneficiaryVal);if(x.type==="expense"||x.type==="transfer")return -a;if(x.type==="debt"){const i=debtImpact(x);return i.owed-i.due}return a};
+  const cumMap=new Map();let cum=0;[...orderedAll].sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(x=>{cum+=signedAmt(x);cumMap.set(x.id,cum)});
   ordered.forEach(x=>{
     if(isComprehensive&&groupOf(x)!==lastGroup){
       lastGroup=groupOf(x);
@@ -136,27 +138,27 @@ function renderReportTableRows(records){
     if(typeVal==="expense"){
       const bCat=getExpenseCat(x);
       const bLabel=bCat==="fixed"?'<span style="color:var(--amber-val);font-weight:bold">📌 ثابتة</span>':bCat==="personal"?'<span style="color:var(--sky-val);font-weight:bold">🛍️ شخصية</span>':'<span style="color:var(--ink-muted)">📊 عادية</span>';
-      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(x.category)}</strong><br><small>${escapeHTML(x.notes||"")}</small></td><td>${bLabel}</td><td><small>${escapeHTML(acc)}</small></td><td class="amount">${money(amt)}</td><td class="no-print">${act}</td></tr>`;
+      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(x.category)}</strong><br><small>${escapeHTML(x.notes||"")}</small></td><td>${bLabel}</td><td><small>${escapeHTML(acc)}</small></td><td class="amount">${money(amt)}</td><td class="amount" style="font-weight:700">${money(cumMap.get(x.id)||0)}</td><td class="no-print">${act}</td></tr>`;
     }else if(typeVal==="internal_transfer"){
       const dirBadge=accFilter==="all"?"":(x.account===accFilter?' <small class="bad">(صادر)</small>':' <small class="good">(وارد)</small>');
-      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(acc)}</strong>${x.account===accFilter?dirBadge:""}</td><td><strong>${escapeHTML(getAccountById(x.toAccount).name)}</strong>${x.toAccount===accFilter?dirBadge:""}</td><td class="amount">${money(amt)}</td><td class="no-print">${act}</td></tr>`;
+      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(acc)}</strong>${x.account===accFilter?dirBadge:""}</td><td><strong>${escapeHTML(getAccountById(x.toAccount).name)}</strong>${x.toAccount===accFilter?dirBadge:""}</td><td class="amount">${money(amt)}</td><td class="amount" style="font-weight:700">${money(cumMap.get(x.id)||0)}</td><td class="no-print">${act}</td></tr>`;
     }else if(typeVal==="income"){
       const badge=x.category==="دخل السلف والاسترداد الديون"?'<span style="color:var(--amber-val)">🔄 استرداد</span>':(isReconciliationTx(x)?'<span style="color:var(--amber-val)">⚖️ تسوية</span>':"<span>📥 إيراد</span>");
-      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(x.category)}</strong>${reconBadge}<br><small>${escapeHTML(x.notes||"")}</small></td><td>${badge} (${escapeHTML(acc)})</td><td class="amount good">${money(amt)}</td><td class="no-print">${act}</td></tr>`;
+      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(x.category)}</strong>${reconBadge}<br><small>${escapeHTML(x.notes||"")}</small></td><td>${badge} (${escapeHTML(acc)})</td><td class="amount good">${money(amt)}</td><td class="amount" style="font-weight:700">${money(cumMap.get(x.id)||0)}</td><td class="no-print">${act}</td></tr>`;
     }else if(typeVal==="debt"){
       const n=normalizeDebtTx(x);if(!n)return;
       const typeLabel=debtTypeLabel(n.debtType)+(n.debtType==="non_cash"?' <small style="color:var(--amber-val)">(من غير كاش)</small>':"");
       const dirLabel=n.debtDirection==="debtor"?'<span style="color:var(--red-val);font-weight:700">دين عليّ</span>':'<span style="color:var(--green-val);font-weight:700">دين ليّ</span>';
-      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(n.person||"غير محدد")}</strong><br><small>${escapeHTML(x.notes||"")}</small></td><td>${typeLabel}</td><td>${dirLabel}</td><td><small>${escapeHTML(acc)}</small></td><td class="amount">${money(amt)}</td><td class="no-print">${act}</td></tr>`;
+      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(n.person||"غير محدد")}</strong><br><small>${escapeHTML(x.notes||"")}</small></td><td>${typeLabel}</td><td>${dirLabel}</td><td><small>${escapeHTML(acc)}</small></td><td class="amount">${money(amt)}</td><td class="amount" style="font-weight:700">${money(cumMap.get(x.id)||0)}</td><td class="no-print">${act}</td></tr>`;
     }else if(typeVal==="transfer"){
       const br=getTransferBeneficiaryBreakdown(x,beneficiaryVal);
       if(!br.matched.length){
-        html+=`<tr><td>${fmtDate(x.date)}</td><td>${escapeHTML(x.notes||"حوالة")}</td><td>${x.person?escapeHTML(x.person):"—"}</td><td class="amount">—</td><td class="amount good">${moneyKwd(amt)}</td><td class="amount">—</td><td class="no-print">${act}</td></tr>`;
+        html+=`<tr><td>${fmtDate(x.date)}</td><td>${escapeHTML(x.notes||"حوالة")}</td><td>${x.person?escapeHTML(x.person):"—"}</td><td class="amount">—</td><td class="amount good">${moneyKwd(amt)}</td><td class="amount">—</td><td class="amount" style="font-weight:700">${money(cumMap.get(x.id)||0)}</td><td class="no-print">${act}</td></tr>`;
       }else{
         br.matched.forEach((b,idx)=>{
           const first=idx===0,rateTxt=b.egp>0?money((b.kwd/b.egp)*1000):"—";
           const multiBadge=(beneficiaryVal==="all"&&br.matched.length>1)?`<br><small style="color:var(--amber-val);font-weight:700">🔗 ${br.matched.length} مستفيدين</small>`:"";
-          html+=`<tr><td>${first?`${fmtDate(x.date)}${multiBadge}`:""}</td><td>${first?escapeHTML(x.notes||"حوالة"):""}</td><td><strong>${escapeHTML(b.name)}</strong></td><td class="amount">${moneyEGP(b.egp)}</td><td class="amount good">${moneyKwd(b.kwd)}</td><td class="amount" style="color:var(--sky-val)">${rateTxt}</td><td class="no-print">${first?act:""}</td></tr>`;
+          html+=`<tr><td>${first?`${fmtDate(x.date)}${multiBadge}`:""}</td><td>${first?escapeHTML(x.notes||"حوالة"):""}</td><td><strong>${escapeHTML(b.name)}</strong></td><td class="amount">${moneyEGP(b.egp)}</td><td class="amount good">${moneyKwd(b.kwd)}</td><td class="amount" style="color:var(--sky-val)">${rateTxt}</td><td class="amount" style="font-weight:700">${first?money(cumMap.get(x.id)||0):""}</td><td class="no-print">${first?act:""}</td></tr>`;
         });
       }
     }else{
@@ -174,7 +176,7 @@ function renderReportTableRows(records){
       }
       let label=labels[x.type]||x.type;
       if(x.type==="debt"){const n=normalizeDebtTx(x);if(n)label=debtTypeLabel(n.debtType)+(n.debtType==="non_cash"?" (غير نقدي)":"");}
-      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(x.category||label)}</strong>${reconBadge}<br><small>${escapeHTML(x.notes||"")}</small></td><td>${escapeHTML(party)}</td><td class="amount">${amountCell}</td><td class="no-print">${act}</td></tr>`;
+      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(x.category||label)}</strong>${reconBadge}<br><small>${escapeHTML(x.notes||"")}</small></td><td>${escapeHTML(party)}</td><td class="amount">${amountCell}</td><td class="amount" style="font-weight:700">${money(cumMap.get(x.id)||0)}</td><td class="no-print">${act}</td></tr>`;
     }
   });
   if(typeVal==="transfer"){
