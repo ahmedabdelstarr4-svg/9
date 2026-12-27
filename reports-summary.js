@@ -220,7 +220,7 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
   }).join("");
 
   panel.innerHTML=`
-    <div style="font-weight:900;color:var(--red-val);font-size:11.5px">📊 ملخص الديون والالتزامات (د.ك)</div>${subtypeWarn}
+    <div style="font-weight:900;color:var(--red-val);font-size:11.5px">📊 ملخص الديون والالتزامات</div>${subtypeWarn}
     <div class="table-wrap" style="margin-top:4px"><table style="min-width:100%"><thead><tr><th>الطرف / الشخص</th><th class="amount">دين عليك</th><th class="amount">دين ليك</th><th class="amount">الصافي</th></tr></thead><tbody>${personRows||'<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:8px">لا توجد ديون</td></tr>'}</tbody></table></div>
     <div style="border-top:2px solid var(--red-val);padding-top:6px;margin-top:6px;display:flex;flex-direction:column;gap:4px">
       <div class="row-between"><span>📥 إجمالي الدين اللي عليك:</span><strong style="color:var(--red-val)">${money(stats.totalOwed)}${faded(stats.totalOwed,orig.totalOwed)}</strong></div>
