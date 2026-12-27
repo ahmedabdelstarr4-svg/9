@@ -14,7 +14,7 @@ body{padding:4px;padding-bottom:calc(84px + env(safe-area-inset-bottom,8px));dis
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;touch-action:manipulation;min-height:36px}
 .app{width:100%;max-width:var(--app-max);background:var(--bg-app);border:1px solid var(--border-neon);border-radius:22px;box-shadow:var(--shadow-neon);display:flex;flex-direction:column;overflow:hidden;position:relative}
-.header{background:var(--header-bg);color:#f8fafc;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;gap:8px;border-bottom:1px solid var(--border-subtle)}
+.header{background:var(--header-bg);color:#f8fafc;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;gap:8px;border-bottom:1px solid var(--border-subtle)}
 .header-brand{display:flex;align-items:center;gap:6px}
 .header-brand svg{width:16px;height:16px;fill:#d4af37;flex-shrink:0}
 .header-actions{display:flex;align-items:center;gap:6px}
@@ -187,7 +187,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     <div class="acc-item" id="acc-bank-sms">
       <div class="acc-header" onclick="toggleAccordion('acc-bank-sms')"><span>📩 ترجمة رسائل البنك</span><span class="acc-icon">▼</span></div>
       <div class="acc-body stack">
-        <textarea id="bank-sms-input" rows="3" placeholder="الصق رسالة البنك هنا (متجر إنجليزي أو تحويل/راتب/سحب)..."></textarea>
+        <textarea id="bank-sms-input" rows="5" style="font-size:14px;line-height:1.7" oninput="clearTimeout(window._smsT);window._smsT=setTimeout(()=>{if(this.value.trim().length>10)applyBankSms()},900)" placeholder="الصق رسالة البنك هنا (متجر إنجليزي أو تحويل/راتب/سحب)..."></textarea>
         <div class="grid2">
           <button type="button" class="btn btn-primary" onclick="applyBankSms()">ترجمة وتعبئة ↙️</button>
           <button type="button" class="btn btn-muted" onclick="$('bank-sms-input').value=''">مسح النص</button>
