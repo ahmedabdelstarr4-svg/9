@@ -165,7 +165,7 @@ function getAllSalaryCycles(arr){
 }
 
 function getTargetPercentages(){
-  const e=localStorage.getItem(TARGET_PCT_KEY);
+  const e=localStorage.getItem(localStorage.getItem("pf_country_mode")==="egypt"?TARGET_PCT_KEY+"_egypt":TARGET_PCT_KEY);
   if(e)try{return JSON.parse(e)}catch(e){}
   return{fixed:30,regular:30,personal:10,transfer:20,debt:0,savings:0};
 }
@@ -303,7 +303,7 @@ function calculateAndRenderStats(txs, cycle){
           <span>المنصرف: <strong class="bad">${money(spent)}</strong></span>
           <span>المتبقي: <strong class="${rem>=0?'good':'bad'}">${money(rem)}</strong></span>
         </div>
-        <div class="small" style="color:var(--ink-muted)">وزن الصندوق من إجمالي المصاريف: <strong>${catWeight.toFixed(1)}%</strong></div>
+        <div class="small" style="color:var(--ink-muted)">النسبة الفعلية من دخل الدورة: <strong style="color:${totalInc>0&&spent/totalInc*100>(targets[b.key]||0)?'var(--red-val)':'var(--green-val)'}">${totalInc>0?(spent/totalInc*100).toFixed(1):0}%</strong> / المستهدفة <strong>${targets[b.key]||0}%</strong> · وزن الصندوق من المصاريف: <strong>${catWeight.toFixed(1)}%</strong></div>
       </div>
     `;
   });
