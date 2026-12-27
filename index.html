@@ -220,8 +220,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     </div>
     <div id="section-expense" class="stack">
       <label class="checkline"><input type="checkbox" id="expense-egypt" onchange="toggleEgyptExpense()"><span>🇪🇬 مصروف مصر (بالجنيه)</span></label>
-      <div><label id="expense-amount-label">المبلغ (د.ك)</label><input id="expense-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"><div id="calc-pad" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px"></div></div>
-      <div><label>التصنيف</label><div id="expense-cat-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div><select id="expense-category" style="display:none"></select><div class="field-note" id="expense-cat-hint"></div></div>
+      <div><label id="expense-amount-label">المبلغ (د.ك)</label><input id="expense-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"></div>
+      <div><label>التصنيف</label><button type="button" id="expense-cat-btn" class="btn btn-soft" style="width:100%;text-align:right" onclick="openCatSheet()">اختر التصنيف</button><select id="expense-category" style="display:none"></select><div class="field-note" id="expense-cat-hint"></div></div>
       <div id="expense-budget-hint" class="field-note"></div><div id="expense-egypt-hint" class="field-note"></div>
     </div>
     <div id="section-income" class="stack hidden">
@@ -406,5 +406,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 <script src="app-dashboard.js"></script>
 <script src="app-obligations.js"></script>
 <script src="app-input.js"></script>
+
+<div id="mm-sheet" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fff;box-shadow:0 -4px 24px rgba(0,0,0,.25)">
+<div style="background:#111;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><strong id="mm-sheet-title">المبلغ</strong><button type="button" onclick="closeMmSheet()" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div>
+<div id="mm-sheet-body"></div>
+</div>
 </body>
 </html>
