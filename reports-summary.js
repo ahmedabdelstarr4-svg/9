@@ -205,7 +205,7 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
       </div>
       <div class="row-between small"><span>📥 إجمالي الدين اللي عليك:</span><strong style="color:var(--red-val)">${money(stats.totalOwed)}</strong></div>
       <div class="row-between small"><span>📤 إجمالي الدين اللي ليك:</span><strong style="color:var(--green-val)">${money(stats.totalDue)}</strong></div>
-      ${stats.nonCashTotal>0?`<div class="row-between small"><span>📌 منها التزامات (دين) من غير كاش:</span><strong style="color:var(--amber-val)">${money(stats.nonCashTotal)}</strong></div>`:""}
+      ${stats.nonCashTotal>0?`<div class="row-between small"><span>📌 منها إثبات دين من غير كاش:</span><strong style="color:var(--amber-val)">${money(stats.nonCashTotal)}</strong></div>`:""}
     `;
     panel.classList.remove("hidden");
     return;
@@ -225,7 +225,7 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
     <div style="border-top:2px solid var(--red-val);padding-top:6px;margin-top:6px;display:flex;flex-direction:column;gap:4px">
       <div class="row-between"><span>📥 إجمالي الدين اللي عليك:</span><strong style="color:var(--red-val)">${money(stats.totalOwed)}${faded(stats.totalOwed,orig.totalOwed)}</strong></div>
       <div class="row-between"><span>📤 إجمالي الدين اللي ليك:</span><strong style="color:var(--green-val)">${money(stats.totalDue)}${faded(stats.totalDue,orig.totalDue)}</strong></div>
-      ${stats.nonCashTotal>0?`<div class="row-between small"><span>📌 منها التزامات (دين) من غير كاش:</span><strong style="color:var(--amber-val)">${money(stats.nonCashTotal)}</strong></div>`:""}
+      ${stats.nonCashTotal>0?`<div class="row-between small"><span>📌 منها إثبات دين من غير كاش:</span><strong style="color:var(--amber-val)">${money(stats.nonCashTotal)}</strong></div>`:""}
       <div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>⚖️ <strong>صافي الحساب النهائي العام</strong>:</span><strong style="font-size:14px;color:${netColor}">${netLabel}${faded(net,orig.net)}</strong></div>
     </div>
   `;
@@ -384,7 +384,7 @@ function renderAllSummaryDashboard(filteredTxs,accFilter="all",beneficiaryFilter
     <div style="border-top:1px dashed var(--border-subtle);padding-top:4px;margin-top:4px;font-weight:900;color:var(--red-val);font-size:11px">💳 وضع المديونيات:</div>
     <div class="row-between small" style="padding-right:8px"><span>📥 إجمالي الدين اللي عليك:</span><strong style="color:var(--red-val)">${money(stats.debtOwed)}</strong></div>
     <div class="row-between small" style="padding-right:8px"><span>📤 إجمالي الدين اللي ليك:</span><strong style="color:var(--green-val)">${money(stats.debtDue)}</strong></div>
-    ${stats.debtNonCash>0?`<div class="row-between small" style="padding-right:8px"><span>📌 التزامات (دين) من غير كاش:</span><strong style="color:var(--amber-val)">${money(stats.debtNonCash)}</strong></div>`:""}
+    ${stats.debtNonCash>0?`<div class="row-between small" style="padding-right:8px"><span>📌 إثبات دين من غير كاش:</span><strong style="color:var(--amber-val)">${money(stats.debtNonCash)}</strong></div>`:""}
     <div class="row-between small" style="padding-right:8px"><span>⚖️ صافي المديونية:</span><strong style="color:${debtNetColor}">${debtNetLabel}</strong></div>
     <div style="border-top:1px dashed var(--border-subtle);padding-top:4px;margin-top:4px;font-weight:900;color:var(--sky-val);font-size:11px">📂 الإجمالي حسب نوع الحركة:</div>
     <div class="row-between small" style="padding-right:8px"><span>📥 دخل:</span><strong>${money(typeTotals.income)}</strong></div>
