@@ -121,7 +121,7 @@ async function shareReport(){
   }else{
     totalTxt=money(visibleReportRecords.filter(x=>x.type!=="internal_transfer").reduce((s,x)=>s+effectiveAmount(x,beneficiaryVal),0));
   }
-  const typeLabels={expense:"مصروف",income:"دخل",debt:"دين",transfer:"حوالة مصر",internal_transfer:"تحويل بين حساباتي"};
+  const typeLabels={expense:"مصروف",income:"دخل",debt:"دين",transfer:"حوالة مصر",internal_transfer:"تحويل داخلي"};
   const lines=sortByDate(visibleReportRecords,"asc").map(x=>{
     const who=x.type==="debt"?x.person:x.type==="transfer"?(x.beneficiaries||[]).map(b=>b.name).join("، "):(x.category||"");
     const what=x.type==="debt"?debtTypeLabel(normalizeDebtTx(x)?.debtType):typeLabels[x.type]||x.type;
