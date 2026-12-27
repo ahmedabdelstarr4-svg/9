@@ -83,7 +83,7 @@ async function applyBankSms(){
 }
 
 function switchInputTab(type,opts={}){
-  if(!opts.force&&editId&&type!==inputTab){if(!confirm("سيتم إلغاء تعديل المعاملة الحالية والانتقال لتبويب آخر. متابعة؟"))return false;editId=null;localStorage.removeItem(K_EDIT_TX);$("edit-banner").classList.add("hidden");$("save-transaction").textContent="حفظ المعاملة 💾";}
+  if(!opts.force&&editId&&type!==inputTab){if(!confirm("سيتم إلغاء تعديل المعاملة الحالية والانتقال لتبويب آخر. متابعة؟"))return false;editId=null;localStorage.removeItem(K_EDIT_TX);$("edit-banner").classList.add("hidden");$("save-transaction").textContent="حفظ 💾";}
   inputTab=type;
   ["expense","income","transfer","debt","internal_transfer"].forEach(t=>{$("subtab-"+t).classList.toggle("active",t===type);$("section-"+t).classList.toggle("hidden",t!==type);});
   if(type==="debt")toggleNonCashSide();
@@ -97,7 +97,7 @@ function resetInputForm(){
   localStorage.removeItem(K_EDIT_TX);
   if(window.location.search.includes("edit="))history.replaceState(null,"",window.location.pathname);
   $("edit-banner").classList.add("hidden");
-  $("save-transaction").textContent="حفظ المعاملة 💾";
+  $("save-transaction").textContent="حفظ 💾";
   ["expense-amount","income-amount","total-kwd","debt-amount","int-amount","tx-notes","tx-time","bank-sms-input"].forEach(id=>{if($(id))$(id).value=""});
   if($("debt-type"))$("debt-type").value="borrow";
   if($("debt-noncash-side"))$("debt-noncash-side").value="debtor";
@@ -150,7 +150,7 @@ async function saveTransaction(){
       const amt=toNum($("expense-amount").value),cat=$("expense-category").value;
       if(amt<=0)return void toast("أدخل مبلغًا صحيحًا.");
       if(!cat)return void toast("اختر تصنيف المصروف.");
-      if($("expense-egypt")?.checked){const rate=await lastTransferRate();if(!rate)return void toast("سجل حوالة مصر الأول عشان يبقى فيه سعر تحويل ⚠️");Object.assign(tx,{amount:amt*rate/1000,egpAmount:amt,egyptRate:rate,egypt:true,category:cat,budgetId:"regular",account:acc});}
+      if($("expense-egypt")?.checked){const rate=await lastTransferRate();if(!rate)return void toast("سجل حوالة الأول عشان يبقى فيه سعر تحويل ⚠️");Object.assign(tx,{amount:amt*rate/1000,egpAmount:amt,egyptRate:rate,egypt:true,category:cat,budgetId:"regular",account:acc});}
       else Object.assign(tx,{amount:amt,category:cat,budgetId:budgetIdForCat(cat),account:acc});
     }else if(inputTab==="income"){
       const amt=toNum($("income-amount").value);
@@ -204,7 +204,7 @@ async function saveTransaction(){
         const isDebtor=b.debtRole==="debtor";
         await putTx({id:`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,date:tx.date,time:tx.time,type:"debt",
           person:b.name,amount:b.shareKwd,debtType:isDebtor?"lend":"repay",debtDirection:isDebtor?"creditor":"debtor",account:"outside",
-          viaTransfer:true,linkedTransferId:tx.id,notes:(isDebtor?"دين عليه عبر حوالة مصر — ":"سداد دين عبر حوالة مصر — ")+b.egp.toLocaleString()+" ج.م"});
+          viaTransfer:true,linkedTransferId:tx.id,notes:(isDebtor?"دين عليه عبر حوالة — ":"سداد دين عبر حوالة — ")+b.egp.toLocaleString()+" ج.م"});
       }
     }
     toast("تم حفظ المعاملة بنجاح ✅");
