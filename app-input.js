@@ -191,6 +191,18 @@ async function saveTransaction(){
 
     if(tx.date>todayISO()&&!confirm("التاريخ ده في المستقبل ("+tx.date+"). متأكد إنك عاوز تسجله؟"))return;
     if(!db)await openDB();
+    if(tx.type==="debt"&&(tx.debtType==="repay"||tx.debtType==="collect"||tx.debtType==="agreement")){
+      const bal=(await allTx()).filter(t=>t.type==="debt"&&t.person===tx.person&&t.id!==tx.id)
+        .reduce((s,t)=>{const i=debtImpact(t);return s+i.owed-i.due},0);
+      const available=tx.debtType==="repay"||(tx.debtType==="agreement"&&tx.debtDirection!=="creditor")?bal:-bal;
+      if(tx.amount>available+0.0005){
+        const label=available===bal?"عليك له":"ليك عنده";
+        const msg=available>0.0005
+          ?`اللي ${label} ${money(available)} بس، وانت بتسجل ${money(tx.amount)}. الزيادة هتقلب الرصيد الناحية التانية. متأكد؟`
+          :`"${tx.person}" مالوش دين مسجل ${label}، وتسجيل ${money(tx.amount)} هيقلب الرصيد الناحية التانية. متأكد؟`;
+        if(!confirm(msg))return;
+      }
+    }
     if(!editId){
       const dup=(await allTx()).find(t=>t.date===tx.date&&t.type===tx.type&&Math.abs(realAmt(t)-realAmt(tx))<0.001&&
         (tx.type==="debt"?t.person===tx.person:tx.type==="transfer"?true:(t.category||"")===(tx.category||"")));
