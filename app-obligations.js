@@ -3,7 +3,7 @@ const K_OBLIGATIONS="pf_obligations";
 const obligationsKey=()=>localStorage.getItem("pf_country_mode")==="egypt"?"pf_obligations_egypt":K_OBLIGATIONS;
 const getObligations=()=>{try{const a=JSON.parse(localStorage.getItem(obligationsKey())||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
 const saveObligations=a=>{localStorage.setItem(obligationsKey(),JSON.stringify(a));renderObligationsList();};
-const OB_KINDS={transfer:{icon:"✈️",label:"حوالات مصر",subLabel:"المستفيد",cur:"ج.م"},debt:{icon:"🤝",label:"ديون",subLabel:"الشخص",cur:"د.ك"},expense:{icon:"🧾",label:"مصروفات",subLabel:"التصنيف",cur:"د.ك"}};
+const OB_KINDS={transfer:{icon:"✈️",label:"الحوالات",subLabel:"المستفيد",cur:"ج.م"},debt:{icon:"🤝",label:"ديون",subLabel:"الشخص",cur:"د.ك"},expense:{icon:"🧾",label:"مصروفات",subLabel:"التصنيف",cur:"د.ك"}};
 function updateObligationForm(){
   const kind=$("ob-kind")?.value||"transfer",meta=OB_KINDS[kind];
   if($("ob-sub-label"))$("ob-sub-label").textContent=meta.subLabel;
@@ -165,7 +165,7 @@ async function showSalaryPlan(salary){
   const free=salary-obTotal-tr-debt-living-sav;
   title.textContent="💲 خطة يوم الراتب";
   content.innerHTML=[
-    ["📌 التزامات ثابتة محجوزة",obTotal],["✈️ حوالة مصر",tr],["🤝 سداد ديون",debt],
+    ["📌 التزامات ثابتة محجوزة",obTotal],["✈️ حوالة",tr],["🤝 سداد ديون",debt],
     ["🏠 معيشة ومصروف",living],["🎯 ادخار مستهدف",sav]
   ].map(([n,v])=>`<div class="row-between"><span>${n}</span><strong>${money(v)}</strong></div>`).join("")
   +`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>اللي فاضل حر بعد كل ده:</span><strong style="color:${free<0?"var(--red-val)":"var(--green-val)"}">${money(free)}</strong></div>`;
@@ -214,11 +214,11 @@ function openFabMenu(){
   content.innerHTML=[
     item("⚡","إدخال سريع","openQuickEntry()"),
     item("🧾","مصروف","openInputForm('expense')"),
-    item("✈️","حوالة مصر","openInputForm('transfer')"),
+    item("✈️","حوالة","openInputForm('transfer')"),
     item("🌐","ترجمة رسائل البنك","openBankSms()"),
     item("🤝","دين","openInputForm('debt')"),
     item("💲","دخل","openInputForm('income')"),
-    item("🔄","تحويل بين حساباتي","openInputForm('internal_transfer')")
+    item("🔄","تحويل داخلي","openInputForm('internal_transfer')")
   ].join("");
   modal.classList.remove("hidden");
 }
