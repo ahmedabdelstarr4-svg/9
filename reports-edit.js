@@ -61,7 +61,7 @@ function renderEditFields(rec){
       +`<div id="edit-debt-dir-wrap" style="display:${(n.debtType==="non_cash"||n.debtType==="agreement")?"":"none"}"><label>موقف الالتزام / التسوية</label><select id="edit-debt-dir"><option value="debtor" ${n.debtDirection==="debtor"?"selected":""}>دين عليّ</option><option value="creditor" ${n.debtDirection==="creditor"?"selected":""}>دين ليّ</option></select></div>`
       +`<div><label>الحساب</label><select id="edit-account">${accOpts}</select></div>`;
   }else if(rec.type==="transfer"){
-    html+=`<div><label>إجمالي بالدينار الكويتي (د.ك)</label><input type="number" step="0.001" id="edit-total-kwd" value="${safeNum(rec.totalKwd??rec.amount)}"></div><div style="font-weight:900;color:var(--emerald-neon);font-size:11.5px">👥 المستفيدون</div><div id="edit-benefs-container" style="display:flex;flex-direction:column;gap:4px">${(rec.beneficiaries||[]).map(b=>`<div class="benef-edit-row" style="display:grid;grid-template-columns:2fr 1fr auto;gap:4px"><input type="text" class="edit-benef-name" placeholder="الاسم" value="${escapeHTML(b.name||"")}"><input type="number" class="edit-benef-egp" placeholder="ج.م" step="0.01" value="${safeNum(b.egp)}"><button type="button" class="btn btn-danger action-btn-mini" onclick="this.parentElement.remove()">✖</button></div>`).join("")}</div><button type="button" class="btn btn-soft" onclick="addBenefRowEdit()">➕ إضافة مستفيد</button>`;
+    html+=`<div><label>إجمالي بالدينار الكويتي (د.ك)</label><input type="number" step="0.001" id="edit-total-kwd" value="${safeNum(rec.totalKwd??rec.amount)}"></div><div style="font-weight:900;color:var(--emerald-neon);font-size:11.5px">👥 المستفيدون</div><div id="edit-benefs-container" style="display:flex;flex-direction:column;gap:4px">${(rec.beneficiaries||[]).map(b=>`<div class="benef-edit-row" style="display:grid;grid-template-columns:2fr 1fr auto;gap:4px"><input type="text" class="edit-benef-name" placeholder="الاسم" value="${escapeHTML(b.name||"")}"><input type="number" class="edit-benef-egp" placeholder="ج.م" step="0.01" value="${safeNum(b.egp)}"><select class="edit-benef-role"><option value="" ${!b.debtRole?"selected":""}>مستفيد عادي</option><option value="debtor" ${b.debtRole==="debtor"?"selected":""}>مدين</option><option value="creditor" ${b.debtRole==="creditor"?"selected":""}>دائن</option><option value="sender" ${b.debtRole==="sender"?"selected":""}>إثبات دين</option></select><button type="button" class="btn btn-danger action-btn-mini" onclick="this.parentElement.remove()">✖</button></div>`).join("")}</div><button type="button" class="btn btn-soft" onclick="addBenefRowEdit()">➕ إضافة مستفيد</button>`;
   }else if(rec.type==="internal_transfer"){
     html+=`<div><label>المبلغ (د.ك)</label><input type="number" step="0.001" id="edit-amount" value="${safeNum(rec.amount)}"></div><div><label>من حساب</label><select id="edit-account">${accOpts}</select></div><div><label>إلى حساب</label><select id="edit-to-account">${toAccOpts}</select></div>`;
   }
@@ -74,7 +74,7 @@ function renderEditFields(rec){
   });
 }
 
-function addBenefRowEdit(){const row=document.createElement("div");row.className="benef-edit-row";row.style.cssText="display:grid;grid-template-columns:2fr 1fr auto;gap:4px";row.innerHTML=`<input type="text" class="edit-benef-name" placeholder="الاسم"><input type="number" class="edit-benef-egp" placeholder="ج.م" step="0.01"><button type="button" class="btn btn-danger action-btn-mini" onclick="this.parentElement.remove()">✖</button>`;$("edit-benefs-container")?.appendChild(row);}
+function addBenefRowEdit(){const row=document.createElement("div");row.className="benef-edit-row";row.style.cssText="display:grid;grid-template-columns:2fr 1fr auto;gap:4px";row.innerHTML=`<input type="text" class="edit-benef-name" placeholder="الاسم"><input type="number" class="edit-benef-egp" placeholder="ج.م" step="0.01"><select class="edit-benef-role"><option value="">مستفيد عادي</option><option value="debtor">مدين</option><option value="creditor">دائن</option><option value="sender">إثبات دين</option></select><button type="button" class="btn btn-danger action-btn-mini" onclick="this.parentElement.remove()">✖</button>`;$("edit-benefs-container")?.appendChild(row);}
 
 async function confirmEditTransaction(){
   if(!editingTransactionId)return closeEditModal();
@@ -96,10 +96,10 @@ async function confirmEditTransaction(){
       if(!Number.isFinite(egp)||egp<=0)return showToast("مبلغ الجنيه لازم يكون أكبر من صفر ⚠️");
       if(!name)return showToast("اكتب اسم المستفيد ⚠️");
       const old=(rec.beneficiaries||[]).find(b=>b.name===name);
-      benefs.push({name,egp,debtRole:old?.debtRole||""});
+      benefs.push({name,egp,debtRole:row.querySelector(".edit-benef-role")?.value||old?.debtRole||""});
     }
     if(!benefs.length)return showToast("أضف مستفيدًا واحدًا على الأقل");
-    const totalEgp=benefs.reduce((s,b)=>s+b.egp,0);
+    const totalEgp=benefs.filter(b=>b.debtRole!=="sender").reduce((s,b)=>s+b.egp,0);
     updates.exchangeRate=totalEgp>0?updates.totalKwd/totalEgp*1000:0;
     updates.beneficiaries=benefs.map(b=>({...b,shareKwd:totalEgp>0?b.egp/totalEgp*updates.totalKwd:0}));
   }else if(rec.type==="debt"){
@@ -131,7 +131,7 @@ async function confirmEditTransaction(){
         const isDebtor=b.debtRole==="debtor",isSender=b.debtRole==="sender";
         await mutateTransaction("put",{id:"tx_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),date:updates.date,time:rec.time||"00:00",type:"debt",
           person:b.name,amount:b.shareKwd,debtType:isSender?"non_cash":isDebtor?"lend":"repay",debtDirection:isDebtor?"creditor":"debtor",account:"outside",
-          viaTransfer:true,linkedTransferId:rec.id,notes:(isSender?"أمانة في ذمتي عبر حوالة — ":isDebtor?"دين عليه عبر حوالة — ":"سداد دين عبر حوالة — ")+b.egp.toLocaleString()+" ج.م"});
+          viaTransfer:true,linkedTransferId:rec.id,notes:(isSender?"إثبات دين عبر حوالة — ":isDebtor?"دين عليه عبر حوالة — ":"سداد دين عبر حوالة — ")+b.egp.toLocaleString()+" ج.م"});
       }
     }
     closeEditModal();showToast("تم حفظ التعديلات ✅");await generateReport(true);}catch(err){console.error(err);showToast("تعذر حفظ التعديلات");}
