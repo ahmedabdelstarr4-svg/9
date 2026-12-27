@@ -96,7 +96,7 @@ function showToast(msg,actionText=null,actionCallback=null){
 function readDateParts(prefix){const d=Number($(prefix+"-day")?.value),m=Number($(prefix+"-month")?.value),y=Number($(prefix+"-year")?.value);if(!(y>=2000&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31))return"";const chk=new Date(Date.UTC(y,m-1,d));return(chk.getUTCFullYear()!==y||chk.getUTCMonth()!==m-1||chk.getUTCDate()!==d)?"":formatStrictISO(y,m,d);}
 function writeDateParts(prefix,iso){if(!iso)return;const[y,m,d]=iso.split("-");if(!y||!m||!d)return;if($(prefix+"-day"))$(prefix+"-day").value=Number(d);if($(prefix+"-month"))$(prefix+"-month").value=Number(m);if($(prefix+"-year"))$(prefix+"-year").value=Number(y);}
 
-function populateAccountFilterSelect(){const sel=$("report-account-filter");if(!sel)return;const prev=sel.value;sel.innerHTML='<option value="all">كل الحسابات (شامل)</option>'+getAccounts().filter(a=>a.id!=="outside").map(a=>`<option value="${escapeHTML(a.id)}">${escapeHTML(a.icon||"")} ${escapeHTML(a.name)}</option>`).join("");if([...sel.options].some(o=>o.value===prev))sel.value=prev;}
+function populateAccountFilterSelect(){const sel=$("report-account-filter");if(!sel)return;const prev=sel.value;sel.innerHTML='<option value="all">كل الحسابات</option>'+getAccounts().filter(a=>a.id!=="outside").map(a=>`<option value="${escapeHTML(a.id)}">${escapeHTML(a.icon||"")} ${escapeHTML(a.name)}</option>`).join("");if([...sel.options].some(o=>o.value===prev))sel.value=prev;}
 
 async function setCurrentCycleRange(){
   try{
