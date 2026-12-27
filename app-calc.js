@@ -163,3 +163,14 @@ function calcAllBudgets(txs,cyc){if(!cyc)return{income:0,items:[]};const income=
 
 const budgetStatus=(max,spent)=>{const remaining=max-spent;const pct=max>0?(spent/max)*100:0;return{remaining,pct,level:pct>=100||remaining<0?"bad":pct>=80?"warning":"good"};};
 
+
+const isAhmedName=n=>/احمد/.test(String(n||"").replace(/[أإآ]/g,"ا").replace(/[ً-ٰٟ]/g,""));
+function egyptDataset(all){
+  const out=(all||[]).filter(x=>x.egypt);
+  (all||[]).filter(x=>x.type==="transfer").forEach(t=>{
+    (t.beneficiaries||[]).filter(b=>isAhmedName(b.name)).forEach(b=>{
+      out.push({id:"egsal_"+t.id,date:t.date,time:t.time||"00:00",type:"income",category:"حوالة أحمد",isSalaryBase:true,amount:toNum(b.shareKwd),egpAmount:toNum(b.egp),egypt:true,account:"cash_default",notes:"راتب الدورة المصرية"});
+    });
+  });
+  return out.sort((a,b)=>a.date.localeCompare(b.date));
+}
