@@ -242,7 +242,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     <div id="section-debt" class="stack hidden">
       <div><label>اسم الشخص / الجهة</label><div class="person-picker"><select id="debt-person-select"></select><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button></div><div class="field-note" id="debt-people-hint"></div></div>
       <div><label>المبلغ (د.ك)</label><input id="debt-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"></div>
-      <div><label>نوع الحركة</label><select id="debt-type" onchange="toggleNonCashSide()"><option value="borrow">📥 استلفت</option><option value="repay">💸 سددت</option><option value="lend">📤 سلّفت</option><option value="collect">💰 حصّلت</option><option value="non_cash">📌 إثبات دين — إثبات دين من غير كاش</option><option value="agreement">🤝 تسوية بالتراضي</option></select></div>
+      <div><label>نوع الحركة</label><select id="debt-type" onchange="toggleNonCashSide()"><option value="borrow">📥 استلفت</option><option value="repay">💸 سددت</option><option value="lend">📤 سلّفت</option><option value="collect">💰 حصّلت</option><option value="non_cash">📌 إثبات دين</option><option value="agreement">🤝 تسوية بالتراضي</option></select></div>
       <div id="debt-noncash-side-wrap" class="hidden">
         <label>موقف الالتزام</label>
         <select id="debt-noncash-side"><option value="debtor">دين عليّ</option><option value="creditor">دين ليّ</option></select>
