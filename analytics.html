@@ -199,6 +199,13 @@ async function initAnalytics(){
     tx.onsuccess=()=>res(tx.result);
     tx.onerror=()=>rej(tx.error);
   });
+  const egMode=localStorage.getItem("pf_country_mode")==="egypt";
+  if(egMode){
+    const isAhmed=n=>/احمد/.test(String(n||"").replace(/[أإآ]/g,"ا"));
+    const out=allTxs.filter(x=>x.egypt);
+    allTxs.filter(x=>x.type==="transfer").forEach(t=>{(t.beneficiaries||[]).filter(b=>isAhmed(b.name)).forEach(b=>out.push({id:"egsal_"+t.id,date:t.date,type:"income",category:"حوالة أحمد",isSalaryBase:true,amount:Number(b.shareKwd)||0,egpAmount:Number(b.egp)||0,egypt:true,account:"cash_default"}));});
+    allTxs=out;
+  }else allTxs=allTxs.filter(x=>!x.egypt);
   
   const cycles=getAllSalaryCycles(allTxs);
   const sel=$("cycle-select");
