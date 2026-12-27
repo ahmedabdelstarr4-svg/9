@@ -114,7 +114,7 @@ function addBeneficiary(){
   const ppl=getPeople(),div=document.createElement("div");
   div.className="beneficiary";
   div.style.cssText="display:flex;gap:4px;align-items:center;margin-top:4px;flex-wrap:wrap";
-  div.innerHTML=`<select class="beneficiary-name-select">${ppl.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><input type="number" min="1" step="1" inputmode="numeric" placeholder="المبلغ (ج.م)" class="beneficiary-amount"><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button><button type="button" class="btn btn-danger btn-del-beneficiary">✕</button><label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--amber-val);font-weight:700;width:100%">🤝 <select class="beneficiary-debt-role" style="width:auto;flex:1"><option value="">مستفيد عادي</option><option value="debtor">مدين — عليه، هيحاسبني بعدين</option><option value="creditor">دائن — ليه عندي، دي سداد من دينه</option></select></label>`;
+  div.innerHTML=`<select class="beneficiary-name-select">${ppl.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><input type="number" min="1" step="1" inputmode="numeric" placeholder="المبلغ (ج.م)" class="beneficiary-amount"><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button><button type="button" class="btn btn-danger btn-del-beneficiary">✕</button><label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--amber-val);font-weight:700;width:100%">🤝 <select class="beneficiary-debt-role" style="width:auto;flex:1"><option value="">مستفيد عادي</option><option value="debtor">مدين — عليه، هيحاسبني بعدين</option><option value="creditor">دائن — ليه عندي، دي سداد من دينه</option><option value="sender">أمانة — اداني الفلوس أوصلها، دين في ذمتي</option></select></label>`;
   el.appendChild(div);
   calculateExchange();
 }
@@ -164,7 +164,7 @@ async function saveTransaction(){
       if(!bs.length)return void toast("أضف مستفيدًا ومبلغًا واحدًا على الأقل.");
       const namesInTransfer=new Set();
       for(const b of bs){if(namesInTransfer.has(b.name))return void toast(`"${b.name}" مكرر — استخدم صفًا واحدًا لكل مستفيد ⚠️`);namesInTransfer.add(b.name);}
-      const totalEGP=bs.reduce((s,b)=>s+b.egp,0);
+      const totalEGP=bs.filter(b=>b.debtRole!=="sender").reduce((s,b)=>s+b.egp,0);
       Object.assign(tx,{totalKwd:amt,amount:amt,budgetId:"transfer",account:acc,exchangeRate:amt/totalEGP*1000,beneficiaries:bs.map(b=>({...b,shareKwd:b.egp/totalEGP*amt}))});
     }else if(inputTab==="debt"){
       const amt=toNum($("debt-amount").value),person=$("debt-person-select").value,debtType=$("debt-type").value;
@@ -213,10 +213,10 @@ async function saveTransaction(){
       const oldLinked=(await allTx()).filter(t=>t.linkedTransferId===tx.id);
       for(const t of oldLinked)await deleteTxById(t.id);
       for(const b of (tx.beneficiaries||[]).filter(b=>b.debtRole)){
-        const isDebtor=b.debtRole==="debtor";
+        const isDebtor=b.debtRole==="debtor",isSender=b.debtRole==="sender";
         await putTx({id:`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,date:tx.date,time:tx.time,type:"debt",
-          person:b.name,amount:b.shareKwd,debtType:isDebtor?"lend":"repay",debtDirection:isDebtor?"creditor":"debtor",account:"outside",
-          viaTransfer:true,linkedTransferId:tx.id,notes:(isDebtor?"دين عليه عبر حوالة — ":"سداد دين عبر حوالة — ")+b.egp.toLocaleString()+" ج.م"});
+          person:b.name,amount:b.shareKwd,debtType:isSender?"non_cash":isDebtor?"lend":"repay",debtDirection:isDebtor?"creditor":"debtor",account:"outside",
+          viaTransfer:true,linkedTransferId:tx.id,notes:(isSender?"أمانة في ذمتي عبر حوالة — ":isDebtor?"دين عليه عبر حوالة — ":"سداد دين عبر حوالة — ")+b.egp.toLocaleString()+" ج.م"});
       }
     }
     toast("تم حفظ المعاملة بنجاح ✅");
