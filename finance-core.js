@@ -5,12 +5,12 @@
   const toNum = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 
   const DEBT_TYPES = {
-    borrow:   { label: "استلفت من شخص (بقى عليّ دين)",        dir: "debtor",       cashImpact: 1 },
-    repay:    { label: "سددت دين عليّ",         dir: "debtor",       cashImpact: -1 },
-    lend:     { label: "سلّفت شخص (بقى لي عنده)",            dir: "creditor",     cashImpact: -1 },
-    collect:  { label: "حصّلت دين ليّ", dir: "creditor",     cashImpact: 1 },
-    non_cash: { label: "التزامات (دين)",                    dir: "configurable", cashImpact: 0 },
-    agreement:{ label: "تسوية بالتراضي (من غير دفع)",        dir: "configurable", cashImpact: 0 }
+    borrow:   { label: "استلفت",        dir: "debtor",       cashImpact: 1 },
+    repay:    { label: "سددت",         dir: "debtor",       cashImpact: -1 },
+    lend:     { label: "سلّفت",            dir: "creditor",     cashImpact: -1 },
+    collect:  { label: "حصّلت", dir: "creditor",     cashImpact: 1 },
+    non_cash: { label: "إثبات دين",                    dir: "configurable", cashImpact: 0 },
+    agreement:{ label: "تسوية بالتراضي",        dir: "configurable", cashImpact: 0 }
   };
 
   // تحويل أسماء أنواع الديون القديمة للصيغة الحالية
