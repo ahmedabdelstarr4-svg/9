@@ -19,7 +19,7 @@ function toggleNonCashSide(){
   const note=wrap?.querySelector(".field-note");
   if(note)note.textContent=dt==="agreement"
     ?"تسوية بالتراضي: الدين بيقل أو يتصفر من غير ما يتحرك كاش أو بنك، زي الإبراء أو الاتفاق على خصم."
-    :"التزامات (دين): يُثبت قيمة الدين فقط دون تغيير الكاش أو البنك ودون دخوله في الدخل.";
+    :"إثبات دين: يُثبت قيمة الدين فقط دون تغيير الكاش أو البنك ودون دخوله في الدخل.";
 }
 
 let db=null,inputTab="expense",editId=null,personCb=null,toastT=null,privacyHidden=false,lastSmsEnStore="";
