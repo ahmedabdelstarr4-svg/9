@@ -128,10 +128,10 @@ async function confirmEditTransaction(){
       const linked=(await allTransactions()).filter(t=>t.linkedTransferId===rec.id);
       for(const t of linked)await mutateTransaction("delete",t.id);
       for(const b of updates.beneficiaries.filter(b=>b.debtRole)){
-        const isDebtor=b.debtRole==="debtor";
+        const isDebtor=b.debtRole==="debtor",isSender=b.debtRole==="sender";
         await mutateTransaction("put",{id:"tx_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),date:updates.date,time:rec.time||"00:00",type:"debt",
-          person:b.name,amount:b.shareKwd,debtType:isDebtor?"lend":"repay",debtDirection:isDebtor?"creditor":"debtor",account:"outside",
-          viaTransfer:true,linkedTransferId:rec.id,notes:(isDebtor?"دين عليه عبر حوالة مصر — ":"سداد دين عبر حوالة مصر — ")+b.egp.toLocaleString()+" ج.م"});
+          person:b.name,amount:b.shareKwd,debtType:isSender?"non_cash":isDebtor?"lend":"repay",debtDirection:isDebtor?"creditor":"debtor",account:"outside",
+          viaTransfer:true,linkedTransferId:rec.id,notes:(isSender?"أمانة في ذمتي عبر حوالة — ":isDebtor?"دين عليه عبر حوالة — ":"سداد دين عبر حوالة — ")+b.egp.toLocaleString()+" ج.م"});
       }
     }
     closeEditModal();showToast("تم حفظ التعديلات ✅");await generateReport(true);}catch(err){console.error(err);showToast("تعذر حفظ التعديلات");}
