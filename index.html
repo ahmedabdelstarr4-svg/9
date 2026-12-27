@@ -113,7 +113,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     <span>النظام المالي الشخصي — الرئيسية</span>
   </div>
   <div class="header-actions">
-    <span class="pill" id="hdr-pill">الكويت · د.ك</span>
+    <button type="button" class="pill" id="hdr-pill" onclick="toggleCountryMode()" title="بدّل بين الكويت ومصر">الكويت · د.ك</button>
     <button type="button" class="theme-toggle-btn" onclick="switchMainView('backup')" title="الإعدادات" aria-label="الإعدادات">⚙️</button>
   </div>
 </header>
@@ -219,9 +219,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <button class="btn btn-muted" style="display:block;margin-top:4px;width:100%" type="button" onclick="cancelEdit()">إلغاء التعديل</button>
     </div>
     <div id="section-expense" class="stack">
-      <div><label>المبلغ (د.ك)</label><input id="expense-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"></div>
+      <label class="checkline"><input type="checkbox" id="expense-egypt" onchange="toggleEgyptExpense()"><span>🇪🇬 مصروف مصر (بالجنيه)</span></label>
+      <div><label id="expense-amount-label">المبلغ (د.ك)</label><input id="expense-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"></div>
       <div><label>التصنيف</label><select id="expense-category"></select><div class="field-note" id="expense-cat-hint"></div></div>
-      <div id="expense-budget-hint" class="field-note"></div>
+      <div id="expense-budget-hint" class="field-note"></div><div id="expense-egypt-hint" class="field-note"></div>
     </div>
     <div id="section-income" class="stack hidden">
       <div><label>المبلغ الوارد (د.ك)</label><input id="income-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"></div>
