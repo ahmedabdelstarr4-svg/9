@@ -114,7 +114,7 @@ async function setOldestTransactionRange(){try{const txs=sortByDate(await allTra
 
 function openDB(){if(db)return Promise.resolve(db);return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains(STORE_NAME)){e.target.result.createObjectStore(STORE_NAME,{keyPath:"id"}).createIndex("date","date",{unique:false});}};req.onsuccess=e=>{db=e.target.result;resolve(db);};req.onerror=e=>reject(e.target.error);});}
 
-async function allTransactions(){if(!db)await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(STORE_NAME,"readonly").objectStore(STORE_NAME).getAll();req.onsuccess=()=>{const list=req.result.map(x=>{if(x&&typeof x.date==="string"){const p=x.date.split("-");if(p.length===3&&p[0]&&p[1]&&p[2])x.date=formatStrictISO(p[0],p[1],p[2]);}return x;});resolve(sortByDate(list,"desc"));};req.onerror=()=>reject(req.error);});}
+async function allTransactions(){if(!db)await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(STORE_NAME,"readonly").objectStore(STORE_NAME).getAll();req.onsuccess=()=>{const list=req.result.map(x=>{if(x&&typeof x.date==="string"){const p=x.date.split("-");if(p.length===3&&p[0]&&p[1]&&p[2])x.date=formatStrictISO(p[0],p[1],p[2]);}return x;});const eg=localStorage.getItem("pf_country_mode")==="egypt";resolve(sortByDate(list.filter(x=>eg?(x.egypt||x.type==="transfer"):!x.egypt),"desc"));};req.onerror=()=>reject(req.error);});}
 
 function mutateTransaction(mode,payload){
   return openDB().then(()=>new Promise((resolve,reject)=>{
