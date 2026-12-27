@@ -99,7 +99,8 @@ function getAllCycles(txs){
 
 const currentCycle=txs=>{const c=getAllCycles(txs);return c.length?c[c.length-1]:null;};
 
-function getTargets(){try{const s=JSON.parse(localStorage.getItem(K_TARGET)||"null");if(s)return s}catch(e){}return{fixed:30,regular:30,personal:10,transfer:20,debt:0,savings:0};}
+const targetsKey=()=>localStorage.getItem("pf_country_mode")==="egypt"?K_TARGET+"_egypt":K_TARGET;
+function getTargets(){try{const s=JSON.parse(localStorage.getItem(targetsKey())||"null");if(s)return s}catch(e){}return{fixed:30,regular:30,personal:10,transfer:20,debt:0,savings:0};}
 
 function spentInCycle(txs,cyc,budgetId){return(txs||[]).filter(tx=>{if(!inPeriod(tx,cyc))return false;const b=getTxBudgetId(tx);return budgetId==="living"?["fixed","regular","personal"].includes(b):b===budgetId;}).reduce((s,tx)=>s+realAmt(tx),0);}
 function spentToday(txs,cyc,budgetId,today){return(txs||[]).filter(tx=>{if(!inPeriod(tx,cyc)||normIso(tx.date)!==today)return false;const b=getTxBudgetId(tx);return budgetId==="living"?["fixed","regular","personal"].includes(b):b===budgetId;}).reduce((s,tx)=>s+realAmt(tx),0);}
