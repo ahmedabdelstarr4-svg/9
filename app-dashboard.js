@@ -1,3 +1,4 @@
+const modeCycle=(data)=>currentCycle(data);
 const openDB=()=>db?Promise.resolve(db):new Promise((res,rej)=>{const req=indexedDB.open(DB_NAME,DB_VER);req.onupgradeneeded=e=>{const t=e.target.result;if(!t.objectStoreNames.contains(STORE))t.createObjectStore(STORE,{keyPath:"id"}).createIndex("date","date");};req.onsuccess=e=>{db=e.target.result;res(db)};req.onerror=e=>rej(e.target.error);});
 
 async function allTx(){if(!db)await openDB();return new Promise((res,rej)=>{const r=db.transaction(STORE,"readonly").objectStore(STORE).getAll();r.onsuccess=()=>res(r.result.map(e=>({...e,date:normIso(e?.date)||e.date})).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||"").localeCompare(a.time||"")||String(b.id).localeCompare(String(a.id))));r.onerror=()=>rej(r.error);});}
@@ -173,7 +174,7 @@ function renderObligationsStrip(obligationsInfo){
 
 async function renderDashBudget(txs){
   const el=$("dash-budget-summary");if(!el)return;
-  const data=txs||await allTx(),cyc=currentCycle(data);
+  const data=txs||await allTx(),cyc=modeCycle(data);
   if(!cyc){el.innerHTML='<span class="small">لا توجد بيانات كافية لعرض التوزيع.</span>';renderSegmentedBar([]);renderTodayCard(null);renderAlertStrip(null);renderObligationsStrip(null);return}
   const{items}=calcAllBudgets(data,cyc);
   renderSegmentedBar(items);
