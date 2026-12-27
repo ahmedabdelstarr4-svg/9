@@ -220,14 +220,14 @@ function renderDebtSummaryPanel(records,fromDate,toDate,beneficiaryVal,subtypeVa
   }).join("");
 
   panel.innerHTML=`
-    <div style="font-weight:900;color:var(--red-val);font-size:11.5px">📊 ملخص الديون والالتزامات</div>${subtypeWarn}
+    <details><summary style="font-weight:900;color:var(--red-val);font-size:11.5px;cursor:pointer">📊 ملخص الديون — دوس للتفاصيل</summary>${subtypeWarn}
     <div class="table-wrap" style="margin-top:4px"><table style="min-width:100%"><thead><tr><th>الطرف / الشخص</th><th class="amount">دين عليك</th><th class="amount">دين ليك</th><th class="amount">الصافي</th></tr></thead><tbody>${personRows||'<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:8px">لا توجد ديون</td></tr>'}</tbody></table></div>
     <div style="border-top:2px solid var(--red-val);padding-top:6px;margin-top:6px;display:flex;flex-direction:column;gap:4px">
       <div class="row-between"><span>📥 إجمالي الدين اللي عليك:</span><strong style="color:var(--red-val)">${money(stats.totalOwed)}${faded(stats.totalOwed,orig.totalOwed)}</strong></div>
       <div class="row-between"><span>📤 إجمالي الدين اللي ليك:</span><strong style="color:var(--green-val)">${money(stats.totalDue)}${faded(stats.totalDue,orig.totalDue)}</strong></div>
       ${stats.nonCashTotal>0?`<div class="row-between small"><span>📌 منها إثبات دين من غير كاش:</span><strong style="color:var(--amber-val)">${money(stats.nonCashTotal)}</strong></div>`:""}
       <div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:4px"><span>⚖️ <strong>صافي الحساب النهائي العام</strong>:</span><strong style="font-size:14px;color:${netColor}">${netLabel}${faded(net,orig.net)}</strong></div>
-    </div>
+    </div></details>
   `;
   panel.classList.remove("hidden");
 }
@@ -397,7 +397,7 @@ function renderAllSummaryDashboard(filteredTxs,accFilter="all",beneficiaryFilter
       <div class="row-between"><span>💵 الكاش:</span><strong>${money(bal.cash)}</strong></div>
       <div class="row-between"><span>🏦 البنك:</span><strong>${money(bal.bank)}</strong></div>
       <div class="row-between" style="border-top:1px dashed var(--border-neon);padding-top:4px"><span>💎 الإجمالي:</span><strong class="good">${money(bal.total)}</strong></div>
-    </div>
+    </div></details>
   `;
   panel.classList.remove("hidden");
 }
