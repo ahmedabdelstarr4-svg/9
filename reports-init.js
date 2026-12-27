@@ -31,3 +31,15 @@ window.addEventListener("DOMContentLoaded",async()=>{
     }
   }catch(e){console.warn("Restore failed:",e);}
 });
+
+async function showPersonMovements(name){
+  const typeSel=document.getElementById("report-type");
+  if(typeSel)typeSel.value="debt";
+  await onReportTypeChange();
+  const sub=document.getElementById("report-subtype");
+  if(sub)sub.value="all";
+  const ben=document.getElementById("beneficiary-select");
+  if(ben){if(![...ben.options].some(o=>o.value===name)){const o=document.createElement("option");o.value=name;o.textContent=name;ben.appendChild(o);}ben.value=name;}
+  if(typeof generateReport==="function")generateReport();
+  else if(typeof filterReportTable==="function")filterReportTable();
+}
