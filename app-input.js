@@ -125,6 +125,15 @@ function calculateExchange(){
   if(rateEl)rateEl.textContent=sumEGP>0&&total>0?`${(total/sumEGP*1000).toFixed(3)} د.ك / 1000 ج.م`:"0.000 د.ك / 1000 ج.م";
 }
 
+
+const K_EGYPT_CATS="pf_egypt_cats";
+const getEgyptCats=()=>{try{const a=JSON.parse(localStorage.getItem(K_EGYPT_CATS)||"null");if(Array.isArray(a)&&a.length)return a}catch(e){}return["أكل وشرب","مواصلات","زيارات وعزومات","هدايا","صيانة بيت","علاج","مصاريف عيال","أخرى"]};
+async function lastTransferRate(){const txs=await allTx();const t=txs.find(x=>x.type==="transfer"&&toNum(x.exchangeRate)>0);return t?toNum(t.exchangeRate):0}
+const K_COUNTRY="pf_country_mode";
+const countryMode=()=>localStorage.getItem(K_COUNTRY)==="egypt"?"egypt":"kuwait";
+function applyCountryMode(){const eg=countryMode()==="egypt";const pill=$("hdr-pill");if(pill)pill.textContent=eg?"مصر · ج.م":"الكويت · د.ك";const chk=$("expense-egypt");if(chk&&chk.checked!==eg){chk.checked=eg;toggleEgyptExpense();}}
+function toggleCountryMode(){localStorage.setItem(K_COUNTRY,countryMode()==="egypt"?"kuwait":"egypt");applyCountryMode();toast(countryMode()==="egypt"?"🇪🇬 البرنامج بقى في وضع مصر":"🇰🇼 البرنامج رجع وضع الكويت");}
+async function toggleEgyptExpense(){const on=$("expense-egypt")?.checked;$("expense-amount-label").textContent=on?"المبلغ (ج.م)":"المبلغ (د.ك)";if(on){fillSelect($("expense-category"),getEgyptCats().map(n=>({n})),"n","n",false);const r=await lastTransferRate();$("expense-egypt-hint").textContent=r?`هيتحسب بسعر آخر حوالة: ${r.toFixed(3)} د.ك لكل 1000 ج.م`:"⚠️ مفيش حوالة مسجلة قبل كده، سجل حوالة الأول عشان يبقى فيه سعر";}else{populateCategorySelects();$("expense-egypt-hint").textContent="";}}
 async function saveTransaction(){
   const btn=$("save-transaction");if(!btn||btn.disabled)return;
   try{
@@ -139,7 +148,8 @@ async function saveTransaction(){
       const amt=toNum($("expense-amount").value),cat=$("expense-category").value;
       if(amt<=0)return void toast("أدخل مبلغًا صحيحًا.");
       if(!cat)return void toast("اختر تصنيف المصروف.");
-      Object.assign(tx,{amount:amt,category:cat,budgetId:budgetIdForCat(cat),account:acc});
+      if($("expense-egypt")?.checked){const rate=await lastTransferRate();if(!rate)return void toast("سجل حوالة مصر الأول عشان يبقى فيه سعر تحويل ⚠️");Object.assign(tx,{amount:amt*rate/1000,egpAmount:amt,egyptRate:rate,egypt:true,category:cat,budgetId:"regular",account:acc});}
+      else Object.assign(tx,{amount:amt,category:cat,budgetId:budgetIdForCat(cat),account:acc});
     }else if(inputTab==="income"){
       const amt=toNum($("income-amount").value);
       if(amt<=0)return void toast("أدخل مبلغًا صحيحًا.");
@@ -263,7 +273,7 @@ async function executeReconciliation(){
   await refreshAllViews();updateReconcileCurrentBalance();
 }
 
-const backupPayload=txs=>({version:19,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets(),obligations:getObligations(),quickTemplates:getQuick(),usualTransfer:(()=>{try{return JSON.parse(localStorage.getItem(K_USUAL)||"[]")}catch(e){return[]}})(),storeMemory:getStoreMem()});
+const backupPayload=txs=>({version:19,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets(),obligations:getObligations(),quickTemplates:getQuick(),usualTransfer:(()=>{try{return JSON.parse(localStorage.getItem(K_USUAL)||"[]")}catch(e){return[]}})(),storeMemory:getStoreMem(),egyptCats:getEgyptCats()});
 
 async function downloadBackup(){
   try{
@@ -319,6 +329,7 @@ function restoreBackup(){
         if(Array.isArray(data.quickTemplates)){localStorage.setItem(K_QUICK,JSON.stringify(data.quickTemplates));renderQuickList();}
         if(Array.isArray(data.usualTransfer)){localStorage.setItem(K_USUAL,JSON.stringify(data.usualTransfer));renderUsualSettings();}
         if(data.storeMemory&&typeof data.storeMemory==="object")saveStoreMem(data.storeMemory);
+        if(Array.isArray(data.egyptCats))localStorage.setItem(K_EGYPT_CATS,JSON.stringify(data.egyptCats));
         toast("تمت الاستعادة ✅");await refreshAllViews();
       };
       tx.onerror=()=>toast("فشلت الاستعادة");
@@ -404,7 +415,7 @@ window.addEventListener("DOMContentLoaded",async()=>{
     if($("privacy-toggle-btn"))$("privacy-toggle-btn").textContent=privacyHidden?"🙈":"👁️";
     initDates();loadTargetPercentages();
     fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");
-    populateCategorySelects();populatePeopleSelects();populateAccountSelects();
+    populateCategorySelects();applyCountryMode();populatePeopleSelects();populateAccountSelects();
     renderPeopleList();renderCatsList();addBeneficiary();
     await openDB();await refreshAllViews();
     const params=new URLSearchParams(window.location.search);
