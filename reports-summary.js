@@ -6,7 +6,7 @@ async function onReportTypeChange(){
   }else if(typeVal==="income"){
     subSel.innerHTML='<option value="all">كل المصادر (شامل)</option>'+getIncomeCategories().map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
   }else if(typeVal==="debt"){
-    subSel.innerHTML='<option value="outstanding_owed">📌 ديون لسه عليّ (الباقي بس)</option><option value="outstanding_due">📌 ديون لسه ليّ (الباقي بس)</option><option value="all">الكل (شامل)</option>'+Object.keys(DEBT_TYPES).map(k=>`<option value="${k}">${DEBT_TYPES[k].label}</option>`).join("");
+    subSel.innerHTML='<option value="outstanding_owed">📌 لسه عليّ</option><option value="outstanding_due">📌 لسه ليّ</option><option value="all">كل حركات الديون</option>';
   }else if(typeVal==="internal_transfer"){subSel.innerHTML='<option value="all">كل التحويلات بين حساباتي</option>';subSel.disabled=true;}
   else if(typeVal==="transfer"){subSel.innerHTML='<option value="all">كل الحوالات</option>';subSel.disabled=true;}
   else{subSel.innerHTML='<option value="all">كل الأنواع الفرعية</option>';subSel.disabled=true;}
@@ -25,7 +25,7 @@ async function updateReportTargetOptions(){
     });
     const sel=$("beneficiary-select");if(!sel)return;
     const prev=sel.value,sorted=[...targets].filter(Boolean).sort((a,b)=>a.localeCompare(b,"ar"));
-    sel.innerHTML='<option value="all">الكل (بدون تقييد بطرف)</option>'+sorted.map(n=>`<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join("");
+    sel.innerHTML='<option value="all">كل الأطراف</option>'+sorted.map(n=>`<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join("");
     if(sorted.includes(prev))sel.value=prev;
   }catch(e){console.warn(e);}
 }
