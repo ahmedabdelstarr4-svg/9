@@ -73,21 +73,21 @@ th{background:rgba(255,255,255,.05);color:var(--ink);font-weight:900}
       <div class="panel" style="background:rgba(16,185,129,.08);border-color:var(--border-neon);color:var(--emerald-neon);font-size:11.5px;font-weight:700">فلتر التقارير</div>
       <div class="panel stack">
         <div class="grid2">
-          <div><label>1. التصنيف الرئيسي</label>
+          <div><label>التصنيف</label>
             <select id="report-type" onchange="onReportTypeChange()">
               <option value="expense">مصروفات</option>
               <option value="income">دخل</option>
-              <option value="debt">ديون والتزامات</option>
-              <option value="transfer">حوالات لمصر</option>
-              <option value="internal_transfer">تحويل بين حساباتي</option>
+              <option value="debt">الديون</option>
+              <option value="transfer">الحوالات</option>
+              <option value="internal_transfer">تحويل داخلي</option>
               <option value="all">كل المعاملات</option>
             </select>
           </div>
-          <div><label>2. النوع الفرعي</label><select id="report-subtype" onchange="updateReportTargetOptions()"></select></div>
+          <div><label>النوع</label><select id="report-subtype" onchange="updateReportTargetOptions()"></select></div>
         </div>
         <div class="grid2">
-          <div><label>3. الحساب</label><select id="report-account-filter"><option value="all">كل الحسابات (شامل)</option></select></div>
-          <div><label>4. الطرف / الشخص أو المستفيد</label><select id="beneficiary-select"><option value="all">الكل (بدون تقييد بطرف)</option></select></div>
+          <div><label>الحساب</label><select id="report-account-filter"><option value="all">كل الحسابات</option></select></div>
+          <div><label>4. الطرف / الشخص أو المستفيد</label><select id="beneficiary-select"><option value="all">كل الأطراف</option></select></div>
         </div>
         <div class="stack">
           <div class="row-between" style="margin-bottom:2px">
@@ -105,7 +105,7 @@ th{background:rgba(255,255,255,.05);color:var(--ink);font-weight:900}
         <div><label>🏷️ اسم التقرير</label><input id="report-custom-title" maxlength="60" placeholder="مثال: تقرير مصروفات الدورة"></div>
         <div><label>📝 ملاحظات التقرير (اختياري)</label><textarea id="report-notes" maxlength="500" rows="2" placeholder="ملاحظات تظهر في المستند..." style="resize:vertical;min-height:44px"></textarea></div>
       </div>
-      <button type="button" onclick="generateReport()" class="btn btn-dark">إنشاء التقرير 📄</button>
+      <button type="button" onclick="generateReport()" class="btn btn-dark">إنشاء التقرير</button>
     </section>
     <section id="report-section" class="stack hidden">
       <button type="button" onclick="backToFilters()" class="btn btn-soft no-print">⬅️ تعديل الفلتر</button>
@@ -176,7 +176,7 @@ th{background:rgba(255,255,255,.05);color:var(--ink);font-weight:900}
     <h3 style="margin:0;font-size:14px;color:var(--emerald-neon)">✏️ تعديل الحركة</h3>
     <div id="edit-fields-container" style="display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow-y:auto;padding:2px"></div>
     <div class="modal-actions">
-      <button type="button" class="btn btn-primary" onclick="confirmEditTransaction()">💾 حفظ التعديلات</button>
+      <button type="button" class="btn btn-primary" onclick="confirmEditTransaction()">💾 حفظ</button>
       <button type="button" class="btn btn-muted" onclick="closeEditModal()">إلغاء</button>
     </div>
   </div>
