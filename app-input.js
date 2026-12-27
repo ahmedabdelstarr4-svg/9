@@ -339,7 +339,7 @@ function restoreBackup(){
         if(Array.isArray(data.egyptCats))localStorage.setItem(K_EGYPT_CATS,JSON.stringify(data.egyptCats));
         toast("تمت الاستعادة ✅");await refreshAllViews();
       };
-      tx.onerror=()=>toast("فشلت الاستعادة");
+      tx.onerror=tx.onabort=()=>toast("فشلت الاستعادة — بياناتك الحالية زي ما هي، ما اتمسحش حاجة");
     }catch(e){toast("ملف غير صالح — ما اتمسحش أي بيانات")}
   };
   fr.readAsText(el.files[0]);
