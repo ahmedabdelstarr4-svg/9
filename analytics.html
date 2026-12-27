@@ -120,7 +120,7 @@ const CYCLE_DAYS=30;
 let db=null, allTxs=[];
 
 function $(e){return document.getElementById(e)}
-function money(e){return Number(e||0).toFixed(3)+" د.ك"}
+let egRate=0;function money(e){const v=Number(e||0);if(localStorage.getItem("pf_country_mode")==="egypt"&&egRate>0)return Math.round(v*1000/egRate).toLocaleString("en-US")+" ج.م ("+v.toFixed(3)+" د.ك)";return v.toFixed(3)+" د.ك"}
 function formatStrictISO(e,t,a){return`${String(e).padStart(4,"0")}-${String(t).padStart(2,"0")}-${String(a).padStart(2,"0")}`}
 function todayISO(){const e=new Date;return formatStrictISO(e.getFullYear(),e.getMonth()+1,e.getDate())}
 function fmtDate(e){if(!e)return"";const t=e.split("-");if(t.length<3)return e;return`${t[2]}/${t[1]}/${t[0]}`}
@@ -203,7 +203,7 @@ async function initAnalytics(){
   if(egMode){
     const isAhmed=n=>/احمد/.test(String(n||"").replace(/[أإآ]/g,"ا"));
     const out=allTxs.filter(x=>x.egypt);
-    allTxs.filter(x=>x.type==="transfer").forEach(t=>{(t.beneficiaries||[]).filter(b=>isAhmed(b.name)).forEach(b=>out.push({id:"egsal_"+t.id,date:t.date,type:"income",category:"حوالة أحمد",isSalaryBase:true,amount:Number(b.shareKwd)||0,egpAmount:Number(b.egp)||0,egypt:true,account:"cash_default"}));});
+    allTxs.filter(x=>x.type==="transfer").forEach(t=>{if((t.beneficiaries||[]).some(b=>isAhmed(b.name))&&Number(t.exchangeRate)>0)egRate=Number(t.exchangeRate);(t.beneficiaries||[]).filter(b=>isAhmed(b.name)).forEach(b=>out.push({id:"egsal_"+t.id,date:t.date,type:"income",category:"حوالة أحمد",isSalaryBase:true,amount:Number(b.shareKwd)||0,egpAmount:Number(b.egp)||0,egypt:true,account:"cash_default"}));});
     allTxs=out;
   }else allTxs=allTxs.filter(x=>!x.egypt);
   
