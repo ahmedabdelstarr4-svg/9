@@ -80,8 +80,7 @@ function getAccountById(id){if(!id)return{id:"unknown",name:"حساب غير م�
 function getIncomeCategories(){return["راتب أساسي","عمل إضافي","أرباح / عوائد","أخرى"];}
 function debtTypeLabel(type){const n=normalizeDebtTx({type:"debt",debtType:type});return n?n.meta.label:(type||"");}
 
-function initTheme(){applyTheme("light");localStorage.removeItem(THEME_KEY);}
-function applyTheme(){document.documentElement.setAttribute("data-theme","light");}
+function initTheme(){document.documentElement.setAttribute("data-theme","light");localStorage.removeItem(THEME_KEY);}
 
 function showToast(msg,actionText=null,actionCallback=null){
   const t=$("toast");if(!t)return;
