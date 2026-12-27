@@ -1,5 +1,7 @@
 async function refreshDashboard(txs){
-  const t=txs||await allTx();
+  const all=txs||await allTx();
+  const egMode=localStorage.getItem("pf_country_mode")==="egypt";
+  const t=egMode?egyptDataset(all):all.filter(x=>!x.egypt);
   const cyc=currentCycle(t);
   const inC=cyc?t.filter(x=>inPeriod(x,cyc)):[];
   const sum=f=>inC.filter(f).reduce((a,x)=>a+realAmt(x),0);
@@ -273,7 +275,7 @@ async function executeReconciliation(){
   await refreshAllViews();updateReconcileCurrentBalance();
 }
 
-const backupPayload=txs=>({version:19,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets(),obligations:getObligations(),quickTemplates:getQuick(),usualTransfer:(()=>{try{return JSON.parse(localStorage.getItem(K_USUAL)||"[]")}catch(e){return[]}})(),storeMemory:getStoreMem(),egyptCats:getEgyptCats()});
+const backupPayload=txs=>({version:19,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:getTargets(),obligations:(()=>{try{return JSON.parse(localStorage.getItem("pf_obligations")||"[]")}catch(e){return[]}})(),obligationsEgypt:(()=>{try{return JSON.parse(localStorage.getItem("pf_obligations_egypt")||"[]")}catch(e){return[]}})(),quickTemplates:getQuick(),usualTransfer:(()=>{try{return JSON.parse(localStorage.getItem(K_USUAL)||"[]")}catch(e){return[]}})(),storeMemory:getStoreMem(),egyptCats:getEgyptCats()});
 
 async function downloadBackup(){
   try{
@@ -325,7 +327,9 @@ function restoreBackup(){
         if(Array.isArray(data.people))savePeople(data.people);
         if(Array.isArray(data.expenseCategories))saveCats(data.expenseCategories);
         if(data.targetPercentages){localStorage.setItem(K_TARGET,JSON.stringify(data.targetPercentages));loadTargetPercentages()}
-        if(Array.isArray(data.obligations))saveObligations(data.obligations);
+        if(Array.isArray(data.obligations))localStorage.setItem("pf_obligations",JSON.stringify(data.obligations));
+        if(Array.isArray(data.obligationsEgypt))localStorage.setItem("pf_obligations_egypt",JSON.stringify(data.obligationsEgypt));
+        renderObligationsList();
         if(Array.isArray(data.quickTemplates)){localStorage.setItem(K_QUICK,JSON.stringify(data.quickTemplates));renderQuickList();}
         if(Array.isArray(data.usualTransfer)){localStorage.setItem(K_USUAL,JSON.stringify(data.usualTransfer));renderUsualSettings();}
         if(data.storeMemory&&typeof data.storeMemory==="object")saveStoreMem(data.storeMemory);
