@@ -128,11 +128,11 @@ function calculateExchange(){
 
 const K_EGYPT_CATS="pf_egypt_cats";
 const getEgyptCats=()=>{try{const a=JSON.parse(localStorage.getItem(K_EGYPT_CATS)||"null");if(Array.isArray(a)&&a.length)return a}catch(e){}return["أكل وشرب","مواصلات","زيارات وعزومات","هدايا","صيانة بيت","علاج","مصاريف عيال","أخرى"]};
-async function lastTransferRate(){const txs=await allTx();const t=txs.find(x=>x.type==="transfer"&&toNum(x.exchangeRate)>0);return t?toNum(t.exchangeRate):0}
+async function lastTransferRate(){const txs=await allTx();const t=txs.find(x=>x.type==="transfer"&&toNum(x.exchangeRate)>0);const r=t?toNum(t.exchangeRate):0;if(r)localStorage.setItem("pf_last_rate",r);return r}
 const K_COUNTRY="pf_country_mode";
 const countryMode=()=>localStorage.getItem(K_COUNTRY)==="egypt"?"egypt":"kuwait";
 function applyCountryMode(){const eg=countryMode()==="egypt";const pill=$("hdr-pill");if(pill)pill.textContent=eg?"مصر · ج.م":"الكويت · د.ك";const chk=$("expense-egypt");if(chk&&chk.checked!==eg){chk.checked=eg;toggleEgyptExpense();}}
-function toggleCountryMode(){localStorage.setItem(K_COUNTRY,countryMode()==="egypt"?"kuwait":"egypt");applyCountryMode();toast(countryMode()==="egypt"?"🇪🇬 البرنامج بقى في وضع مصر":"🇰🇼 البرنامج رجع وضع الكويت");}
+async function toggleCountryMode(){await lastTransferRate();localStorage.setItem(K_COUNTRY,countryMode()==="egypt"?"kuwait":"egypt");applyCountryMode();refreshAllViews();toast(countryMode()==="egypt"?"🇪🇬 البرنامج بقى في وضع مصر":"🇰🇼 البرنامج رجع وضع الكويت");}
 async function toggleEgyptExpense(){const on=$("expense-egypt")?.checked;$("expense-amount-label").textContent=on?"المبلغ (ج.م)":"المبلغ (د.ك)";if(on){fillSelect($("expense-category"),getEgyptCats().map(n=>({n})),"n","n",false);const r=await lastTransferRate();$("expense-egypt-hint").textContent=r?`هيتحسب بسعر آخر حوالة: ${r.toFixed(3)} د.ك لكل 1000 ج.م`:"⚠️ مفيش حوالة مسجلة قبل كده، سجل حوالة الأول عشان يبقى فيه سعر";}else{populateCategorySelects();$("expense-egypt-hint").textContent="";}}
 async function saveTransaction(){
   const btn=$("save-transaction");if(!btn||btn.disabled)return;
@@ -417,7 +417,7 @@ window.addEventListener("DOMContentLoaded",async()=>{
     fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");
     populateCategorySelects();applyCountryMode();populatePeopleSelects();populateAccountSelects();
     renderPeopleList();renderCatsList();addBeneficiary();
-    await openDB();await refreshAllViews();
+    await openDB();await lastTransferRate();await refreshAllViews();
     const params=new URLSearchParams(window.location.search);
     if(params.get("view")==="backup")switchMainView("backup");
     const editQ=params.get("edit")||localStorage.getItem(K_EDIT_TX);
