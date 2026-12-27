@@ -302,6 +302,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <div id="expense-cats-manage-list" class="persons-manage-list"><span class="small">لا توجد تصنيفات بعد.</span></div>
       </div>
     </div>
+    <div class="acc-item" id="acc-egypt-categories">
+      <div class="acc-header" onclick="toggleAccordion('acc-egypt-categories')"><span>🇪🇬 إدارة تصنيفات مصر</span><span class="acc-icon">▼</span></div>
+      <div class="acc-body stack">
+        <div class="person-picker"><input id="new-egypt-cat-name" placeholder="اسم تصنيف مصر الجديد..." maxlength="80"><button type="button" class="btn btn-primary btn-plus" onclick="addEgyptCategoryFromSettings()" title="إضافة">+</button></div>
+        <div id="egypt-cats-manage-list" class="persons-manage-list"></div>
+      </div>
+    </div>
     <div class="acc-item" id="acc-people">
       <div class="acc-header" onclick="toggleAccordion('acc-people')"><span>👥 قائمة الأسماء والجهات</span><span class="acc-icon">▼</span></div>
       <div class="acc-body stack">
