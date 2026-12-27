@@ -8,7 +8,7 @@ async function refreshDashboard(txs){
   const set=(id,v)=>{if($(id))$(id).textContent=money(v)};
   const liquid=getActualLiquidSavings(t).totalLiquid;
   set("sum-expenses",sum(x=>x.type==="expense"));
-  set("sum-transfers",sum(x=>x.type==="transfer"));
+  set("sum-transfers",egMode?sum(x=>x.type==="income"&&x.category==="حوالة أحمد"):sum(x=>x.type==="transfer"));
   set("sum-repaid",sum(x=>x.type==="debt"&&normalizeDebtTx(x)?.debtType==="repay"&&!x.viaTransfer));
   if($("dash-savings-inline"))$("dash-savings-inline").textContent=`الادخار: ${money(liquid)}`;
   if($("dash-spent-income"))$("dash-spent-income").textContent=`اتصرف ${money(sum(x=>x.type==="expense")+sum(x=>x.type==="transfer"))} / الدخل ${money(sum(x=>x.type==="income"))}`;
@@ -130,7 +130,7 @@ function calculateExchange(){
 
 const K_EGYPT_CATS="pf_egypt_cats";
 const getEgyptCats=()=>{try{const a=JSON.parse(localStorage.getItem(K_EGYPT_CATS)||"null");if(Array.isArray(a)&&a.length)return a}catch(e){}return["أكل وشرب","مواصلات","زيارات وعزومات","هدايا","صيانة بيت","علاج","مصاريف عيال","أخرى"]};
-async function lastTransferRate(){const txs=await allTx();const t=txs.find(x=>x.type==="transfer"&&toNum(x.exchangeRate)>0);const r=t?toNum(t.exchangeRate):0;if(r)localStorage.setItem("pf_last_rate",r);return r}
+async function lastTransferRate(){const txs=await allTx();const ahmed=txs.find(x=>x.type==="transfer"&&(x.beneficiaries||[]).some(b=>isAhmedName(b.name))&&toNum(x.exchangeRate)>0);const t=ahmed||txs.find(x=>x.type==="transfer"&&toNum(x.exchangeRate)>0);const r=t?toNum(t.exchangeRate):0;if(r)localStorage.setItem("pf_last_rate",r);return r}
 const K_COUNTRY="pf_country_mode";
 const countryMode=()=>localStorage.getItem(K_COUNTRY)==="egypt"?"egypt":"kuwait";
 function applyCountryMode(){const eg=countryMode()==="egypt";const pill=$("hdr-pill");if(pill)pill.textContent=eg?"مصر · ج.م":"الكويت · د.ك";const chk=$("expense-egypt");if(chk&&chk.checked!==eg){chk.checked=eg;toggleEgyptExpense();}}
@@ -250,6 +250,9 @@ function renderCyclesList(txs,s){
 
 function addPersonFromSettings(){const el=$("new-person-name"),name=el?.value.trim();if(!name)return;const arr=getPeople();if(arr.includes(name))return void toast("الاسم موجود بالفعل");arr.push(name);savePeople(arr);el.value="";toast("تمت الإضافة بنجاح");}
 async function deletePerson(name){const used=(await allTx()).some(t=>t.person===name||(t.beneficiaries||[]).some(b=>b.name===name));if(used&&!confirm(`"${name}" عنده معاملات محفوظة. سيتم حذفه من القائمة فقط. متابعة؟`))return;savePeople(getPeople().filter(x=>x!==name));toast("تم الحذف من القائمة");}
+function renderEgyptCatsList(){const el=$("egypt-cats-manage-list");if(!el)return;const cats=getEgyptCats();el.innerHTML=cats.length?cats.map(c=>`<div class="person-item"><span>${esc(c)}</span><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px;min-height:26px" onclick="deleteEgyptCategory('${esc(c)}')">حذف</button></div>`).join(""):`<span class="small">لا توجد تصنيفات مصر بعد.</span>`;}
+function addEgyptCategoryFromSettings(){const input=$("new-egypt-cat-name"),name=input?.value.trim();if(!name)return void toast("اكتب اسم التصنيف");const list=getEgyptCats();if(list.includes(name))return void toast("التصنيف موجود بالفعل");list.push(name);localStorage.setItem(K_EGYPT_CATS,JSON.stringify(list));input.value="";renderEgyptCatsList();toast("تمت إضافة تصنيف مصر ✅");}
+function deleteEgyptCategory(name){localStorage.setItem(K_EGYPT_CATS,JSON.stringify(getEgyptCats().filter(c=>c!==name)));renderEgyptCatsList();toast("تم حذف التصنيف");}
 function addExpenseCategoryFromSettings(){const input=$("new-expense-cat-name"),name=input?.value.trim(),budgetId=$("new-expense-cat-budget")?.value||"regular";if(!name)return void toast("اكتب اسم التصنيف");const list=getCats();if(list.some(c=>c.name===name))return void toast("التصنيف موجود بالفعل");list.push({name,budgetId});saveCats(list);input.value="";toast("تمت إضافة التصنيف ✅");}
 async function deleteCategory(name){const used=(await allTx()).some(t=>t.type==="expense"&&t.category===name);if(used&&!confirm(`"${name}" مستخدم في معاملات. سيتم حذفه من القائمة فقط. متابعة؟`))return;saveCats(getCats().filter(c=>c.name!==name));toast("تم حذف التصنيف");}
 
@@ -355,7 +358,7 @@ function switchMainView(view){
   $("nav-dashboard")?.classList.toggle("active",view==="dashboard");
   $("nav-backup")?.classList.toggle("active",view==="backup");
   if(view==="dashboard")refreshDashboard();
-  else{renderCatsList();renderPeopleList();renderObligationsList();renderQuickList();renderUsualSettings();loadTargetPercentages();renderTargetValuesPreview();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateReconcileSelect();}
+  else{renderCatsList();renderEgyptCatsList();renderPeopleList();renderObligationsList();renderQuickList();renderUsualSettings();loadTargetPercentages();renderTargetValuesPreview();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateReconcileSelect();}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 const toggleAccordion=id=>$(id)?.classList.toggle("open");
