@@ -11,8 +11,8 @@ async function exportReportExcel(){
   let headers=["التاريخ","البيان","الطرف","المبلغ (د.ك)"];
   const dataRows=[];
   if(typeVal==="expense"){
-    headers=["التاريخ","التصنيف","نوع المصروف","الحساب","المبلغ (د.ك)"];
-    records.forEach(r=>{const b=getExpenseCat(r);dataRows.push([clean(fmtDate(r.date)),clean(r.category),b==="fixed"?"ثابت":b==="personal"?"شخصية":"عادية",getAccountById(r.account).name,effectiveAmount(r,beneficiaryVal)]);});
+    const egExp=localStorage.getItem("pf_country_mode")==="egypt";headers=egExp?["التاريخ","التصنيف","نوع المصروف","الحساب","المبلغ (ج.م)","المبلغ (د.ك)"]:["التاريخ","التصنيف","نوع المصروف","الحساب","المبلغ (د.ك)"];
+    records.forEach(r=>{const b=getExpenseCat(r);const row=[clean(fmtDate(r.date)),clean(r.category),b==="fixed"?"ثابت":b==="personal"?"شخصية":"عادية",getAccountById(r.account).name];if(egExp)row.push(r.egpAmount||"");row.push(effectiveAmount(r,beneficiaryVal));dataRows.push(row);});
   }else if(typeVal==="income"){
     headers=["التاريخ","مصدر الدخل","الحساب","المبلغ (د.ك)"];
     records.forEach(r=>dataRows.push([clean(fmtDate(r.date)),clean(r.category),getAccountById(r.account).name,effectiveAmount(r,beneficiaryVal)]));
