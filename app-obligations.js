@@ -1,7 +1,8 @@
 
 const K_OBLIGATIONS="pf_obligations";
-const getObligations=()=>{try{const a=JSON.parse(localStorage.getItem(K_OBLIGATIONS)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
-const saveObligations=a=>{localStorage.setItem(K_OBLIGATIONS,JSON.stringify(a));renderObligationsList();};
+const obligationsKey=()=>localStorage.getItem("pf_country_mode")==="egypt"?"pf_obligations_egypt":K_OBLIGATIONS;
+const getObligations=()=>{try{const a=JSON.parse(localStorage.getItem(obligationsKey())||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}};
+const saveObligations=a=>{localStorage.setItem(obligationsKey(),JSON.stringify(a));renderObligationsList();};
 const OB_KINDS={transfer:{icon:"✈️",label:"حوالات مصر",subLabel:"المستفيد",cur:"ج.م"},debt:{icon:"🤝",label:"ديون",subLabel:"الشخص",cur:"د.ك"},expense:{icon:"🧾",label:"مصروفات",subLabel:"التصنيف",cur:"د.ك"}};
 function updateObligationForm(){
   const kind=$("ob-kind")?.value||"transfer",meta=OB_KINDS[kind];
@@ -39,7 +40,7 @@ function obligationMatch(txs,ob,cyc){
 }
 let obligationsState=null;
 function renderObligationsPanel(txs,items){
-  const obs=getObligations(),cyc=currentCycle(txs);
+  const obs=getObligations(),cyc=modeCycle(txs);
   obligationsState={obs,cyc,txs};
   const wealthEl=$("dash-total-wealth"),noteEl=$("wealth-obligations-note"),savEl=$("dash-savings-inline");
   const{totalLiquid}=getActualLiquidSavings(txs);
