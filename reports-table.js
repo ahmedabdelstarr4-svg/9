@@ -136,7 +136,7 @@ function renderReportTableRows(records){
     if(typeVal==="expense"){
       const bCat=getExpenseCat(x);
       const bLabel=bCat==="fixed"?'<span style="color:var(--amber-val);font-weight:bold">📌 ثابتة</span>':bCat==="personal"?'<span style="color:var(--sky-val);font-weight:bold">🛍️ شخصية</span>':'<span style="color:var(--ink-muted)">📊 عادية</span>';
-      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(x.category)}</strong><br><small>${escapeHTML(x.notes||"")}</small></td><td>${bLabel}</td><td><small>${escapeHTML(acc)}</small></td><td class="amount">${money(amt)}${x.egypt&&x.egpAmount?`<br><small style="color:var(--sky-val)">${moneyEGP(x.egpAmount)}</small>`:""}</td><td class="no-print">${act}</td></tr>`;
+      html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(x.category)}</strong><br><small>${escapeHTML(x.notes||"")}</small></td><td>${bLabel}</td><td><small>${escapeHTML(acc)}</small></td><td class="amount">${money(amt)}</td><td class="no-print">${act}</td></tr>`;
     }else if(typeVal==="internal_transfer"){
       const dirBadge=accFilter==="all"?"":(x.account===accFilter?' <small class="bad">(صادر)</small>':' <small class="good">(وارد)</small>');
       html+=`<tr><td>${fmtDate(x.date)}</td><td><strong>${escapeHTML(acc)}</strong>${x.account===accFilter?dirBadge:""}</td><td><strong>${escapeHTML(getAccountById(x.toAccount).name)}</strong>${x.toAccount===accFilter?dirBadge:""}</td><td class="amount">${money(amt)}</td><td class="no-print">${act}</td></tr>`;
@@ -161,7 +161,7 @@ function renderReportTableRows(records){
       }
     }else{
       const labels={expense:"مصروف",income:"دخل",debt:"دين",transfer:"حوالة خارجية",internal_transfer:"تحويل داخلي"};
-      let party=x.person||"—",amountCell=money(amt)+(x.egypt&&x.egpAmount?`<br><small style="color:var(--sky-val)">${moneyEGP(x.egpAmount)}</small>`:"");
+      let party=x.person||"—",amountCell=money(amt);
       if(x.type==="transfer"){
         const br=getTransferBeneficiaryBreakdown(x,beneficiaryVal);
         if(beneficiaryVal!=="all"&&br.matched.length){
