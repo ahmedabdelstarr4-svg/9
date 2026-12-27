@@ -215,7 +215,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <select id="tx-account"></select>
     </div>
     <div id="edit-banner" class="hint hidden">
-      أنت تعدّل معاملة محفوظة. احفظ التعديلات لتحديث السجل.
+      أنت تعدّل معاملة محفوظة. احفظ لتحديث السجل.
       <button class="btn btn-muted" style="display:block;margin-top:4px;width:100%" type="button" onclick="cancelEdit()">إلغاء التعديل</button>
     </div>
     <div id="section-expense" class="stack">
@@ -242,7 +242,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     <div id="section-debt" class="stack hidden">
       <div><label>اسم الشخص / الجهة</label><div class="person-picker"><select id="debt-person-select"></select><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button></div><div class="field-note" id="debt-people-hint"></div></div>
       <div><label>المبلغ (د.ك)</label><input id="debt-amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000"></div>
-      <div><label>نوع الحركة</label><select id="debt-type" onchange="toggleNonCashSide()"><option value="borrow">📥 استلفت من شخص (بقى عليّ دين)</option><option value="repay">💸 سددت دين عليّ</option><option value="lend">📤 سلّفت شخص (بقى لي عنده)</option><option value="collect">💰 حصّلت دين ليّ</option><option value="non_cash">📌 التزامات (دين) — إثبات دين من غير كاش</option><option value="agreement">🤝 تسوية بالتراضي (من غير دفع)</option></select></div>
+      <div><label>نوع الحركة</label><select id="debt-type" onchange="toggleNonCashSide()"><option value="borrow">📥 استلفت من شخص (بقى عليّ دين)</option><option value="repay">💸 سددت ديون</option><option value="lend">📤 سلّفت شخص (بقى لي عنده)</option><option value="collect">💰 حصّلت ديون ليّ</option><option value="non_cash">📌 التزامات (دين) — إثبات دين من غير كاش</option><option value="agreement">🤝 تسوية بالتراضي (من غير دفع)</option></select></div>
       <div id="debt-noncash-side-wrap" class="hidden">
         <label>موقف الالتزام</label>
         <select id="debt-noncash-side"><option value="debtor">دين عليّ</option><option value="creditor">دين ليّ</option></select>
@@ -256,7 +256,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <div class="field-note">مثال: سحبت من البنك وحطيت في جيبك، أو أودعت كاش في البنك. لا تؤثر على إجمالي ثروتك.</div>
     </div>
     <div><label for="tx-notes">ملاحظات</label><textarea id="tx-notes" rows="2" placeholder="ملاحظات سريعة..." maxlength="500"></textarea></div>
-    <button type="button" id="save-transaction" class="btn btn-primary" onclick="saveTransaction()">حفظ المعاملة 💾</button>
+    <button type="button" id="save-transaction" class="btn btn-primary" onclick="saveTransaction()">حفظ 💾</button>
   </div>
 </div>
 
@@ -270,7 +270,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <div><label>اختر الحساب للتسوية</label><select id="reconcile-account-select" onchange="updateReconcileCurrentBalance()"></select></div>
         <div class="row-between"><span>الرصيد الحالي بالحاسبة:</span><strong id="reconcile-system-val">0.000 د.ك</strong></div>
         <div><label>الرصيد الفعلي الواقعي (د.ك)</label><input id="reconcile-actual-val" type="number" step="0.001" inputmode="decimal" placeholder="0.000"></div>
-        <button type="button" class="btn btn-primary" onclick="executeReconciliation()" style="padding:6px">تنفيذ التسوية ⚖️</button>
+        <button type="button" class="btn btn-primary" onclick="executeReconciliation()" style="padding:6px">تسوية ⚖️</button>
       </div>
     </div>
     <div class="acc-item" id="acc-targets">
@@ -284,8 +284,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <div><label style="font-size:10.5px">المشتريات الشخصية والنثريات (%)</label><input id="target-personal-pct" type="number" min="0" max="100" placeholder="مثال: 10" oninput="renderTargetValuesPreview()"><small class="small target-value-hint" data-target-hint="personal" style="display:block;margin-top:2px;color:var(--green-val);font-weight:700"></small></div>
         <div style="font-size:11px;font-weight:900;color:var(--emerald-neon);margin-top:4px;border-top:1px dashed var(--border-subtle);padding-top:4px">✈️ باقي الصناديق الأساسية:</div>
         <div class="grid2">
-          <div><label style="font-size:10.5px">التحويلات الخارجية (%)</label><input id="target-transfer-pct" type="number" min="0" max="100" placeholder="مثال: 20" oninput="renderTargetValuesPreview()"><small class="small target-value-hint" data-target-hint="transfer" style="display:block;margin-top:2px;color:var(--green-val);font-weight:700"></small></div>
-          <div><label style="font-size:10.5px">الديون والسلف (%) 🤝</label><input id="target-debt-pct" type="number" min="0" max="100" placeholder="مثال: 10" oninput="renderTargetValuesPreview()"><small class="small target-value-hint" data-target-hint="debt" style="display:block;margin-top:2px;color:var(--green-val);font-weight:700"></small></div>
+          <div><label style="font-size:10.5px">الحوالات (%)</label><input id="target-transfer-pct" type="number" min="0" max="100" placeholder="مثال: 20" oninput="renderTargetValuesPreview()"><small class="small target-value-hint" data-target-hint="transfer" style="display:block;margin-top:2px;color:var(--green-val);font-weight:700"></small></div>
+          <div><label style="font-size:10.5px">الديون (%) 🤝</label><input id="target-debt-pct" type="number" min="0" max="100" placeholder="مثال: 10" oninput="renderTargetValuesPreview()"><small class="small target-value-hint" data-target-hint="debt" style="display:block;margin-top:2px;color:var(--green-val);font-weight:700"></small></div>
         </div>
         <div><label style="font-size:10.5px">الادخار المستهدف (ضمن الديون والادخار) (%) 🎯</label><input id="target-savings-pct" type="number" min="0" max="100" placeholder="مثال: 10" oninput="renderTargetValuesPreview()"><small class="small target-value-hint" data-target-hint="savings" style="display:block;margin-top:2px;color:var(--green-val);font-weight:700"></small></div>
         <div id="target-values-summary" class="panel stack" style="background:rgba(16,185,129,.08);border-color:var(--border-neon);font-size:10.5px;gap:3px"></div>
@@ -325,7 +325,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <div class="field-note">قوالبك الثابتة: تدوس عليها من زرار «سريع» فتتسجل أو تتملى على طول.</div>
         <div class="grid2">
           <div><label style="font-size:10.5px">اسم القالب</label><input id="q-name" placeholder="مثال: سجاير / حوالة البيت"></div>
-          <div><label style="font-size:10.5px">نوعه</label><select id="q-kind" onchange="updateQuickForm()"><option value="expense">🧾 مصروف</option><option value="transfer">✈️ حوالة مصر</option></select></div>
+          <div><label style="font-size:10.5px">نوعه</label><select id="q-kind" onchange="updateQuickForm()"><option value="expense">🧾 مصروف</option><option value="transfer">✈️ حوالة</option></select></div>
         </div>
         <div class="grid2">
           <div><label style="font-size:10.5px" id="q-sub-label">التصنيف</label><input id="q-sub" list="q-sub-list" placeholder="التصنيف"><datalist id="q-sub-list"></datalist></div>
@@ -338,7 +338,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
           <div class="field-note">مستفيدينك الثابتين ومبالغهم، وزرار «الطبيعي» في نموذج الحوالة يملاهم مرة واحدة.</div>
           <div id="usual-list" class="stack" style="gap:4px"></div>
           <div style="display:flex;gap:4px">
-            <button type="button" class="btn btn-soft" style="flex:1;padding:6px" onclick="addUsualRow()">+ مستفيد</button>
+            <button type="button" class="btn btn-soft" style="flex:1;padding:6px" onclick="addUsualRow()">+ إضافة مستفيد</button>
             <button type="button" class="btn btn-primary" style="flex:1;padding:6px" onclick="saveUsualFromSettings()">حفظ الطبيعي</button>
           </div>
         </div>
@@ -353,7 +353,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
           <div><label style="font-size:10.5px" id="ob-amount-label">المبلغ الثابت (ج.م)</label><input id="ob-amount" type="number" step="0.001" min="0" placeholder="0.000"></div>
         </div>
         <div class="grid2">
-          <div><label style="font-size:10.5px">التصنيف الرئيسي</label><select id="ob-kind" onchange="updateObligationForm()"><option value="transfer">✈️ حوالات مصر</option><option value="debt">🤝 ديون</option><option value="expense">🧾 مصروفات</option></select></div>
+          <div><label style="font-size:10.5px">التصنيف</label><select id="ob-kind" onchange="updateObligationForm()"><option value="transfer">✈️ الحوالات</option><option value="debt">🤝 ديون</option><option value="expense">🧾 مصروفات</option></select></div>
           <div><label style="font-size:10.5px" id="ob-sub-label">المستفيد</label><input id="ob-sub" list="ob-sub-list" placeholder="اسم المستفيد"><datalist id="ob-sub-list"></datalist></div>
         </div>
         <button type="button" class="btn btn-primary" onclick="addObligation()" style="padding:6px">إضافة التزام 📌</button>
