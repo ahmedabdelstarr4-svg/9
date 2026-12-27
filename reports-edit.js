@@ -155,6 +155,12 @@ async function confirmDebtAction(){
   const amount=Number($("debt-action-amount").value);
   if(!Number.isFinite(amount)||amount<=0)return showToast("اكتب مبلغ صحيح أكبر من صفر ⚠️");
   const{person,kind,dir}=debtActionState;
+  if(kind==="agreement"){
+    const bal=(await allTransactions()).filter(t=>t.type==="debt"&&t.person===person)
+      .reduce((s,t)=>{const i=debtImpact(t);return s+i.owed-i.due},0);
+    const available=dir==="creditor"?-bal:bal;
+    if(amount>available+0.0005&&!confirm(`اللي ${dir==="creditor"?"ليك عنده":"عليك له"} ${money(Math.max(available,0))} بس، والتسوية بـ${money(amount)} هتقلب الرصيد الناحية التانية. متأكد؟`))return;
+  }
   const now=new Date();
   const tx={id:"tx_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),date:todayISO(),
     time:String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),
