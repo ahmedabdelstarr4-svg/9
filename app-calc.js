@@ -29,7 +29,7 @@ const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const toast=(msg,dur=4000)=>{const t=$("toast");if(!t)return;t.textContent=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",dur)};
 const toNum=v=>{const n=Number(v);return Number.isFinite(n)?n:0;};
 const pad2=n=>String(n).padStart(2,"0");
-const money=v=>{const eg=localStorage.getItem("pf_country_mode")==="egypt",rate=toNum(localStorage.getItem("pf_last_rate"));if(privacyHidden)return eg?"•••••• ج.م":"•••••• د.ك";if(eg&&rate>0)return Math.round(toNum(v)/rate*1000).toLocaleString("en-US")+" ج.م<br><small style=\"opacity:.65;font-size:.72em\">"+toNum(v).toFixed(3)+" د.ك</small>";return toNum(v).toFixed(3)+" د.ك";};
+const money=v=>{const eg=localStorage.getItem("pf_country_mode")==="egypt",rate=toNum(localStorage.getItem("pf_last_rate"));if(privacyHidden)return eg?"•••••• ج.م":"•••••• د.ك";if(eg&&rate>0)return Math.round(toNum(v)/rate*1000).toLocaleString("en-US")+" ج.م ("+toNum(v).toFixed(3)+" د.ك)";return toNum(v).toFixed(3)+" د.ك";};
 
 const getStoreMem=()=>{try{return JSON.parse(localStorage.getItem(K_STORE_MEM)||"{}")}catch(e){return{}}};
 const saveStoreMem=m=>{try{localStorage.setItem(K_STORE_MEM,JSON.stringify(m))}catch(e){}};
