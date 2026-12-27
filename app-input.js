@@ -474,12 +474,40 @@ async function renamePerson(oldName){
   toast("اتعدل الاسم واتحدث "+n+" حركة ✅");refreshAllViews();
 }
 
-// لوحة حاسبة للمبلغ
-(function(){const pad=document.getElementById("calc-pad");if(!pad)return;let expr="";
-const keys=["7","8","9","+","4","5","6","-","1","2","3","×","0",".","⌫","="];
-pad.innerHTML=keys.map(k=>`<button type="button" class="btn btn-soft" style="font-size:16px;padding:10px">${k}</button>`).join("");
-pad.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.textContent;const inp=document.getElementById("expense-amount");
-if(k==="⌫"){expr=expr.slice(0,-1)}
-else if(k==="="){try{const v=Function("return ("+expr.replace(/×/g,"*")+")")();if(isFinite(v)){inp.value=Number(v.toFixed(3));expr=String(v)}}catch(e){}}
-else expr+=k;
-if(k!=="="&&/^[0-9.]+$/.test(expr))inp.value=expr;});})();
+
+// واجهة إدخال على نمط Money Manager: لوحة أرقام وشبكة تصنيفات من تحت
+let mmExpr="";
+function closeMmSheet(){document.getElementById("mm-sheet").style.display="none"}
+function openAmountSheet(){
+  const sheet=document.getElementById("mm-sheet"),body=document.getElementById("mm-sheet-body");
+  document.getElementById("mm-sheet-title").textContent="المبلغ";
+  const keys=["1","2","3","⌫","4","5","6","-","7","8","9","🧮","","0",".","تم"];
+  body.innerHTML='<div style="display:grid;grid-template-columns:repeat(4,1fr)">'+keys.map(k=>{
+    const done=k==="تم";
+    return `<button type="button" data-k="${k}" style="padding:20px 0;font-size:22px;border:1px solid #eee;background:${done?"#f04438":"#fff"};color:${done?"#fff":"#111"};font-weight:${done?"900":"400"}">${k}</button>`;
+  }).join("")+'</div>';
+  body.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k,inp=document.getElementById("expense-amount");
+    if(k==="تم"){try{const v=Function("return ("+(mmExpr||"0")+")")();if(isFinite(v))inp.value=Number(v.toFixed(3))}catch(e){}closeMmSheet();return}
+    if(k==="⌫")mmExpr=mmExpr.slice(0,-1);
+    else if(k==="🧮"){try{const v=Function("return ("+(mmExpr||"0")+")")();if(isFinite(v)){inp.value=Number(v.toFixed(3));mmExpr=String(v)}}catch(e){}return}
+    else if(k)mmExpr+=k;
+    if(/^[0-9.]+$/.test(mmExpr))inp.value=mmExpr;
+  });
+  sheet.style.display="block";
+}
+function openCatSheet(){
+  const sheet=document.getElementById("mm-sheet"),body=document.getElementById("mm-sheet-body");
+  document.getElementById("mm-sheet-title").textContent="التصنيف";
+  const cats=getCats();
+  body.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr)">'+cats.map(c=>
+    `<button type="button" data-cat="${c.name.replace(/"/g,"")}" style="padding:22px 4px;font-size:15px;border:1px solid #eee;background:#fff;color:#111">${c.name}</button>`).join("")+'</div>';
+  body.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    document.getElementById("expense-category").value=b.dataset.cat;
+    document.getElementById("expense-cat-btn").textContent=b.dataset.cat;
+    if(typeof updateExpenseBudgetHint==="function")updateExpenseBudgetHint();
+    closeMmSheet();
+  });
+  sheet.style.display="block";
+}
+document.getElementById("expense-amount")?.addEventListener("click",e=>{e.preventDefault();mmExpr=e.target.value||"";openAmountSheet()});
