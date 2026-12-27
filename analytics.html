@@ -58,7 +58,7 @@ body{padding-bottom:76px}
 <div class="app">
   <header class="header">
     <div class="header-brand"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span>النظام المالي الشخصي — التحليل</span></div>
-    <div class="header-actions"><span class="pill">الكويت · د.ك</span><button type="button" class="theme-toggle-btn" onclick="window.location.href='index.html?view=backup'" title="الإعدادات" aria-label="الإعدادات">⚙️</button></div>
+    <div class="header-actions"><span class="pill" id="hdr-pill">الكويت · د.ك</span><button type="button" class="theme-toggle-btn" onclick="window.location.href='index.html?view=backup'" title="الإعدادات" aria-label="الإعدادات">⚙️</button></div>
   </header>
 
   <main class="content">
@@ -413,5 +413,5 @@ async function askGemini(){
 }
 window.addEventListener("DOMContentLoaded",()=>{initAnalytics();if(localStorage.getItem(GEMINI_KEY_STORE))$("gemini-key").placeholder="المفتاح محفوظ على جهازك ✓";});
 </script>
-</body>
+<script>try{if(localStorage.getItem("pf_country_mode")==="egypt")document.getElementById("hdr-pill").textContent="مصر · ج.م";}catch(e){}</script></body>
 </html>
