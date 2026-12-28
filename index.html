@@ -972,7 +972,7 @@ async function applyBankSms(){const raw=($("bank-sms-input")?.value||"").trim();
 
 function amountInputForTab(){return $({expense:"expense-amount",income:"income-amount",internal_transfer:"int-amount",transfer:"total-kwd",debt:"debt-amount"}[inputTab]);}
 function syncAmountDisplays(){
-  [["expense-amount","mm-expense-display"],["income-amount","mm-income-display"],["int-amount","mm-int-display"],["total-kwd","mm-transfer-display"],["debt-amount","mm-debt-display"]].forEach(([inpId,dispId])=>{const v=toNum($(inpId)?.value);if($(dispId))$(dispId).textContent=v>0?v.toFixed(3):"0.000";});
+  [["expense-amount","mm-expense-display"],["income-amount","mm-income-display"],["int-amount","mm-int-display"],["total-kwd","mm-transfer-display"],["debt-amount","mm-debt-display"]].forEach(([inpId,dispId])=>{const v=toNum($(inpId)?.value);if($(dispId))$(dispId).textContent=v>0?String(Number(v.toFixed(3))):"0";});
 }
 
 /* تقييم رياضي صحيح يحترم أولوية الضرب والقسمة */
@@ -1081,7 +1081,7 @@ function renderCalcSheet(){
     <button type="button" class="calc-key done" data-k="DONE">تم</button>
     <button type="button" class="calc-key" data-k="0">0</button>
     <button type="button" class="calc-key" data-k=".">.</button>
-    <button type="button" class="calc-key side" data-k="OPS">🧮</button>
+    <button type="button" class="calc-key side" data-k="OPS" title="آلة حاسبة">＋－×÷</button>
   </div>`;
   $("calc-body").querySelectorAll("[data-k]").forEach(btn=>{
     btn.onclick=()=>{
@@ -1107,7 +1107,7 @@ function closeCalcSheet(apply){
   calcState=null;calcOpsVisible=false;
   $("calc-backdrop")?.classList.add("hidden");
 }
-function onCalcBackdropClick(e){if(e.target===$("calc-backdrop"))closeCalcSheet(false);}
+function onCalcBackdropClick(e){if(e.target===$("calc-backdrop"))closeCalcSheet(true);}
 
 function switchInputTab(type,opts={}){
   closeCalcSheet(false);
