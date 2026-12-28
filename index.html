@@ -322,7 +322,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       </div>
       <div class="mm-row active-field expense" id="mm-row-amount" onclick="openCalcSheet('expense-amount','Amount')">
         <span class="mm-row-lbl" id="expense-amount-label">المبلغ (د.ك)</span>
-        <span class="mm-row-val mm-amount-val expense" id="mm-expense-display">0.000</span>
+        <span class="mm-row-val mm-amount-val expense" id="mm-expense-display">0</span>
         <input id="expense-amount" type="number" min="0.001" step="0.001" style="display:none">
       </div>
       <div style="padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #e2e8f0">
@@ -336,7 +336,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     <div id="section-income" class="hidden">
       <div class="mm-row active-field income" onclick="openCalcSheet('income-amount','Amount')">
         <span class="mm-row-lbl">المبلغ (د.ك)</span>
-        <span class="mm-row-val mm-amount-val income" id="mm-income-display">0.000</span>
+        <span class="mm-row-val mm-amount-val income" id="mm-income-display">0</span>
         <input id="income-amount" type="number" min="0.001" step="0.001" style="display:none">
       </div>
       <div class="mm-row" onclick="openPickerSheet('income-category','المصدر',document.getElementById('income-category-btn'))">
@@ -365,7 +365,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       </div>
       <div class="mm-row active-field internal_transfer" onclick="openCalcSheet('int-amount','Amount')">
         <span class="mm-row-lbl">المبلغ (د.ك)</span>
-        <span class="mm-row-val mm-amount-val internal_transfer" id="mm-int-display">0.000</span>
+        <span class="mm-row-val mm-amount-val internal_transfer" id="mm-int-display">0</span>
         <input id="int-amount" type="number" min="0.001" step="0.001" style="display:none">
       </div>
     </div>
@@ -374,7 +374,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <button type="button" class="btn btn-primary" style="padding:6px" onclick="applyUsualTransfer()">⚡ الطبيعي</button>
       <div class="mm-row active-field transfer" style="padding:8px 4px" onclick="openCalcSheet('total-kwd','Amount')">
         <span class="mm-row-lbl">إجمالي (د.ك)</span>
-        <span class="mm-row-val mm-amount-val transfer" id="mm-transfer-display">0.000</span>
+        <span class="mm-row-val mm-amount-val transfer" id="mm-transfer-display">0</span>
         <input id="total-kwd" type="number" min="0.001" step="0.001" style="display:none">
       </div>
       <div>
@@ -389,7 +389,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <div><label>اسم الشخص / الجهة</label><div class="person-picker"><select id="debt-person-select"></select><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button></div><div class="field-note" id="debt-people-hint"></div></div>
       <div class="mm-row active-field debt" style="padding:8px 4px" onclick="openCalcSheet('debt-amount','Amount')">
         <span class="mm-row-lbl">المبلغ (د.ك)</span>
-        <span class="mm-row-val mm-amount-val debt" id="mm-debt-display">0.000</span>
+        <span class="mm-row-val mm-amount-val debt" id="mm-debt-display">0</span>
         <input id="debt-amount" type="number" min="0.001" step="0.001" style="display:none">
       </div>
       <div>
@@ -1250,7 +1250,7 @@ function addBeneficiary(){
 function calculateExchange(){
   const total=toNum($("total-kwd")?.value);let sumEGP=0;
   document.querySelectorAll(".beneficiary").forEach(el=>{const n=el.querySelector(".beneficiary-name-select")?.value,role=el.querySelector(".beneficiary-debt-role")?.value||"",v=toNum(el.querySelector(".beneficiary-amount")?.value);if(n&&v>0&&role!=="sender")sumEGP+=v;});
-  const rateEl=$("exchange-rate-display");if(rateEl)rateEl.textContent=sumEGP>0&&total>0?`${(total/sumEGP*1000).toFixed(3)} د.ك / 1000 ج.م`:"0.000 د.ك / 1000 ج.م";
+  const rateEl=$("exchange-rate-display");if(rateEl)rateEl.textContent=sumEGP>0&&total>0?`${(total/sumEGP*1000).toFixed(3)} د.ك / 1000 ج.م`:"0 د.ك / 1000 ج.م";
 }
 
 const K_EGYPT_CATS="pf_egypt_cats";
@@ -1282,7 +1282,7 @@ async function saveTransaction(continueAfter=false){
       const totalEGP=bs.filter(b=>b.debtRole!=="sender").reduce((s,b)=>s+b.egp,0);if(!(totalEGP>0))return void toast("أضف مستفيدًا واحدًا على الأقل غير «إثبات دين» ⚠️");
       Object.assign(tx,{
         totalKwd:amt,amount:amt,budgetId:"transfer",account:acc,exchangeRate:amt/totalEGP*1000,
-        beneficiaries:bs.map(b=>({...b,shareKwd:b.debtRole==="sender"?0:(b.egp/totalEGP*amt)}))
+        beneficiaries:bs.map(b=>({...b,shareKwd:b.egp/totalEGP*amt}))
       });
     }else if(inputTab==="debt"){
       const amt=toNum($("debt-amount").value),person=$("debt-person-select").value,debtType=$("debt-type").value;if(!person)return void toast("حدد الشخص.");if(amt<=0)return void toast("أدخل مبلغًا صحيحًا.");
