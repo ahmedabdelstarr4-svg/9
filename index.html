@@ -107,10 +107,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .calc-header-actions{display:flex;align-items:center;gap:6px}
 .calc-icon-btn{background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:8px;min-height:32px;padding:0 10px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff}
-.calc-key{border:0;border-right:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7;background:#fff;color:#18181b;font-size:21px;font-weight:600;min-height:58px;display:flex;align-items:center;justify-content:center}
+.calc-key{border:0;border-right:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7;background:#fff;color:#18181b;font-size:21px;font-weight:600;min-height:72px;display:flex;align-items:center;justify-content:center}
 .calc-key:active{background:#f4f4f5}
 .calc-key.side{background:#fafafa;color:#27272a;font-size:17px;font-weight:700}
-.calc-key.done{background:#f97316;color:#fff;font-size:16px;font-weight:800;grid-row:span 2;border-bottom:0}
+.calc-key.done{background:#f04438;color:#fff;font-size:16px;font-weight:800;border-bottom:0}
 .calc-key.done:active{background:#ea580c}
 .calc-ops-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#f4f4f5;border-bottom:1px solid #e4e4e7}
 .calc-op-chip{border:0;background:transparent;color:#0e7c6b;font-size:15px;font-weight:900;min-height:40px;border-left:1px solid #e4e4e7}
@@ -413,7 +413,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
   <div class="calc-sheet" role="dialog" aria-modal="true">
     <div class="calc-header">
       <div class="calc-title-wrap">
-        <span class="calc-field-name" id="calc-field-name">المبلغ</span>
+        <span class="calc-field-name" id="calc-field-name">Amount</span>
         <span class="calc-expr" id="calc-expr-preview">0.000</span>
       </div>
       <div class="calc-header-actions">
@@ -1021,7 +1021,7 @@ function openCategorySheet(){
   const cats=isEg?getEgyptCats().map(n=>({name:n})):getCats();
   const cur=$("expense-category")?.value||"";
   calcState={mode:"picker",label:"اختر التصنيف"};
-  $("calc-field-name").textContent="اختر التصنيف";
+  $("calc-field-name").textContent="Amount";
   $("calc-expr-preview").textContent=cur||"غير محدد";
   $("calc-ops-toggle").classList.add("hidden");
   $("calc-body").innerHTML=`<div class="calc-picker-body">${cats.length?cats.map(c=>`<button type="button" class="calc-picker-tile${c.name===cur?" selected":""}" data-v="${esc(c.name)}">${esc(c.name)}</button>`).join(""):`<span class="small" style="grid-column:1/-1;text-align:center">أضف تصنيفات من الإعدادات</span>`}</div>`;
@@ -1038,7 +1038,7 @@ function openCategorySheet(){
 function openPickerSheet(selectId,label,btnEl){
   const sel=$(selectId);if(!sel)return;
   calcState={mode:"picker",label};
-  $("calc-field-name").textContent=label;
+  $("calc-field-name").textContent="Amount";
   $("calc-expr-preview").textContent=sel.selectedOptions[0]?.textContent||"";
   $("calc-ops-toggle").classList.add("hidden");
   $("calc-body").innerHTML=`<div class="calc-picker-body">${[...sel.options].map(o=>`<button type="button" class="calc-picker-tile${o.value===sel.value?" selected":""}" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join("")}</div>`;
@@ -1062,7 +1062,7 @@ function toggleCalcOpsBar(){
 function renderCalcSheet(){
   if(!calcState||calcState.mode!=="calc")return;
   $("calc-ops-toggle").classList.remove("hidden");
-  $("calc-field-name").textContent=calcState.label;
+  $("calc-field-name").textContent="Amount";
   const val=calcState.expr?Math.max(0,evalMathExpr(calcState.expr)):0;
   $("calc-expr-preview").textContent=calcState.expr?`${calcState.expr}  =  ${val.toFixed(3)}`:"0.000";
   const opsBar=calcOpsVisible?`<div class="calc-ops-bar"><button type="button" class="calc-op-chip" data-k="+">+</button><button type="button" class="calc-op-chip" data-k="-">−</button><button type="button" class="calc-op-chip" data-k="×">×</button><button type="button" class="calc-op-chip" data-k="÷">÷</button><button type="button" class="calc-op-chip" data-k="CLR">C</button></div>`:"";
@@ -1090,6 +1090,7 @@ function renderCalcSheet(){
       if(k==="CLR"){calcState.expr="";renderCalcSheet();return;}
       if(k==="⌫"){calcState.expr=calcState.expr.slice(0,-1);renderCalcSheet();return;}
       if(k==="DONE"){closeCalcSheet(true);return;}
+      if(k==="="){const v=Math.max(0,evalMathExpr(calcState.expr));calcState.expr=v?String(Number(v.toFixed(3))):"";renderCalcSheet();return;}
       if(k==="."&&/[0-9.]*\.[0-9]*$/.test(calcState.expr.split(/[+\-×÷*/]/).pop()||""))return;
       calcState.expr+=k;
       renderCalcSheet();
