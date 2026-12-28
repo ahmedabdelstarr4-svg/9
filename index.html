@@ -1017,9 +1017,9 @@ async function applyBankSms(){
 
 function amountInputForTab(){return $({expense:"expense-amount",income:"income-amount",internal_transfer:"int-amount",transfer:"total-kwd",debt:"debt-amount"}[inputTab]);}
 function syncAmountDisplays(){
-  [["expense-amount","mm-expense-display"],["income-amount","mm-income-display"],["int-amount","mm-int-display"],["total-kwd","mm-transfer-display"],["debt-amount","mm-debt-display"]].forEach(([inpId,dispId])=>{const v=toNum($(inpId)?.value);if($(dispId))$(dispId).textContent=v>0?v.toFixed(3):"0.000";});
+  [["expense-amount","mm-expense-display"],["income-amount","mm-income-display"],["int-amount","mm-int-display"],["total-kwd","mm-transfer-display"],["debt-amount","mm-debt-display"]].forEach(([inpId,dispId])=>{const v=toNum($(inpId)?.value);if($(dispId))$(dispId).textContent=v>0?String(Number(v.toFixed(3))):"0";});
 }
-function switchInputTab(type,opts={}){
+function switchInputTab(type,opts={}){const ar=$("mm-row-account");if(ar)ar.style.display=type==="internal_transfer"?"none":"";
   if(!opts.force&&editId&&type!==inputTab){if(!confirm("سيتم إلغاء تعديل المعاملة الحالية والانتقال لتبويب آخر. متابعة؟"))return false;editId=null;localStorage.removeItem(K_EDIT_TX);$("edit-banner").classList.add("hidden");$("save-transaction").textContent="حفظ 💾";}
   inputTab=type;const titles={expense:"مصروف",income:"دخل",internal_transfer:"تحويل داخلي",transfer:"حوالة",debt:"ديون"};
   if($("mm-title-text"))$("mm-title-text").textContent=titles[type]||"معاملة";
@@ -1077,10 +1077,10 @@ function renderDock(){
   dock.innerHTML=`<div class="mm-numpad">${keys.map(([k,cls])=>`<button type="button" class="mm-key ${cls}" data-k="${k}">${k}</button>`).join("")}</div>`;
   dock.querySelectorAll(".mm-key").forEach(b=>{
     b.onclick=()=>{
-      const k=b.dataset.k,inp=amountInputForTab();if(!inp)return;
+      const k=b.dataset.k,inp=beneficiaryTarget||amountInputForTab();if(!inp)return;
       if(k==="التالي"){
         const val=Math.max(0,evalMathExpr(mmExpr));inp.value=val>0?val.toFixed(3):"";mmExpr=inp.value;syncAmountDisplays();if(inputTab==="transfer")calculateExchange();
-        if(inputTab==="expense"&&!$("expense-category").value)openDock("category");else dock.style.display="none";return;
+        if(beneficiaryTarget){beneficiaryTarget=null;calculateExchange();dock.style.display="none";}else if(inputTab==="expense"&&!$("expense-category").value)openDock("category");else dock.style.display="none";return;
       }
       if(k==="⌫"){mmExpr=mmExpr.slice(0,-1);const val=mmExpr?Math.max(0,evalMathExpr(mmExpr)):0;inp.value=val>0?val:"";}
       else if(k==="="){const val=Math.max(0,evalMathExpr(mmExpr));inp.value=val>0?val.toFixed(3):"";mmExpr=inp.value;}
@@ -1092,7 +1092,7 @@ function renderDock(){
 
 function addBeneficiary(){
   const el=$("beneficiaries-list");if(!el)return;const ppl=getPeople(),div=document.createElement("div");div.className="beneficiary";div.style.cssText="display:flex;gap:4px;align-items:center;margin-top:4px;flex-wrap:wrap";
-  div.innerHTML=`<select class="beneficiary-name-select">${ppl.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><input type="number" min="1" step="1" inputmode="numeric" placeholder="المبلغ (ج.م)" class="beneficiary-amount"><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button><button type="button" class="btn btn-danger btn-del-beneficiary">✕</button><label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--amber-val);font-weight:700;width:100%">🤝 <select class="beneficiary-debt-role" style="width:auto;flex:1"><option value="">مستفيد عادي</option><option value="debtor">مدين</option><option value="creditor">دائن</option><option value="sender">إثبات دين</option></select></label>`;
+  div.innerHTML=`<select class="beneficiary-name-select">${ppl.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><input type="number" min="1" step="1" readonly placeholder="المبلغ (ج.م)" class="beneficiary-amount" onclick="openBeneficiaryPad(this)"><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button><button type="button" class="btn btn-danger btn-del-beneficiary">✕</button><label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--amber-val);font-weight:700;width:100%">🤝 <select class="beneficiary-debt-role" style="width:auto;flex:1"><option value="">مستفيد عادي</option><option value="debtor">مدين</option><option value="creditor">دائن</option><option value="sender">إثبات دين</option></select></label>`;
   el.appendChild(div);calculateExchange();
 }
 function calculateExchange(){
@@ -1252,6 +1252,8 @@ async function renamePerson(oldName){const name=prompt("الاسم الجديد:
 </html>
 
 <script>
+let beneficiaryTarget=null;
+function openBeneficiaryPad(inp){beneficiaryTarget=inp;mmExpr=inp.value||"";openDock("numpad");}
 function openSelectGrid(id,btn){
   const sel=document.getElementById(id),dock=document.getElementById("mm-dock");
   dock.style.display="";
