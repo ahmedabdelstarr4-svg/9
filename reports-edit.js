@@ -37,7 +37,7 @@ async function confirmDeleteTransaction(){
   }catch(err){console.error(err);closeDeleteModal();showToast("تعذر حذف الحركة");}
 }
 
-function openEditModal(id){const rec=cachedReportRecords.find(x=>x&&String(x.id)===String(id));if(!rec||!rec.type)return showToast("لا يمكن تعديل هذا العنصر");editingTransactionId=id;renderEditFields(rec);openModal("edit-modal");}
+function openEditModal(id){localStorage.setItem("pf_edit_tx_id",id);window.location.href="index.html?edit="+encodeURIComponent(id);}
 function closeEditModal(){editingTransactionId=null;closeModal("edit-modal");}
 
 function openFullEditorInMain(id){localStorage.setItem(EDIT_TX_KEY,id);window.location.href=`index.html?edit=${encodeURIComponent(id)}`;}
