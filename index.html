@@ -326,7 +326,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <input id="expense-amount" type="number" min="0.001" step="0.001" style="display:none">
       </div>
       <div style="padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #e2e8f0">
-        <label class="checkline" style="padding:5px 8px;margin:0;flex:1"><input type="checkbox" id="expense-egypt" onchange="toggleEgyptExpense()"><span>🇪🇬 مصروف مصر</span></label>
+        <input type="checkbox" id="expense-egypt" style="display:none" onchange="toggleEgyptExpense()">
         <div class="field-note" id="expense-cat-hint" style="margin:0"></div>
         <div id="expense-budget-hint" class="field-note" style="margin:0;width:100%"></div>
         <div id="expense-egypt-hint" class="field-note" style="margin:0;width:100%"></div>
@@ -691,7 +691,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const toast=(msg,dur=3500)=>{const t=$("toast");if(!t)return;t.textContent=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",dur)};
 const pad2=n=>String(n).padStart(2,"0");
-const money=v=>{const eg=localStorage.getItem("pf_country_mode")==="egypt",rate=toNum(localStorage.getItem("pf_last_rate"));if(privacyHidden)return eg?"•••••• ج.م":"•••••• د.ك";if(eg&&rate>0)return Math.round(toNum(v)/rate*1000).toLocaleString("en-US")+" ج.م ("+toNum(v).toFixed(3)+" د.ك)";return toNum(v).toFixed(3)+" د.ك";};
+const money=v=>{const eg=localStorage.getItem("pf_country_mode")==="egypt",rate=toNum(localStorage.getItem("pf_last_rate"));if(privacyHidden)return eg?"•••••• ج.م":"•••••• د.ك";if(eg&&rate>0)return Math.round(toNum(v)/rate*1000).toLocaleString("en-US")+" ج.م ("+toNum(v).toFixed(3)+" د.ك)";return String(Number(toNum(v).toFixed(3)))+" د.ك";};
 const getStoreMem=()=>{try{return JSON.parse(localStorage.getItem(K_STORE_MEM)||"{}")}catch(e){return{}}};
 const saveStoreMem=m=>{try{localStorage.setItem(K_STORE_MEM,JSON.stringify(m))}catch(e){}};
 const isoDate=(y,m,d)=>`${String(Number(y)).padStart(4,"0")}-${pad2(Number(m))}-${pad2(Number(d))}`;
@@ -1024,7 +1024,7 @@ async function applyBankSms(){const raw=($("bank-sms-input")?.value||"").trim();
 
 function amountInputForTab(){return $({expense:"expense-amount",income:"income-amount",internal_transfer:"int-amount",transfer:"total-kwd",debt:"debt-amount"}[inputTab]);}
 function syncAmountDisplays(){
-  [["expense-amount","mm-expense-display"],["income-amount","mm-income-display"],["int-amount","mm-int-display"],["total-kwd","mm-transfer-display"],["debt-amount","mm-debt-display"]].forEach(([inpId,dispId])=>{const v=toNum($(inpId)?.value);if($(dispId))$(dispId).textContent=v>0?String(Number(v.toFixed(3))):"0.000";});
+  [["expense-amount","mm-expense-display"],["income-amount","mm-income-display"],["int-amount","mm-int-display"],["total-kwd","mm-transfer-display"],["debt-amount","mm-debt-display"]].forEach(([inpId,dispId])=>{const v=toNum($(inpId)?.value);if($(dispId))$(dispId).textContent=v>0?String(Number(v.toFixed(3))):"0";});
 }
 
 /* تقييم رياضي صحيح يحترم أولوية الضرب والقسمة */
