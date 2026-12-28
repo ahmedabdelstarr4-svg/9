@@ -1150,6 +1150,7 @@ document.querySelectorAll("#fullcalc-overlay [data-fk]").forEach(btn=>{
     }
     else if(k==="DONE"){
       const v=Math.max(0,evalMathExpr(calcState.expr));
+      if(/[+\-×÷]/.test(calcState.expr||"")&&$("tx-notes")&&!$("tx-notes").value.includes(calcState.expr))$("tx-notes").value=($("tx-notes").value?$("tx-notes").value+" | ":"")+calcState.expr+" = "+String(Number(v.toFixed(3)));
       calcState.expr=v?String(Number(v.toFixed(3))):"";
       updateLiveDisplay();
       closeFullCalc(true);
