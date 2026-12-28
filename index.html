@@ -1201,7 +1201,7 @@ function openPickerSheet(selectId,label,btnEl){
 function closeCalcSheet(apply){
   if(apply&&calcState?.mode==="calc"&&calcState.targetEl){
     const val=calcState.expr?Math.max(0,evalMathExpr(calcState.expr)):0;
-    calcState.targetEl.value=val>0?val.toFixed(3):"";
+    calcState.targetEl.value=val>0?String(Number(val.toFixed(3))):"";
     syncAmountDisplays();
     if(calcState.targetEl.classList.contains("beneficiary-amount"))calculateExchange();
     if(inputTab==="transfer")calculateExchange();
@@ -1251,6 +1251,7 @@ function calculateExchange(){
   const total=toNum($("total-kwd")?.value);let sumEGP=0;
   document.querySelectorAll(".beneficiary").forEach(el=>{const n=el.querySelector(".beneficiary-name-select")?.value,role=el.querySelector(".beneficiary-debt-role")?.value||"",v=toNum(el.querySelector(".beneficiary-amount")?.value);if(n&&v>0&&role!=="sender")sumEGP+=v;});
   const rateEl=$("exchange-rate-display");if(rateEl)rateEl.textContent=sumEGP>0&&total>0?`${(total/sumEGP*1000).toFixed(3)} د.ك / 1000 ج.م`:"0 د.ك / 1000 ج.م";
+  document.querySelectorAll(".beneficiary").forEach(el=>{const v=toNum(el.querySelector(".beneficiary-amount")?.value);let k=el.querySelector(".beneficiary-kwd");if(!k){k=document.createElement("div");k.className="beneficiary-kwd small";el.appendChild(k);}k.textContent=sumEGP>0&&total>0&&v>0?`= ${String(Number((v/sumEGP*total).toFixed(3)))} د.ك`:"";});
 }
 
 const K_EGYPT_CATS="pf_egypt_cats";
