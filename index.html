@@ -1176,6 +1176,7 @@ function openCategorySheet(){
       $("expense-cat-btn").textContent=btn.dataset.v;
       updateExpenseBudgetHint();
       closeCalcSheet(false);
+      setTimeout(()=>openPickerSheet("tx-account","الحساب"),60);
     };
   });
   $("calc-backdrop").classList.remove("hidden");
@@ -1194,6 +1195,7 @@ function openPickerSheet(selectId,label,btnEl){
       else syncPickerLabels();
       sel.dispatchEvent(new Event("change"));
       closeCalcSheet(false);
+      if(selectId==="tx-account")setTimeout(()=>$("tx-notes")?.focus(),60);
     };
   });
   $("calc-backdrop").classList.remove("hidden");
@@ -1203,6 +1205,7 @@ function closeCalcSheet(apply){
     const val=calcState.expr?Math.max(0,evalMathExpr(calcState.expr)):0;
     calcState.targetEl.value=val>0?String(Number(val.toFixed(3))):"";
     syncAmountDisplays();
+    if(/[+\-×÷]/.test(calcState.expr||"")&&$("tx-notes")&&!$("tx-notes").value.includes(calcState.expr))$("tx-notes").value=($("tx-notes").value?$("tx-notes").value+" | ":"")+calcState.expr+" = "+String(Number(val.toFixed(3)));
     if(calcState.targetEl.classList.contains("beneficiary-amount"))calculateExchange();
     if(inputTab==="transfer")calculateExchange();
   }
