@@ -141,14 +141,8 @@ async function confirmEditTransaction(){
 let debtActionState=null;
 function openDebtAction(btn){
   const person=btn.dataset.person,amount=Number(btn.dataset.amount)||0,kind=btn.dataset.kind,dir=btn.dataset.dir||"";
-  debtActionState={person,kind,dir};
-  const titles={repay:"💸 سداد دين عليك",collect:"📥 تحصيل دين ليك",agreement:"🤝 تسوية بالتراضي"};
-  $("debt-action-title").textContent=(titles[kind]||"حركة دين")+" — "+person;
-  $("debt-action-person").value=person;
-  $("debt-action-amount").value=amount.toFixed(3);
-  $("debt-action-notes").value="";
-  $("debt-action-account-wrap").style.display=kind==="agreement"?"none":"";
-  openModal("debt-action-modal","debt-action-amount");
+  localStorage.setItem("pf_debt_prefill",JSON.stringify({person,amount,kind,dir}));
+  window.location.href="index.html?debt=1";
 }
 async function confirmDebtAction(){
   if(!debtActionState)return;
