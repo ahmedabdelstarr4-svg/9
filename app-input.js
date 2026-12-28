@@ -477,6 +477,10 @@ async function renamePerson(oldName){
 
 // واجهة إدخال على نمط Money Manager: لوحة أرقام وشبكة تصنيفات من تحت
 let mmExpr="";
+(function(){const d=document.createElement("div");d.id="mm-sheet";
+d.style.cssText="display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fff;box-shadow:0 -4px 24px rgba(0,0,0,.25)";
+d.innerHTML='<div style="background:#111;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><strong id="mm-sheet-title">المبلغ</strong><button type="button" onclick="closeMmSheet()" style="background:none;border:none;color:#fff;font-size:20px">✕</button></div><div id="mm-sheet-body"></div>';
+document.body.appendChild(d);})();
 function closeMmSheet(){document.getElementById("mm-sheet").style.display="none"}
 function openAmountSheet(){
   const sheet=document.getElementById("mm-sheet"),body=document.getElementById("mm-sheet-body");
