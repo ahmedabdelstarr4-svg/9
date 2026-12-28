@@ -1,424 +1,577 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto">
-<meta name="theme-color" content="#f1f5f9">
-<title>أرشيف وتحليل الدورات المتقدم — النظام المالي الشخصي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامج الإقلاع عن التدخين</title>
 <style>
-:root {
-  --bg-main: #f1f5f9; --bg-app: #ffffff; --bg-card: #f8fafc; --bg-card-hover: #f1f5f9;
-  --bg-input: #ffffff; --border-neon: rgba(5, 150, 105, 0.25); --border-subtle: #e2e8f0;
-  --ink: #0f172a; --ink-muted: #64748b; --emerald-neon: #059669; --emerald-glow: rgba(5, 150, 105, 0.2);
-  --green-val: #059669; --red-val: #e11d48; --amber-val: #d97706; --sky-val: #0284c7; --purple-val: #7c3aed;
-  --header-bg: #0b6e5d; --app-max: 480px; --shadow-neon: 0 10px 25px rgba(5, 150, 105, 0.1);
-}
-*{box-sizing:border-box;transition:background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;}
-html,body{margin:0;padding:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg-main);color:var(--ink);overflow-x:hidden}
-body{padding:8px;display:flex;justify-content:center;align-items:flex-start}
-.app{width:100%;max-width:var(--app-max);background:var(--bg-app);border:1px solid var(--border-neon);border-radius:24px;box-shadow:var(--shadow-neon);display:flex;flex-direction:column;overflow:hidden;position:relative;padding-bottom:20px;}
-.header{background:var(--header-bg);color:#f8fafc;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;border-bottom:1px solid var(--border-subtle);}
-.content{padding:10px;display:flex;flex-direction:column;gap:10px}
-.panel{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
-label{display:block;color:var(--ink-muted);font-size:11px;font-weight:800;margin-bottom:4px}
-select,input{width:100%;padding:8px 10px;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-input);color:var(--ink);outline:none;font-size:12px;font-weight:700;}
-select:focus,input:focus{border-color:var(--emerald-neon);box-shadow:0 0 8px var(--emerald-glow);}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.btn{border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;text-decoration:none;}
-.btn-primary{background:linear-gradient(135deg, #10b981, #059669);color:white;box-shadow:0 4px 12px rgba(16,185,129,0.3)}
-.btn-muted{background:rgba(5,150,105,0.08);color:var(--ink);border:1px solid var(--border-subtle)}
-.stat-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.stat-card{background:var(--bg-card-hover);border:1px solid var(--border-subtle);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px;}
-.stat-title{font-size:9.5px;color:var(--ink-muted);font-weight:700}
-.stat-val{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink)}
-.bud-card{border:1px solid var(--border-subtle);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:var(--bg-card);}
-.bud-head{display:flex;justify-content:space-between;align-items:center}
-.bud-name{font-size:11px;font-weight:900}
-.bud-pct{font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(5,150,105,0.08)}
-.cap-track{height:4px;background:#e2e8f0;border-radius:99px;overflow:hidden}
-.cap-bar{height:100%;width:0;transition:width .3s ease}
-.row-between{display:flex;justify-content:space-between;align-items:center;gap:4px}
-.small{font-size:10px;color:var(--ink-muted)}
-.good{color:var(--green-val)!important}
-.bad{color:var(--red-val)!important}
-@media (min-width: 600px){:root{--app-max: 600px}}
-.header-brand{display:flex;align-items:center;gap:6px}
-.header-brand svg{width:16px;height:16px;fill:#d4af37;flex-shrink:0}
-.header-actions{display:flex;align-items:center;gap:6px}
-.theme-toggle-btn{background:rgba(255,255,255,.1);border:1px solid var(--border-subtle);color:#f8fafc;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;min-height:26px;display:inline-flex;align-items:center;gap:4px}
-.pill{font-size:10px;font-weight:800;background:rgba(255,255,255,.1);padding:2px 8px;border-radius:99px}
-.nav-bottom{position:fixed;bottom:4px;left:50%;transform:translateX(-50%);width:calc(100% - 10px);max-width:440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border:1px solid var(--border-neon);background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:30}
-.nav-bottom .nav-btn{background:transparent;border:0;color:var(--ink-muted);padding:4px 2px;font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;text-decoration:none}
-.nav-bottom .nav-btn span:first-child{font-size:14px}
-.nav-bottom .nav-btn.active{background:rgba(16,185,129,.15);color:var(--emerald-neon)}
-body{padding-bottom:76px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic",sans-serif;background:#f8fafc;color:#0f172a}
+  header{background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:30;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .wrap{max-width:1100px;margin:0 auto;padding:12px 16px}
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:12px;background:#059669;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  h1{font-size:19px;margin:0;font-weight:800}
+  .sub{font-size:12px;color:#64748b;margin:2px 0 0;display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#fbbf24;display:inline-block}
+  .dot.ok{background:#10b981}
+  .head-btns{display:flex;gap:8px;flex-wrap:wrap}
+  button{font-family:inherit;cursor:pointer}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:700;border:1px solid transparent;text-decoration:none}
+  .btn-green-soft{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+  .btn-gray{background:#f1f5f9;color:#475569}
+  .btn-primary{background:#059669;color:#fff}
+  .btn-primary:hover{background:#047857}
+  nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+  .tab-btn{padding:8px 16px;border-radius:12px;font-size:14px;font-weight:700;white-space:nowrap;border:0;background:transparent;color:#475569}
+  .tab-btn.active{background:#059669;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+  section{display:flex;flex-direction:column;gap:20px}
+  .hidden{display:none!important}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .stat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .stat-label{font-size:14px;font-weight:600;color:#64748b}
+  .stat-icon{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .stat-num{font-size:30px;font-weight:800}
+  .stat-unit{font-size:14px;font-weight:700;color:#64748b}
+  .stat-note{font-size:12px;color:#94a3b8;margin:4px 0 0}
+  .good{color:#059669;font-weight:700}
+  .bad{color:#e11d48;font-weight:700}
+  h2{font-size:17px;margin:0;font-weight:800}
+  .muted{color:#64748b;font-size:13px}
+  .row-between{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .badge{padding:4px 12px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:14px;font-weight:700}
+  .progress-track{width:100%;height:14px;background:#f1f5f9;border-radius:999px;overflow:hidden;margin:16px 0 20px}
+  .progress-bar{height:100%;background:linear-gradient(to left,#10b981,#34d399);border-radius:999px;transition:width .5s;width:0}
+  .grid-weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+  .week-card{border-radius:12px;padding:12px;border:1px solid #e2e8f0;background:#f8fafc;text-align:center}
+  .week-card.done{background:#ecfdf5;border-color:#a7f3d0}
+  .week-card .w-label{font-size:12px;font-weight:700;color:#475569}
+  .week-card.done .w-label,.week-card.done .w-num{color:#047857}
+  .week-card .w-num{font-size:18px;font-weight:800;margin-top:2px}
+  .week-track{width:100%;height:6px;background:#fff;border-radius:999px;overflow:hidden;margin-top:8px}
+  .week-bar{height:100%;background:#10b981;border-radius:999px}
+  .cta{background:linear-gradient(to left,#059669,#047857);border-radius:16px;padding:22px;color:#fff;box-shadow:0 4px 12px rgba(5,150,105,.25);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .cta h3{margin:0;font-size:18px;font-weight:800}
+  .cta p{margin:4px 0 0;font-size:14px;color:#d1fae5}
+  .cta button{background:#fff;color:#047857;border:0;padding:10px 20px;border-radius:12px;font-weight:700;font-size:14px}
+  label.f-label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px}
+  input,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;font-size:14px;font-family:inherit;background:#fff}
+  input:focus,select:focus{outline:2px solid #10b981;border-color:#10b981}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+  .preview{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:16px}
+  table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+  th{background:#f8fafc;color:#64748b;font-size:12px;padding:12px 16px;border-bottom:1px solid #e2e8f0}
+  td{padding:12px 16px;border-bottom:1px solid #f1f5f9;color:#334155}
+  .table-wrap{overflow-x:auto}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#ecfdf5;color:#047857}
+  .pill.red{background:#fff1f2;color:#be123c}
+  .link-btn{background:none;border:0;font-size:12px;font-weight:700;padding:0}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+  .task{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:12px;border:1px solid #e2e8f0;cursor:pointer;background:#fff;margin-bottom:10px}
+  .task.checked{background:rgba(236,253,245,.7);border-color:#a7f3d0}
+  .task input{width:20px;height:20px;accent-color:#059669;flex-shrink:0;margin-top:2px}
+  .task span{font-size:14px;line-height:1.6;font-weight:600;color:#334155}
+  .task.checked span{text-decoration:line-through;color:#94a3b8;font-weight:500}
+  .week-head{padding:14px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;background:rgba(248,250,252,.6)}
+  .week-head h3{margin:0;font-size:15px;font-weight:700}
+  .modal-bg{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.5);padding:16px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;box-shadow:0 25px 50px rgba(0,0,0,.25);overflow:hidden}
+  .modal-head{padding:18px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+  .modal-head h3{margin:0;font-size:17px;font-weight:800}
+  .modal-body{padding:20px;display:flex;flex-direction:column;gap:16px}
+  .close-x{background:none;border:0;font-size:18px;color:#94a3b8;padding:4px 8px}
+  #toastContainer{position:fixed;bottom:20px;left:20px;z-index:60;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .toast{padding:10px 16px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.2);font-size:14px;font-weight:700;color:#fff;background:#059669;transition:all .3s}
+  .toast.error{background:#e11d48}
+  .src-note{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px 16px;font-size:13px;color:#065f46}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="header">
-    <div class="header-brand"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span>النظام المالي الشخصي — التحليل</span></div>
-    <div class="header-actions"><span class="pill" id="hdr-pill">الكويت · د.ك</span><button type="button" class="theme-toggle-btn" onclick="window.location.href='index.html?view=backup'" title="الإعدادات" aria-label="الإعدادات">⚙️</button></div>
-  </header>
 
-  <main class="content">
-    <!-- صندوق الفلتر واختيار الدورة -->
-    <div class="panel" style="background:linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);border-color:var(--border-neon)">
-      <label style="color:#065f46">📅 اختر دورة الراتب للمراجعة والتحليل</label>
-      <select id="cycle-select" onchange="onCycleChange()"><option value="">جاري تحميل الدورات...</option></select>
-      <div id="cycle-dates-info" class="small" style="color:#065f46;margin-top:2px">—</div>
+<header>
+  <div class="wrap">
+    <div class="head-row">
+      <div class="brand">
+        <div class="logo">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18C7.5 3 4 6.5 4 11c0 4.5 3.5 8 8 8m0-16c4.5 0 8 3.5 8 8 0 4.5-3.5 8-8 8"/></svg>
+        </div>
+        <div>
+          <h1>برنامج الإقلاع عن التدخين</h1>
+          <p class="sub"><span id="syncDot" class="dot"></span><span id="syncText">جاري قراءة بيانات البرنامج...</span></p>
+        </div>
+      </div>
+      <div class="head-btns">
+        <a class="btn btn-gray" href="index.html">🏠 الرئيسية</a>
+        <button id="openSavingsBtn" class="btn btn-green-soft">حاسبة التوفير السنوي</button>
+        <button id="openSettingsBtn" class="btn btn-gray" title="الإعدادات">⚙️</button>
+      </div>
     </div>
+  </div>
+  <div class="wrap" style="padding-top:0">
+    <nav>
+      <button data-tab="dashboard" class="tab-btn active">لوحة التحكم</button>
+      <button data-tab="log" class="tab-btn">سجل المتابعة</button>
+      <button data-tab="checklist" class="tab-btn">خطة الـ 4 أسابيع</button>
+    </nav>
+  </div>
+</header>
 
-    <!-- كارت الملخص الإحصائي والرياضي (القوانين الـ 8) -->
-    <div class="panel">
-      <strong style="font-size:12px;color:var(--emerald-neon)">📐 مؤشرات الدورة</strong>
-      <div class="stat-box" id="stats-grid">
-        <!-- يتم تعبئتها بالجافاسكريبت -->
+<main>
+  <div id="toastContainer"></div>
+
+  <!-- لوحة التحكم -->
+  <section id="tab-dashboard">
+    <div class="src-note">البيانات بتتاخد تلقائياً من مصروفات تصنيف «سجاير» في برنامجك المالي، فمش محتاج تسجل مرتين. التسجيل اليدوي في تبويب السجل لليوم اللي تدخن فيه من غير ما تشتري.</div>
+    <div class="grid4">
+      <div class="card">
+        <div class="stat-head"><span class="stat-label">التوفير المالي التراكمي</span><span class="stat-icon" style="background:#ecfdf5">💰</span></div>
+        <div><span id="statTotalSaved" class="stat-num" style="color:#059669">0.000</span> <span class="stat-unit">د.ك</span></div>
+        <p class="stat-note">مقارنة بمتوسطك السابق (<span id="statBaselineText">1.30</span> علبة/يوم)</p>
+      </div>
+      <div class="card">
+        <div class="stat-head"><span class="stat-label">علب لم تُستهلك</span><span class="stat-icon" style="background:#f0f9ff">📦</span></div>
+        <div><span id="statPacksSaved" class="stat-num" style="color:#0284c7">0.0</span> <span class="stat-unit">علبة</span></div>
+        <p class="stat-note">سعر العلبة الحالي: <span id="statPackPrice">0.400</span> د.ك</p>
+      </div>
+      <div class="card">
+        <div class="stat-head"><span class="stat-label">متوسط الاستهلاك الفعلي</span><span class="stat-icon" style="background:#fffbeb">📈</span></div>
+        <div><span id="statAvgDaily" class="stat-num">0.00</span> <span class="stat-unit">علبة/يوم</span></div>
+        <p id="statAvgCompare" class="stat-note">لسه مفيش مصروفات سجاير مسجلة</p>
+      </div>
+      <div class="card">
+        <div class="stat-head"><span class="stat-label">مهام خطة الـ 4 أسابيع</span><span class="stat-icon" style="background:#eef2ff">✅</span></div>
+        <div><span id="statTasksDone" class="stat-num" style="color:#4f46e5">0/15</span> <span class="stat-unit">مهمة</span></div>
+        <p id="statCurrentWeekText" class="stat-note">الأسبوع الحالي: الأسبوع 1</p>
       </div>
     </div>
 
-    <!-- تحليل الصناديق للدورة المختارة -->
-    <div class="panel">
-      <strong style="font-size:12px">🎯 أداء الصناديق والنسب في الدورة</strong>
-      <div id="boxes-container" style="display:flex;flex-direction:column;gap:6px">
-        <span class="small">اختر دورة لعرض تحليل الصناديق.</span>
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2>تقدم خطة الإقلاع (4 أسابيع)</h2>
+          <p class="muted" style="margin:4px 0 0">الشريط بيتحدث تلقائياً مع كل مهمة تنجزها</p>
+        </div>
+        <span id="overallProgressBadge" class="badge">0% مكتمل</span>
+      </div>
+      <div class="progress-track"><div id="overallProgressBar" class="progress-bar"></div></div>
+      <div class="grid-weeks" id="weekSummaryCards"></div>
+    </div>
+
+    <div class="cta">
+      <div>
+        <h3>سجّل مصروف السجاير في برنامجك كالعادة</h3>
+        <p>كل مصروف «سجاير» تسجله هناك هيظهر هنا لوحده في السجل والحسابات.</p>
+      </div>
+      <button id="quickLogBtn">شوف السجل</button>
+    </div>
+  </section>
+
+  <!-- سجل المتابعة -->
+  <section id="tab-log" class="hidden">
+    <div class="card">
+      <h2 style="margin-bottom:6px">تسجيل يدوي إضافي</h2>
+      <p class="muted" style="margin:0 0 16px">ده بس لليوم اللي دخنت فيه من غير ما تشتري، عشان ما يتحسبش مرتين مع مصروفات «سجاير».</p>
+      <form id="manualForm">
+        <div class="form-grid">
+          <div>
+            <label class="f-label" for="manualDate">التاريخ</label>
+            <input type="date" id="manualDate" required>
+          </div>
+          <div>
+            <label class="f-label" for="manualCigarettes">عدد السجائر (العلبة = 20)</label>
+            <input type="number" id="manualCigarettes" min="1" step="1" placeholder="مثال: 10" required>
+          </div>
+          <div>
+            <label class="f-label" for="manualNote">ملاحظة اختيارية</label>
+            <input type="text" id="manualNote" placeholder="مثال: ضغط شغل، قهوة الصباح...">
+          </div>
+        </div>
+        <div class="preview">
+          <span>المعادل: <strong id="manualPreview">0.00 علبة</strong></span>
+          <button type="submit" class="btn btn-primary">حفظ التسجيل اليدوي</button>
+        </div>
+      </form>
+      <div id="manualList" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="row-between" style="padding:18px 20px;border-bottom:1px solid #f1f5f9">
+        <h2>سجل الأيام من مصروفات «سجاير»</h2>
+        <span id="logsCountBadge" class="pill" style="background:#f1f5f9;color:#475569">0 يوم</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>التاريخ</th><th>مصروف السجاير</th><th>العلب المشتراة</th><th>يدوي (سجائر)</th><th>إجمالي العلب</th>
+          </tr></thead>
+          <tbody id="logsTableBody">
+            <tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:32px">لسه مفيش مصروفات «سجاير» في البرنامج.</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
-    <div class="panel"><strong style="font-size:12px;color:var(--emerald-neon)">💡 ملاحظات ذكية</strong><div id="insights-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
-    <div class="panel"><strong style="font-size:12px">🧾 المصروفات حسب التصنيف</strong><div id="cats-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
-    <div class="panel"><strong style="font-size:12px;color:var(--amber-val)">✈️ الحوالات وتكلفة الألف</strong><div id="transfers-box"></div></div>
-    <div class="panel"><strong style="font-size:12px;color:var(--red-val)">🤝 الديون اللي لسه باقية</strong><div id="debts-box"></div></div>
-    <div class="panel"><strong style="font-size:12px;color:var(--purple-val)">🤖 توصيات Gemini للشهر الجاي</strong>
-      <div class="small">المفتاح بيتحفظ على جهازك بس، وبيتبعت أرقام مجمعة من غير أسماء.</div>
-      <input type="password" id="gemini-key" placeholder="مفتاح Gemini API" autocomplete="off">
-      <button type="button" class="btn btn-primary" id="gemini-btn" onclick="askGemini()">اطلب توصيات</button>
-      <div id="gemini-out" class="small" style="white-space:pre-wrap;color:var(--ink)"></div></div>
-    <div class="panel"><strong style="font-size:12px;color:var(--sky-val)">📊 تحليل ومقارنة كل الدورات</strong><div id="cycles-box" style="display:flex;flex-direction:column;gap:6px"></div></div>
-  </main>
-  <nav class="nav-bottom">
-    <a href="index.html" class="nav-btn"><span>🏠</span><span>الرئيسية</span></a>
-    <a href="reports.html" class="nav-btn"><span>📜</span><span>التقارير</span></a>
-    <a href="analytics.html" class="nav-btn active"><span>📈</span><span>التحليل</span></a>
-  </nav>
+  </section>
+
+  <!-- خطة الـ 4 أسابيع -->
+  <section id="tab-checklist" class="hidden">
+    <div class="card row-between">
+      <div>
+        <h2>خطة الـ 4 أسابيع التفاعلية</h2>
+        <p class="muted" style="margin:4px 0 0">حط علامة صح قدام كل خطوة تنجزها، وتقدمك بيتحفظ على جهازك.</p>
+      </div>
+      <button id="resetTasksBtn" class="btn btn-gray">إعادة ضبط المهام</button>
+    </div>
+    <div id="checklistContainer" class="grid2"></div>
+  </section>
+</main>
+
+<!-- حاسبة التوفير -->
+<div id="savingsModal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head"><h3>حاسبة التوفير السنوي</h3><button class="close-x" data-close="savingsModal">✕</button></div>
+    <div class="modal-body">
+      <p class="muted" style="margin:0">بناءً على متوسطك السابق (<strong id="modalBaseline">1.30</strong> علبة/يوم) وسعر العلبة (<strong id="modalPrice">0.400</strong> د.ك)، إنفاقك السنوي المتوقع بدون خفض هو: <strong id="modalAnnualSpend" style="color:#e11d48">189.80 د.ك</strong>.</p>
+      <div class="table-wrap" style="border:1px solid #e2e8f0;border-radius:12px">
+        <table>
+          <thead><tr><th>نسبة الخفض</th><th>التوفير الشهري</th><th>التوفير السنوي</th></tr></thead>
+          <tbody id="savingsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
 
-<script src="finance-core.js"></script>
+<!-- الإعدادات -->
+<div id="settingsModal" class="modal-bg">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-head"><h3>إعدادات البرنامج</h3><button class="close-x" data-close="settingsModal">✕</button></div>
+    <form id="settingsForm" class="modal-body">
+      <div>
+        <label class="f-label" for="settingPackPrice">سعر العلبة (د.ك)</label>
+        <input type="number" id="settingPackPrice" min="0.05" step="0.001" value="0.400" required>
+      </div>
+      <div>
+        <label class="f-label" for="settingBaselineDaily">متوسط استهلاكك السابق (علبة/يوم)</label>
+        <input type="number" id="settingBaselineDaily" min="0.1" step="0.05" value="1.30" required>
+        <p class="stat-note">بناءً على تقريرك السابق: بين 1.2 و 1.4 علبة/يوم.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="btn btn-gray" data-close="settingsModal">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
-const DB_NAME="PersonalFinanceDB",DB_VERSION=1,STORE_NAME="transactions";
-const TARGET_PCT_KEY="pf_target_percentages";
-const BUDGET_ITEMS=[
-  {key:"fixed",label:"📌 المصروفات الثابتة",icon:"📌"},
-  {key:"regular",label:"📊 المصروفات العادية",icon:"📊"},
-  {key:"personal",label:"🛍️ المشتريات الشخصية والنثريات",icon:"🛍️"},
-  {key:"transfer",label:"✈️ الحوالات",icon:"✈️"},
-  {key:"debt",label:"🤝 تسديد الديون",icon:"🤝"},
-  {key:"emergency",label:"🛡️ صندوق الأمان والطوارئ",icon:"🛡️",isDynamic:true}
+"use strict";
+// ===== برنامج الإقلاع عن التدخين — بياخد بياناته من مصروفات «سجاير» في البرنامج المالي =====
+const DB_NAME = "PersonalFinanceDB", DB_VERSION = 1, STORE_NAME = "transactions";
+const LS_SETTINGS = "pf_quit_settings", LS_TASKS = "pf_quit_tasks", LS_MANUAL = "pf_quit_manual_logs";
+
+const DEFAULT_TASKS = [
+  { id:'w1_1', week:1, weekTitle:'الأسبوع 1: التحضير وكسر التلقائية', label:'تثبيت الحد اليومي عند علبة واحدة (20 سيجارة) أو أقل' },
+  { id:'w1_2', week:1, weekTitle:'الأسبوع 1: التحضير وكسر التلقائية', label:'الشراء اليومي فقط بدون تخزين مخزون كبير' },
+  { id:'w1_3', week:1, weekTitle:'الأسبوع 1: التحضير وكسر التلقائية', label:'تطبيق قاعدة الـ 15 دقيقة (تأجيل السيجارة وشرب الماء)' },
+  { id:'w1_4', week:1, weekTitle:'الأسبوع 1: التحضير وكسر التلقائية', label:'حصر التدخين في مكان واحد ممل وبدون شاشات' },
+  { id:'w2_1', week:2, weekTitle:'الأسبوع 2: استبدال المواقف المحفزة', label:'خفض الكمية اليومية إلى 10-12 سيجارة' },
+  { id:'w2_2', week:2, weekTitle:'الأسبوع 2: استبدال المواقف المحفزة', label:'تحديد المحفزات (خاصة أيام السبت والأحد والإثنين)' },
+  { id:'w2_3', week:2, weekTitle:'الأسبوع 2: استبدال المواقف المحفزة', label:'تأخير أول سيجارة ساعة كاملة بعد الاستيقاظ' },
+  { id:'w2_4', week:2, weekTitle:'الأسبوع 2: استبدال المواقف المحفزة', label:'توفير بدائل سريعة كالعلكة أو النعناع أو المكسرات' },
+  { id:'w3_1', week:3, weekTitle:'الأسبوع 3: تقليص الارتباط الجسدي', label:'خفض الحد الأقصى اليومي إلى 5 سجائر أو أقل' },
+  { id:'w3_2', week:3, weekTitle:'الأسبوع 3: تقليص الارتباط الجسدي', label:'التخلص من الطفايات والولاعات الاحتياطية من أمام العين' },
+  { id:'w3_3', week:3, weekTitle:'الأسبوع 3: تقليص الارتباط الجسدي', label:'مراجعة التوفير المالي وعدد العلب التي لم تُشترَ' },
+  { id:'w3_4', week:3, weekTitle:'الأسبوع 3: تقليص الارتباط الجسدي', label:'تحديد يوم التوقف التام في بداية الأسبوع الرابع' },
+  { id:'w4_1', week:4, weekTitle:'الأسبوع 4: التوقف التام', label:'اجتياز أول 72 ساعة بدون نيكوتين (صفر سجائر)' },
+  { id:'w4_2', week:4, weekTitle:'الأسبوع 4: التوقف التام', label:'تجنب القهوة الثقيلة وتجمعات المدخنين في أول 3 أيام' },
+  { id:'w4_3', week:4, weekTitle:'الأسبوع 4: التوقف التام', label:'إكمال الأسبوع الرابع بالكامل بدون تدخين' },
 ];
-const BUDGET_BY_KEY={};
-BUDGET_ITEMS.forEach(b=>{BUDGET_BY_KEY[b.key]=b});
-const CYCLE_DAYS=30;
-let db=null, allTxs=[];
 
-function $(e){return document.getElementById(e)}
-let egRate=0;function money(e){const v=Number(e||0);if(localStorage.getItem("pf_country_mode")==="egypt"&&egRate>0)return Math.round(v*1000/egRate).toLocaleString("en-US")+" ج.م ("+v.toFixed(3)+" د.ك)";return v.toFixed(3)+" د.ك"}
-function formatStrictISO(e,t,a){return`${String(e).padStart(4,"0")}-${String(t).padStart(2,"0")}-${String(a).padStart(2,"0")}`}
-function todayISO(){const e=new Date;return formatStrictISO(e.getFullYear(),e.getMonth()+1,e.getDate())}
-function fmtDate(e){if(!e)return"";const t=e.split("-");if(t.length<3)return e;return`${t[2]}/${t[1]}/${t[0]}`}
-function dateDiffDays(fromISO,toISO){const f=fromISO.split("-"),t=toISO.split("-");const d1=new Date(Date.UTC(+f[0],+f[1]-1,+f[2]));const d2=new Date(Date.UTC(+t[0],+t[1]-1,+t[2]));return Math.max(1,Math.floor((d2-d1)/864e5)+1);}
+const state = {
+  settings: { packPrice: 0.400, baselineDaily: 1.30 },
+  tasksChecked: {},
+  manualLogs: [],      // {id, date, cigarettes, note}
+  cigaretteTxs: [],    // مصروفات «سجاير» من البرنامج المالي {date, amount}
+};
 
-function openDB(){
-  return db?Promise.resolve(db):new Promise((res,rej)=>{
-    const a=indexedDB.open(DB_NAME,DB_VERSION);
-    a.onsuccess=t=>{db=t.target.result;res(db);};
-    a.onerror=e=>rej(e.target.error);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function loadLocal() {
+  try { const s = JSON.parse(localStorage.getItem(LS_SETTINGS)); if (s) state.settings = { packPrice: Number(s.packPrice) || 0.4, baselineDaily: Number(s.baselineDaily) || 1.3 }; } catch (e) {}
+  try { state.tasksChecked = JSON.parse(localStorage.getItem(LS_TASKS)) || {}; } catch (e) { state.tasksChecked = {}; }
+  try { state.manualLogs = JSON.parse(localStorage.getItem(LS_MANUAL)) || []; } catch (e) { state.manualLogs = []; }
+}
+function saveSettings() { localStorage.setItem(LS_SETTINGS, JSON.stringify(state.settings)); }
+function saveTasks() { localStorage.setItem(LS_TASKS, JSON.stringify(state.tasksChecked)); }
+function saveManual() { localStorage.setItem(LS_MANUAL, JSON.stringify(state.manualLogs)); }
+
+function showToast(message, type) {
+  const toast = document.createElement("div");
+  toast.className = "toast" + (type === "error" ? " error" : "");
+  toast.textContent = message;
+  $("toastContainer").appendChild(toast);
+  setTimeout(() => { toast.style.opacity = "0"; setTimeout(() => toast.remove(), 300); }, 2800);
+}
+function setSync(ok, text) {
+  $("syncDot").className = "dot" + (ok ? " ok" : "");
+  $("syncText").textContent = text;
+}
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function fmtDate(iso) { const p = String(iso).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso; }
+function daysBetweenInclusive(fromISO, toISO) {
+  const a = fromISO.split("-"), b = toISO.split("-");
+  const d1 = Date.UTC(+a[0], +a[1] - 1, +a[2]), d2 = Date.UTC(+b[0], +b[1] - 1, +b[2]);
+  return Math.max(1, Math.floor((d2 - d1) / 864e5) + 1);
+}
+
+// ===== قراءة مصروفات «سجاير» من بيانات البرنامج المالي (نفس طريقة صفحة التحليل القديمة) =====
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
   });
 }
-
-function dayBefore(e){
-  const p=e.split("-");
-  const d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
-  d.setUTCDate(d.getUTCDate()-1);
-  return formatStrictISO(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());
-}
-
-function getAllSalaryCycles(arr){
-  const today=todayISO();
-  const txs=(arr||[]).map(x=>{
-    if(x&&x.date){const p=x.date.split("-");if(p.length===3)x.date=formatStrictISO(p[0],p[1],p[2]);}
-    return x;
-  }).filter(x=>x&&x.date);
-  const salaryDates=[...new Set(txs.filter(x=>x.type==="income"&&x.isSalaryBase).map(x=>x.date).sort())];
-  const cycles=[];
-  if(!salaryDates.length){
-    const dates=txs.map(x=>x.date).sort();
-    const start=dates.length?dates[0]:today;
-    cycles.push({id:`cycle_${start}_${today}`,label:`الدورة الحالية`,start,end:today});
-    return cycles;
-  }
-  for(let k=0;k<salaryDates.length;k++){
-    const start=salaryDates[k];
-    const isLast=k===salaryDates.length-1;
-    const end=isLast?today:dayBefore(salaryDates[k+1]);
-    cycles.push({id:`cycle_${start}_${end}`,label:isLast?`الدورة الحالية (${fmtDate(start)})`:`دورة ${fmtDate(start)}`,start,end});
-  }
-  return cycles.reverse(); // أحدث دورة فوق
-}
-
-function getTargetPercentages(){
-  const e=localStorage.getItem(localStorage.getItem("pf_country_mode")==="egypt"?TARGET_PCT_KEY+"_egypt":TARGET_PCT_KEY);
-  if(e)try{return JSON.parse(e)}catch(e){}
-  return{fixed:30,regular:30,personal:10,transfer:20,debt:0,savings:0};
-}
-
-function realAmount(e){return e?(e.type==="transfer"||e.type==="internal_transfer")?Number(e.totalKwd??e.amount)||0:Number(e.amount)||0:0}
-function debtKind(e){return e.type==="debt"?window.FinanceCore.normalizeDebtTx(e).debtType:null}
-function isRepayEntry(e){return debtKind(e)==="repay"&&!e.viaTransfer}
-function isCollectEntry(e){return debtKind(e)==="collect"}
-function isBorrowEntry(e){return debtKind(e)==="borrow"}
-function isLendEntry(e){return debtKind(e)==="lend"&&!e.viaTransfer}
-
-function getTxBudgetId(tx){
-  if(!tx)return null;
-  if(tx.type==="expense"){
-    if(tx.budgetId&&BUDGET_BY_KEY[tx.budgetId])return tx.budgetId;
-    if(tx.isFixed)return "fixed";
-    if(tx.isPersonalPurchase||tx.category==="أدوات ومشتريات شخصية"||tx.category==="نثريات ومتفرقات")return "personal";
-    return "regular";
-  }
-  if(tx.type==="transfer")return "transfer";
-  if(isRepayEntry(tx))return "debt";
-  return null;
-}
-
-function inPeriod(e,t){return e&&e.date>=t.start&&e.date<=t.end;}
-
-async function initAnalytics(){
-  await openDB();
-  allTxs=await new Promise((res,rej)=>{
-    const tx=db.transaction(STORE_NAME,"readonly").objectStore(STORE_NAME).getAll();
-    tx.onsuccess=()=>res(tx.result);
-    tx.onerror=()=>rej(tx.error);
+async function loadCigaretteTxs() {
+  const db = await openDB();
+  const all = await new Promise((res, rej) => {
+    const req = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => res(req.result || []);
+    req.onerror = () => rej(req.error);
   });
-  const egMode=localStorage.getItem("pf_country_mode")==="egypt";
-  if(egMode){
-    const isAhmed=n=>/احمد/.test(String(n||"").replace(/[أإآ]/g,"ا"));
-    const out=allTxs.filter(x=>x.egypt);
-    allTxs.filter(x=>x.type==="transfer").forEach(t=>{if((t.beneficiaries||[]).some(b=>isAhmed(b.name))&&Number(t.exchangeRate)>0)egRate=Number(t.exchangeRate);(t.beneficiaries||[]).filter(b=>isAhmed(b.name)).forEach(b=>out.push({id:"egsal_"+t.id,date:t.date,type:"income",category:"حوالة أحمد",isSalaryBase:true,amount:Number(b.shareKwd)||0,egpAmount:Number(b.egp)||0,egypt:true,account:"cash_default"}));});
-    allTxs=out;
-  }else allTxs=allTxs.filter(x=>!x.egypt);
-  
-  const cycles=getAllSalaryCycles(allTxs);
-  const sel=$("cycle-select");
-  if(!cycles.length){
-    sel.innerHTML='<option value="">لا توجد دورات مسجلة بعد</option>';
+  state.cigaretteTxs = all
+    .filter(tx => tx && tx.type === "expense" && tx.category === "سجاير" && !tx.egypt && tx.date)
+    .map(tx => ({ date: String(tx.date).slice(0, 10), amount: Math.abs(Number(tx.amount) || 0) }))
+    .filter(tx => tx.amount > 0)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// ===== الحساب =====
+// تجميع حسب اليوم: مصروف السجاير + اليدوي
+function buildDays() {
+  const byDay = {};
+  for (const tx of state.cigaretteTxs) {
+    if (!byDay[tx.date]) byDay[tx.date] = { date: tx.date, amount: 0, manualCigs: 0 };
+    byDay[tx.date].amount += tx.amount;
+  }
+  for (const log of state.manualLogs) {
+    if (!byDay[log.date]) byDay[log.date] = { date: log.date, amount: 0, manualCigs: 0 };
+    byDay[log.date].manualCigs += Number(log.cigarettes) || 0;
+  }
+  const price = state.settings.packPrice;
+  return Object.values(byDay)
+    .map(d => ({ ...d, boughtPacks: price > 0 ? d.amount / price : 0, totalPacks: (price > 0 ? d.amount / price : 0) + d.manualCigs / 20 }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+function computeStats(days) {
+  const { packPrice, baselineDaily } = state.settings;
+  if (!days.length) return { totalDays: 0, totalPacks: 0, avgDaily: 0, packsSaved: 0, moneySaved: 0 };
+  const totalPacks = days.reduce((s, d) => s + d.totalPacks, 0);
+  // الفترة من أول يوم مسجل لحد النهاردة، عشان أيام عدم الشراء تتحسب في المتوسط
+  const totalDays = daysBetweenInclusive(days[0].date, todayISO());
+  const avgDaily = totalPacks / totalDays;
+  const packsSaved = Math.max(0, totalDays * baselineDaily - totalPacks);
+  return { totalDays, totalPacks, avgDaily, packsSaved, moneySaved: packsSaved * packPrice };
+}
+
+// ===== الرسم =====
+function renderAll() {
+  const days = buildDays();
+  renderDashboard(days);
+  renderLogs(days);
+  renderManualList();
+  renderChecklist();
+  renderSavings();
+}
+function renderDashboard(days) {
+  const { packPrice, baselineDaily } = state.settings;
+  const st = computeStats(days);
+  $("statTotalSaved").textContent = st.moneySaved.toFixed(3);
+  $("statPacksSaved").textContent = st.packsSaved.toFixed(1);
+  $("statPackPrice").textContent = packPrice.toFixed(3);
+  $("statBaselineText").textContent = baselineDaily.toFixed(2);
+  $("statAvgDaily").textContent = st.avgDaily.toFixed(2);
+  const cmp = $("statAvgCompare");
+  if (!st.totalDays) {
+    cmp.textContent = "لسه مفيش مصروفات سجاير مسجلة";
+    cmp.className = "stat-note";
+  } else {
+    const diffPct = ((baselineDaily - st.avgDaily) / baselineDaily) * 100;
+    cmp.textContent = diffPct >= 0
+      ? "انخفاض بنسبة " + diffPct.toFixed(0) + "% عن متوسطك السابق (آخر " + st.totalDays + " يوم)"
+      : "أعلى بنسبة " + Math.abs(diffPct).toFixed(0) + "% من متوسطك السابق (آخر " + st.totalDays + " يوم)";
+    cmp.className = "stat-note " + (diffPct >= 0 ? "good" : "bad");
+  }
+  const done = DEFAULT_TASKS.filter(t => state.tasksChecked[t.id]).length;
+  $("statTasksDone").textContent = done + "/" + DEFAULT_TASKS.length;
+  const pct = Math.round(done / DEFAULT_TASKS.length * 100);
+  $("overallProgressBadge").textContent = pct + "% مكتمل";
+  $("overallProgressBar").style.width = pct + "%";
+  let currentWeek = 4;
+  const cards = $("weekSummaryCards");
+  cards.innerHTML = "";
+  for (let w = 1; w <= 4; w++) {
+    const wTasks = DEFAULT_TASKS.filter(t => t.week === w);
+    const wDone = wTasks.filter(t => state.tasksChecked[t.id]).length;
+    if (wDone < wTasks.length && currentWeek === 4 && w < 4) currentWeek = w;
+    if (wDone < wTasks.length && w === 4 && currentWeek === 4) currentWeek = 4;
+    const complete = wDone === wTasks.length;
+    const card = document.createElement("div");
+    card.className = "week-card" + (complete ? " done" : "");
+    card.innerHTML = '<div class="w-label">الأسبوع ' + w + '</div><div class="w-num">' + wDone + "/" + wTasks.length +
+      '</div><div class="week-track"><div class="week-bar" style="width:' + Math.round(wDone / wTasks.length * 100) + '%"></div></div>';
+    cards.appendChild(card);
+  }
+  // أول أسبوع غير مكتمل
+  currentWeek = 4;
+  for (let w = 1; w <= 4; w++) {
+    const wTasks = DEFAULT_TASKS.filter(t => t.week === w);
+    if (wTasks.some(t => !state.tasksChecked[t.id])) { currentWeek = w; break; }
+  }
+  $("statCurrentWeekText").textContent = done === DEFAULT_TASKS.length ? "الخطة خلصت، مبروك 🎉" : "الأسبوع الحالي: الأسبوع " + currentWeek;
+}
+function renderLogs(days) {
+  const tbody = $("logsTableBody");
+  $("logsCountBadge").textContent = days.length + " يوم";
+  if (!days.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:32px">لسه مفيش مصروفات «سجاير» في البرنامج.</td></tr>';
     return;
   }
-  sel.innerHTML=cycles.map((c,i)=>`<option value="${c.start}|${c.end}">${c.label} [${fmtDate(c.start)} ← ${fmtDate(c.end)}]</option>`).join("");
-  onCycleChange();
+  tbody.innerHTML = [...days].reverse().map(d =>
+    "<tr><td style='font-weight:700;color:#1e293b;white-space:nowrap'>" + fmtDate(d.date) + "</td>" +
+    "<td>" + d.amount.toFixed(3) + " د.ك</td>" +
+    "<td>" + d.boughtPacks.toFixed(2) + " علبة</td>" +
+    "<td>" + (d.manualCigs ? d.manualCigs + " سيجارة" : "—") + "</td>" +
+    "<td><span class='pill" + (d.totalPacks > state.settings.baselineDaily ? " red" : "") + "'>" + d.totalPacks.toFixed(2) + " علبة</span></td></tr>"
+  ).join("");
 }
-
-function onCycleChange(){
-  const val=$("cycle-select").value;
-  if(!val)return;
-  const [start, end]=val.split("|");
-  const cycle={start, end};
-  $("cycle-dates-info").textContent=`الفترة: من ${fmtDate(start)} إلى ${fmtDate(end)}`;
-  
-  calculateAndRenderStats(allTxs, cycle);
+function renderManualList() {
+  const box = $("manualList");
+  if (!state.manualLogs.length) { box.innerHTML = ""; return; }
+  box.innerHTML = "<div class='muted' style='font-weight:700;margin-bottom:8px'>تسجيلاتك اليدوية:</div>" +
+    [...state.manualLogs].sort((a, b) => b.date.localeCompare(a.date)).map(log =>
+      "<div class='row-between' style='padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:14px'>" +
+      "<span>" + fmtDate(log.date) + " — " + log.cigarettes + " سيجارة" + (log.note ? " · " + esc(log.note) : "") + "</span>" +
+      "<button class='link-btn' style='color:#e11d48' data-del-manual='" + esc(log.id) + "'>حذف</button></div>"
+    ).join("");
+  box.querySelectorAll("[data-del-manual]").forEach(btn => btn.addEventListener("click", () => {
+    state.manualLogs = state.manualLogs.filter(l => l.id !== btn.dataset.delManual);
+    saveManual(); renderAll(); showToast("اتحذف التسجيل اليدوي");
+  }));
 }
-
-function calculateAndRenderStats(txs, cycle){
-  const daysCount=dateDiffDays(cycle.start, cycle.end)+1;
-  const inC=txs.filter(x=>inPeriod(x,cycle));
-  const totalInc=inC.filter(x=>x.type==="income").reduce((s,x)=>s+realAmount(x),0);
-  const expOnly=inC.filter(x=>x.type==="expense").reduce((s,x)=>s+realAmount(x),0);
-  const trOnly=inC.filter(x=>x.type==="transfer").reduce((s,x)=>s+realAmount(x),0);
-  const repaid=inC.filter(isRepayEntry).reduce((s,x)=>s+realAmount(x),0);
-  const collected=inC.filter(isCollectEntry).reduce((s,x)=>s+realAmount(x),0);
-  const borrowed=inC.filter(isBorrowEntry).reduce((s,x)=>s+realAmount(x),0);
-  const lent=inC.filter(isLendEntry).reduce((s,x)=>s+realAmount(x),0);
-  const totalExp=expOnly+trOnly+repaid+lent;
-  const cashIn=totalInc+collected+borrowed;
-  
-  // القوانين الإحصائية والرياضية
-  const burnRate=daysCount>0?(totalExp/daysCount):0; // المعدل اليومي للمنصرف
-  const depletionDay=burnRate>0?Math.round(totalInc/burnRate):daysCount; // يوم النفاد الافتراضي
-  const savingsRate=totalInc>0?((cashIn-totalExp)/totalInc)*100:0; // نسبة الفائض/الادخار
-  
-  const statsGrid=$("stats-grid");
-  statsGrid.innerHTML=`
-    <div class="stat-card"><span class="stat-title">⏱️ مدة الدورة</span><span class="stat-val">${daysCount} يوم</span></div>
-    <div class="stat-card"><span class="stat-title">📥 إجمالي الدخل</span><span class="stat-val good">${money(totalInc)}</span></div>
-    <div class="stat-card"><span class="stat-title">📤 إجمالي المنصرف</span><span class="stat-val bad">${money(totalExp)}</span></div>
-    <div class="stat-card"><span class="stat-title">🧾 مصروفات فقط</span><span class="stat-val">${money(expOnly)}</span></div>
-    <div class="stat-card"><span class="stat-title">✈️ حوالات</span><span class="stat-val">${money(trOnly)}</span></div>
-    <div class="stat-card"><span class="stat-title">🤝 سددت ديون</span><span class="stat-val">${money(repaid)}</span></div>
-    <div class="stat-card"><span class="stat-title">💰 حصّلت ديون ليّ</span><span class="stat-val good">${money(collected)}</span></div>
-    <div class="stat-card"><span class="stat-title">📥 استلفت</span><span class="stat-val">${money(borrowed)}</span></div>
-    <div class="stat-card"><span class="stat-title">🤲 سلّفت</span><span class="stat-val">${money(lent)}</span></div>
-    <div class="stat-card"><span class="stat-title">🔥 المعدل اليومي للمنصرف</span><span class="stat-val">${money(burnRate)} / يوم</span></div>
-    <div class="stat-card"><span class="stat-title">⚡ يوم نفاد السيولة الافتراضي</span><span class="stat-val">اليوم الـ ${depletionDay}</span></div>
-    <div class="stat-card"><span class="stat-title">🛡️ نسبة الفائض / الادخار</span><span class="stat-val ${savingsRate>=0?"good":"bad"}">${savingsRate.toFixed(1)}%</span></div>
-  `;
-
-  // تحليل الصناديق
-  const targets=getTargetPercentages();
-  const boxesContainer=$("boxes-container");
-  
-  let boxesHTML="";
-  BUDGET_ITEMS.forEach(b=>{
-    let max=0, spent=0;
-    if(b.isDynamic){
-      // حساب الطوارئ التلقائي
-      let surplus=0, totalMaxBase=0;
-      ["fixed","regular","personal","transfer","debt"].forEach(k=>{
-        const p=targets[k]||0;
-        const bm=totalInc*(p/100);
-        const bs=txs.filter(x=>inPeriod(x,cycle)&&getTxBudgetId(x)===k).reduce((s,x)=>s+realAmount(x),0);
-        surplus+=(bm-bs);
-        totalMaxBase+=bm;
-      });
-      const unalloc=Math.max(0,totalInc-totalMaxBase);
-      max=unalloc+Math.max(0,surplus);
-      spent=txs.filter(x=>inPeriod(x,cycle)&&getTxBudgetId(x)==="emergency").reduce((s,x)=>s+realAmount(x),0);
-    }else{
-      const pct=targets[b.key]||0;
-      max=totalInc*(pct/100);
-      spent=txs.filter(x=>inPeriod(x,cycle)&&getTxBudgetId(x)===b.key).reduce((s,x)=>s+realAmount(x),0);
-    }
-    
-    const boxPct=max>0?Math.min(100,(spent/max)*100):(spent>0?100:0);
-    const catWeight=totalExp>0?(spent/totalExp)*100:0; // وزنه من إجمالي الصرف
-    const rem=max-spent;
-
-    boxesHTML+=`
-      <div class="bud-card">
-        <div class="bud-head">
-          <span class="bud-name">${b.icon} ${b.label}</span>
-          <span class="bud-pct">${boxPct.toFixed(0)}% مستهلك</span>
-        </div>
-        <div class="cap-track"><div class="cap-bar" style="width:${boxPct}%;background:${boxPct>=100?'var(--red-val)':boxPct>=80?'var(--amber-val)':'var(--emerald-neon)'}"></div></div>
-        <div class="row-between small" style="margin-top:2px">
-          <span>الحد/المتاح: <strong>${money(max)}</strong></span>
-          <span>المنصرف: <strong class="bad">${money(spent)}</strong></span>
-          <span>المتبقي: <strong class="${rem>=0?'good':'bad'}">${money(rem)}</strong></span>
-        </div>
-        <div class="small" style="color:var(--ink-muted)">النسبة الفعلية من دخل الدورة: <strong style="color:${totalInc>0&&spent/totalInc*100>(targets[b.key]||0)?'var(--red-val)':'var(--green-val)'}">${totalInc>0?(spent/totalInc*100).toFixed(1):0}%</strong> / المستهدفة <strong>${targets[b.key]||0}%</strong> · وزن الصندوق من المصاريف: <strong>${catWeight.toFixed(1)}%</strong></div>
-      </div>
-    `;
-  });
-  boxesContainer.innerHTML=boxesHTML;
-  renderExtraAnalysis(txs,cycle,totalInc,totalExp);
+function renderChecklist() {
+  const container = $("checklistContainer");
+  container.innerHTML = "";
+  for (let w = 1; w <= 4; w++) {
+    const wTasks = DEFAULT_TASKS.filter(t => t.week === w);
+    const wDone = wTasks.filter(t => state.tasksChecked[t.id]).length;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.padding = "0";
+    card.style.overflow = "hidden";
+    card.innerHTML =
+      "<div class='week-head'><h3>" + esc(wTasks[0].weekTitle) + "</h3>" +
+      "<span class='pill'" + (wDone === wTasks.length ? "" : " style='background:#fff;border:1px solid #e2e8f0;color:#475569'") + ">" + wDone + "/" + wTasks.length + "</span></div>" +
+      "<div style='padding:16px'>" + wTasks.map(t => {
+        const checked = !!state.tasksChecked[t.id];
+        return "<label class='task" + (checked ? " checked" : "") + "'><input type='checkbox' data-task-id='" + t.id + "'" + (checked ? " checked" : "") + "><span>" + esc(t.label) + "</span></label>";
+      }).join("") + "</div>";
+    container.appendChild(card);
+  }
+  container.querySelectorAll("[data-task-id]").forEach(cb => cb.addEventListener("change", () => {
+    state.tasksChecked[cb.dataset.taskId] = cb.checked;
+    saveTasks(); renderAll();
+  }));
 }
-
-function barRow(label,val,max,color,sub){
-  const pct=max>0?Math.min(100,(val/max)*100):0;
-  return `<div class="bud-card"><div class="bud-head"><span class="bud-name">${label}</span><span class="bud-pct">${money(val)}</span></div><div class="cap-track"><div class="cap-bar" style="width:${pct}%;background:${color}"></div></div>${sub?`<div class="small">${sub}</div>`:""}</div>`;
-}
-function renderExtraAnalysis(txs,cycle,totalInc,totalExp){
-  const esc=v=>String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  // categories
-  const cats={};
-  txs.filter(x=>inPeriod(x,cycle)&&x.type==="expense").forEach(x=>{const c=x.category||"أخرى";cats[c]=(cats[c]||0)+realAmount(x);});
-  const catEntries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
-  const catMax=catEntries.length?catEntries[0][1]:0,expTotal=catEntries.reduce((a,[,v])=>a+v,0);
-  $("cats-box").innerHTML=catEntries.length?catEntries.map(([c,v])=>barRow(esc(c),v,catMax,"var(--emerald-neon)",expTotal>0?(v/expTotal*100).toFixed(1)+"% من مصروفات الدورة":"")).join(""):'<span class="small">لا مصروفات في الدورة.</span>';
-  // transfers all-time cost per 1000
-  const trs=txs.filter(x=>x.type==="transfer").sort((a,b)=>a.date.localeCompare(b.date));
-  const trHtml=trs.slice(-6).map(x=>{
-    const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);
-    const kwd=Number(x.totalKwd??x.amount)||0;
-    const rate=egp>0?(kwd/egp*1000):0;
-    return `<div class="row-between small"><span>${fmtDate(x.date)} — ${egp.toLocaleString("en-US")} ج.م</span><strong style="color:var(--amber-val)">${rate?rate.toFixed(3)+" د.ك / 1,000":"—"}</strong></div>`;
+function renderSavings() {
+  const { packPrice, baselineDaily } = state.settings;
+  const annualSpend = baselineDaily * packPrice * 365;
+  $("modalBaseline").textContent = baselineDaily.toFixed(2);
+  $("modalPrice").textContent = packPrice.toFixed(3);
+  $("modalAnnualSpend").textContent = annualSpend.toFixed(2) + " د.ك";
+  $("savingsTableBody").innerHTML = [10, 20, 30, 50, 100].map(p => {
+    const annualSave = annualSpend * p / 100;
+    return "<tr" + (p === 100 ? " style='background:rgba(236,253,245,.7);font-weight:700'" : "") + ">" +
+      "<td>" + p + "%" + (p === 100 ? " (إقلاع تام)" : "") + "</td>" +
+      "<td>" + (annualSave / 12).toFixed(2) + " د.ك</td>" +
+      "<td style='color:#047857;font-weight:700'>" + annualSave.toFixed(2) + " د.ك</td></tr>";
   }).join("");
-  const rates=trs.map(x=>{const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);return egp>0?(Number(x.totalKwd??x.amount)||0)/egp*1000:0;}).filter(Boolean);
-  const best=rates.length?Math.min(...rates):0,last=rates.length?rates[rates.length-1]:0;
-  $("transfers-box").innerHTML=trs.length?trHtml+`<div class="row-between" style="border-top:1px dashed var(--border-subtle);padding-top:6px;margin-top:6px"><span class="small">أفضل تكلفة وصلت لها: <strong class="good">${best.toFixed(3)}</strong></span><span class="small">آخر حوالة: <strong style="color:var(--amber-val)">${last.toFixed(3)}</strong></span></div>`:'<span class="small">لا حوالات مسجلة.</span>';
-  // debts outstanding per person (all time)
-  const by={};
-  txs.filter(x=>x.type==="debt").forEach(x=>{const i=window.FinanceCore.debtImpact(x);by[x.person||"غير محدد"]=(by[x.person||"غير محدد"]||0)+i.owed-i.due;});
-  const owed=Object.entries(by).filter(([,n])=>n>0.001).sort((a,b)=>b[1]-a[1]);
-  const due=Object.entries(by).filter(([,n])=>n<-0.001).sort((a,b)=>a[1]-b[1]);
-  $("debts-box").innerHTML=
-    `<div class="row-between"><span>لسه عليك (${owed.length}):</span><strong class="bad">${money(owed.reduce((a,[,n])=>a+n,0))}</strong></div>`+
-    owed.map(([n,v])=>`<div class="row-between small"><span>${esc(n)}</span><strong class="bad">${money(v)}</strong></div>`).join("")+
-    `<div class="row-between" style="margin-top:6px"><span>لسه ليك (${due.length}):</span><strong class="good">${money(-due.reduce((a,[,n])=>a+n,0))}</strong></div>`+
-    due.map(([n,v])=>`<div class="row-between small"><span>${esc(n)}</span><strong class="good">${money(-v)}</strong></div>`).join("");
-  // cycles comparison: all cycles + champions
-  const allCycles=getAllSalaryCycles(txs).slice().reverse();
-  const cycData=allCycles.map((c,idx)=>{
-    const inC=txs.filter(x=>inPeriod(x,c));
-    const sum=f=>inC.filter(f).reduce((a,x)=>a+realAmount(x),0);
-    const inc=sum(x=>x.type==="income"),exp=sum(x=>x.type==="expense"),tr=sum(x=>x.type==="transfer");
-    const repaid=sum(isRepayEntry),collected=sum(isCollectEntry),borrowed=sum(isBorrowEntry),lent=sum(isLendEntry);
-    const days=dateDiffDays(c.start,c.end);
-    const cashNet=(inc+collected+borrowed)-(exp+tr+repaid+lent);
-    const ratesC=inC.filter(x=>x.type==="transfer").map(x=>{const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);return egp>0?realAmount(x)/egp*1000:0;}).filter(Boolean);
-    return{label:c.label,start:c.start,end:c.end,days,inc,exp,tr,repaid,collected,borrowed,lent,cashNet,
-      dailyExp:days>0?exp/days:0,savingsRate:inc>0?cashNet/inc*100:0,
-      bestRate:ratesC.length?Math.min(...ratesC):0,isCurrent:idx===allCycles.length-1};
-  });
-  const completed=cycData.filter(c=>!c.isCurrent);
-  const pool=completed.length?completed:cycData;
-  const champ=(arr,key,dir)=>arr.length?arr.slice().sort((a,b)=>dir==="min"?a[key]-b[key]:b[key]-a[key])[0]:null;
-  const chExp=champ(pool,"dailyExp","min"),chRepay=champ(cycData,"repaid","max"),chInc=champ(cycData,"inc","max"),
-        chSave=champ(pool,"savingsRate","max"),chCollect=champ(cycData,"collected","max"),
-        chRate=champ(cycData.filter(c=>c.bestRate>0),"bestRate","min");
-  const champHtml=[
-    chExp?`🏆 أقل مصروفات يومية: <strong>${esc(chExp.label)}</strong> بـ ${money(chExp.dailyExp)} / يوم`:"",
-    chRepay&&chRepay.repaid>0?`🏆 أكتر دورة سددت فيها ديون: <strong>${esc(chRepay.label)}</strong> بـ ${money(chRepay.repaid)}`:"",
-    chInc?`🏆 أعلى دخل: <strong>${esc(chInc.label)}</strong> بـ ${money(chInc.inc)}`:"",
-    chSave?`🏆 أعلى نسبة فائض: <strong>${esc(chSave.label)}</strong> بـ ${chSave.savingsRate.toFixed(1)}%`:"",
-    chCollect&&chCollect.collected>0?`🏆 أكتر دورة حصّلت فيها ديون: <strong>${esc(chCollect.label)}</strong> بـ ${money(chCollect.collected)}`:"",
-    chRate?`🏆 أفضل تكلفة حوالة: <strong>${esc(chRate.label)}</strong> بـ ${chRate.bestRate.toFixed(3)} لكل ألف`:""
-  ].filter(Boolean).map(t=>`<div class="small" style="background:rgba(5,150,105,.07);border:1px solid var(--border-neon);border-radius:10px;padding:8px;color:var(--ink)">${t}</div>`).join("");
-  const cycMax=Math.max(1,...cycData.map(c=>Math.max(c.inc,c.exp+c.tr)));
-  $("cycles-box").innerHTML=(champHtml?`<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px">${champHtml}</div>`:"")+
-    (cycData.map(c=>barRow(esc(c.label)+(c.isCurrent?" ⏳ لسه شغالة":""),c.exp+c.tr,cycMax,"var(--sky-val)",
-      `دخل ${money(c.inc)} • مصروفات ${money(c.exp)} (${money(c.dailyExp)}/يوم) • حوالات ${money(c.tr)}<br>سددت ديون ${money(c.repaid)} • حصّلت ${money(c.collected)} • استلفت ${money(c.borrowed)} • سلّفت ${money(c.lent)}<br>صافي كاش <strong class="${c.cashNet>=0?"good":"bad"}">${money(c.cashNet)}</strong> • فائض ${c.savingsRate.toFixed(1)}% • ${c.days} يوم`)).join("")||'<span class="small">لا دورات.</span>');
-  // insights
-  const ins=[];
-  const net=totalInc-totalExp;
-  ins.push(net>=0?`✅ الدورة دي فائضها ${money(net)}، يعني ماشي في الأمان.`:`⚠️ المنصرف أعلى من الدخل بـ ${money(-net)} في الدورة دي.`);
-  if(catEntries.length&&expTotal>0)ins.push(`🧾 أكبر تصنيف مصروفات: ${esc(catEntries[0][0])} بـ ${money(catEntries[0][1])} (${(catEntries[0][1]/expTotal*100).toFixed(0)}% من مصروفات الدورة).`);
-  if(owed.length)ins.push(`🤝 لسه عليك ${money(owed.reduce((a,[,n])=>a+n,0))} لـ ${owed.length} أشخاص، أكبرهم ${esc(owed[0][0])} بـ ${money(owed[0][1])}.`);
-  if(rates.length&&last>best)ins.push(`✈️ آخر حوالة تكلفتها ${last.toFixed(3)} لكل ألف، وأفضل تكلفة وصلت لها ${best.toFixed(3)}، استنى السعر ينزل زي ما بيحصل بعد 10 بالليل.`);
-  else if(rates.length)ins.push(`✈️ آخر حوالة كانت بأفضل تكلفة وصلت لها: ${last.toFixed(3)} لكل ألف.`);
-  $("insights-box").innerHTML=ins.map(t=>`<div class="small" style="background:rgba(16,185,129,.06);border:1px solid var(--border-neon);border-radius:10px;padding:8px;color:var(--ink)">${t}</div>`).join("");
+}
+function switchTab(name) {
+  document.querySelectorAll("main > section").forEach(sec => sec.classList.add("hidden"));
+  $("tab-" + name).classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === name));
+}
+function updateManualPreview() {
+  const cigs = Math.max(0, Number($("manualCigarettes").value) || 0);
+  $("manualPreview").textContent = (cigs / 20).toFixed(2) + " علبة";
 }
 
-const GEMINI_KEY_STORE="pf_gemini_key";
-async function askGemini(){
-  const keyEl=$("gemini-key"),out=$("gemini-out"),btn=$("gemini-btn");
-  const key=(keyEl.value||localStorage.getItem(GEMINI_KEY_STORE)||"").trim();
-  if(!key){out.textContent="الصق مفتاح Gemini الأول، هتلاقيه في Google AI Studio.";return;}
-  localStorage.setItem(GEMINI_KEY_STORE,key);keyEl.value="";
-  btn.disabled=true;out.textContent="Gemini بيفكر...";
-  try{
-    const cycles=getAllSalaryCycles(allTxs);
-    const cur=cycles[0]||{start:todayISO(),end:todayISO()};
-    const inC=allTxs.filter(x=>inPeriod(x,cur));
-    const sum=f=>inC.filter(f).reduce((a,x)=>a+realAmount(x),0);
-    const cats={};inC.filter(x=>x.type==="expense").forEach(x=>{cats[x.category||"أخرى"]=(cats[x.category||"أخرى"]||0)+realAmount(x);});
-    const by={};allTxs.filter(x=>x.type==="debt").forEach(x=>{const i=window.FinanceCore.debtImpact(x);by.p=(by.p||0)+i.owed-i.due;});
-    const trs=allTxs.filter(x=>x.type==="transfer");
-    const rates=trs.map(x=>{const egp=(x.beneficiaries||[]).reduce((a,b)=>a+(Number(b.egp)||0),0);return egp>0?realAmount(x)/egp*1000:0;}).filter(Boolean);
-    const summary={cycle:{start:cur.start,end:cur.end},income:sum(x=>x.type==="income"),
-      expensesByCategory:cats,transfersKwd:sum(x=>x.type==="transfer"),
-      debtRepaid:sum(isRepayEntry),debtCollected:sum(isCollectEntry),
-      netDebtRemaining:by.p||0,bestTransferRatePer1000:rates.length?Math.min(...rates):null,
-      lastTransferRatePer1000:rates.length?rates[rates.length-1]:null,cyclesCount:cycles.length};
-    const prompt="انت مستشار مالي لمغترب مصري في الكويت بيحول لأهله وعليه التزامات. دي أرقام مجمعة من دورته الحالية بالدينار الكويتي: "+JSON.stringify(summary)+" اديني توصيات عملية قصيرة للشهر الجاي: ايه يقلله، يسدد ديون ازاي، يحول امتى. نقاط بالعربي البسيط، من غير ما تخترع أرقام مش موجودة.";
-    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",{
-      method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-      body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
-    const data=await res.json();
-    if(!res.ok)throw new Error(data?.error?.message||res.status);
-    out.textContent=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"Gemini ما ردش، جرب تاني.";
-  }catch(e){out.textContent="حصلت مشكلة: "+e.message+" — اتأكد من المفتاح والنت.";}
-  finally{btn.disabled=false;}
-}
-window.addEventListener("DOMContentLoaded",()=>{initAnalytics();if(localStorage.getItem(GEMINI_KEY_STORE))$("gemini-key").placeholder="المفتاح محفوظ على جهازك ✓";});
+// ===== الأحداث والبداية =====
+document.addEventListener("DOMContentLoaded", async () => {
+  loadLocal();
+  $("manualDate").value = todayISO();
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+  $("quickLogBtn").addEventListener("click", () => switchTab("log"));
+  $("manualCigarettes").addEventListener("input", updateManualPreview);
+
+  $("manualForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const cigarettes = Math.max(0, Math.round(Number($("manualCigarettes").value) || 0));
+    if (!cigarettes) return;
+    state.manualLogs.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      date: $("manualDate").value || todayISO(),
+      cigarettes,
+      note: $("manualNote").value.trim(),
+    });
+    saveManual();
+    $("manualCigarettes").value = ""; $("manualNote").value = ""; updateManualPreview();
+    renderAll();
+    showToast("اتحفظ التسجيل اليدوي");
+  });
+
+  $("resetTasksBtn").addEventListener("click", () => {
+    state.tasksChecked = {}; saveTasks(); renderAll(); showToast("اتعملت إعادة ضبط للمهام");
+  });
+
+  $("openSavingsBtn").addEventListener("click", () => { renderSavings(); $("savingsModal").classList.add("open"); });
+  $("openSettingsBtn").addEventListener("click", () => {
+    $("settingPackPrice").value = state.settings.packPrice;
+    $("settingBaselineDaily").value = state.settings.baselineDaily;
+    $("settingsModal").classList.add("open");
+  });
+  document.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", () => $(el.dataset.close).classList.remove("open")));
+  document.querySelectorAll(".modal-bg").forEach(bg => bg.addEventListener("click", e => { if (e.target === bg) bg.classList.remove("open"); }));
+
+  $("settingsForm").addEventListener("submit", e => {
+    e.preventDefault();
+    state.settings.packPrice = Math.max(0.05, Number($("settingPackPrice").value) || 0.4);
+    state.settings.baselineDaily = Math.max(0.1, Number($("settingBaselineDaily").value) || 1.3);
+    saveSettings();
+    $("settingsModal").classList.remove("open");
+    renderAll();
+    showToast("اتحفظت الإعدادات");
+  });
+
+  renderAll();
+  try {
+    await loadCigaretteTxs();
+    setSync(true, "بيانات «سجاير» جاية من برنامجك المالي");
+  } catch (err) {
+    console.error(err);
+    setSync(false, "مش قادر أقرأ بيانات البرنامج، التسجيل اليدوي شغال");
+  }
+  renderAll();
+});
 </script>
-<script>try{if(localStorage.getItem("pf_country_mode")==="egypt")document.getElementById("hdr-pill").textContent="مصر · ج.م";}catch(e){}</script></body>
+</body>
 </html>
