@@ -1373,7 +1373,7 @@ window.addEventListener("DOMContentLoaded",async()=>{
     initTheme();privacyHidden=localStorage.getItem(K_PRIVACY)==="1";if($("privacy-toggle-btn"))$("privacy-toggle-btn").textContent=privacyHidden?"🙈":"👁️";
     initDates();loadTargetPercentages();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateCategorySelects();applyCountryMode();populatePeopleSelects();populateAccountSelects();
     renderPeopleList();renderCatsList();addBeneficiary();syncAmountDisplays();await openDB();await lastTransferRate();await refreshAllViews();
-    const params=new URLSearchParams(window.location.search);if(params.get("view")==="backup")switchMainView("backup");const editQ=params.get("edit")||localStorage.getItem(K_EDIT_TX);if(editQ)await loadTransactionForEdit(editQ);
+    const params=new URLSearchParams(window.location.search);if(params.get("view")==="backup")switchMainView("backup");const editQ=params.get("edit")||localStorage.getItem(K_EDIT_TX);if(editQ)await loadTransactionForEdit(editQ);else if(params.get("debt")){try{const pf=JSON.parse(localStorage.getItem("pf_debt_prefill")||"null");localStorage.removeItem("pf_debt_prefill");if(pf){openInputForm("debt");if([...$("debt-person-select").options].some(o=>o.value===pf.person))$("debt-person-select").value=pf.person;$("debt-amount").value=pf.amount;const dt=pf.kind==="agreement"?"agreement":pf.kind;if([...$("debt-type").options].some(o=>o.value===dt))$("debt-type").value=dt;toggleNonCashSide();syncPickerLabels();syncAmountDisplays();}}catch(e){}}
   }catch(e){console.warn("Init:",e)}
 });
 
