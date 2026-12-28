@@ -568,7 +568,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setSync(true, "بيانات «سجاير» جاية من برنامجك المالي");
   } catch (err) {
     console.error(err);
-    setSync(false, "مش قادر أقرأ بيانات البرنامج، التسجيل اليدوي شغال");
+    setSync(false, "مش قادر أقرأ بيانات البرنامج: " + (err && err.message ? err.message : err));
   }
   renderAll();
 });
