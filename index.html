@@ -1229,6 +1229,7 @@ function openInputForm(type){
   $("view-input").classList.remove("hidden");
   syncFabsVisibility();
   switchInputTab(type,{force:true});
+  setTimeout(()=>{const el=amountInputForTab();if(el)openCalcSheet(el,"Amount");},80);
 }
 function resetInputForm(){
   closeCalcSheet(false);
