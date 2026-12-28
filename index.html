@@ -85,7 +85,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .mm-save-main.debt{background:#be123c}
 .mm-save-cont{border:1px solid var(--border-subtle);border-radius:10px;padding:11px 14px;font-size:12px;font-weight:800;background:#fff;color:var(--ink)}
 .mm-dock{background:#f8fafc;border-top:1px solid #cbd5e1;flex-shrink:0;max-height:42vh;overflow-y:auto}
-.mm-numpad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.mm-numpad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.mm-key[data-k="التالي"]{grid-column:span 4}
 .mm-key{border:0;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;background:#fff;color:#0f172a;font-size:18px;font-weight:800;padding:13px 4px;min-height:50px}
 .mm-key:active{background:#e2e8f0}
 .mm-key.op{background:#f1f5f9;color:#0e7c6b}
@@ -312,7 +312,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       </div>
       <div class="mm-row">
         <span class="mm-row-lbl">المصدر</span>
-        <select id="income-category" class="mm-inline-input"></select>
+        <button type="button" class="mm-inline-input" style="text-align:right;background:none;border:0" onclick="openSelectGrid('income-category',this)">راتب أساسي</button><select id="income-category" style="display:none"></select>
       </div>
       <div style="padding:8px 14px;border-bottom:1px solid #e2e8f0">
         <label class="checkline" style="margin:0"><input type="checkbox" id="is-salary-base"><span>راتب أساسي — بداية دورة المتابعة</span></label>
@@ -322,11 +322,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     <div id="section-internal_transfer" class="hidden">
       <div class="mm-row">
         <span class="mm-row-lbl">من حساب</span>
-        <select id="int-from-account" class="mm-inline-input"></select>
+        <button type="button" class="mm-inline-input" style="text-align:right;background:none;border:0" onclick="openSelectGrid('int-from-account',this)">اختر</button><select id="int-from-account" style="display:none"></select>
       </div>
       <div class="mm-row">
         <span class="mm-row-lbl">إلى حساب</span>
-        <select id="int-to-account" class="mm-inline-input"></select>
+        <button type="button" class="mm-inline-input" style="text-align:right;background:none;border:0" onclick="openSelectGrid('int-to-account',this)">اختر</button><select id="int-to-account" style="display:none"></select>
       </div>
       <div class="mm-row" onclick="openDock('numpad')">
         <span class="mm-row-lbl">المبلغ (د.ك)</span>
@@ -357,7 +357,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <span class="mm-row-val mm-amount-val debt" id="mm-debt-display">0.000</span>
         <input id="debt-amount" type="number" min="0.001" step="0.001" inputmode="decimal" style="display:none">
       </div>
-      <div><label>نوع الحركة</label><select id="debt-type" onchange="toggleNonCashSide()"><option value="borrow">📥 استلفت</option><option value="repay">💸 سددت</option><option value="lend">📤 سلّفت</option><option value="collect">💰 حصّلت</option><option value="non_cash">📌 إثبات دين</option><option value="agreement">🤝 تسوية بالتراضي</option></select></div>
+      <div><label>نوع الحركة</label><button type="button" class="btn btn-soft" style="width:100%" onclick="openSelectGrid('debt-type',this)">📥 استلفت</button><select id="debt-type" style="display:none" onchange="toggleNonCashSide()"><option value="borrow">📥 استلفت</option><option value="repay">💸 سددت</option><option value="lend">📤 سلّفت</option><option value="collect">💰 حصّلت</option><option value="non_cash">📌 إثبات دين</option><option value="agreement">🤝 تسوية بالتراضي</option></select></div>
       <div id="debt-noncash-side-wrap" class="hidden">
         <label>موقف الالتزام</label>
         <select id="debt-noncash-side"><option value="debtor">دين عليّ</option><option value="creditor">دين ليّ</option></select>
@@ -371,12 +371,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     </div>
   </div>
 
+
+  <div id="mm-dock" class="mm-dock"></div>
   <div class="mm-save-bar">
     <button type="button" id="save-transaction" class="mm-save-main" onclick="saveTransaction(false)">حفظ 💾</button>
     <button type="button" id="save-continue-btn" class="mm-save-cont" onclick="saveTransaction(true)">حفظ واستمرار</button>
   </div>
-
-  <div id="mm-dock" class="mm-dock"></div>
 </div>
 
 <section id="view-backup" class="view stack hidden">
@@ -1073,7 +1073,7 @@ function renderDock(){
     dock.querySelectorAll(".mm-acc-tile").forEach(btn=>{btn.onclick=()=>{$("tx-account").value=btn.dataset.acc;syncAccountLabel();openDock("numpad");};});
     return;
   }
-  const keys=[["1","1"],["2","2"],["3","3"],["⌫","op"],["4","4"],["5","5"],["6","6"],["-","op"],["7","7"],["8","8"],["9","9"],["+","op"],[".","."],["0","0"],["=","op"],["التالي","next"]];
+  const keys=[["1","1"],["2","2"],["3","3"],["⌫","op"],["4","4"],["5","5"],["6","6"],["-","op"],["7","7"],["8","8"],["9","9"],["+","op"],[".","."],["0","0"],["×","op"],["÷","op"],["التالي","next"]];
   dock.innerHTML=`<div class="mm-numpad">${keys.map(([k,cls])=>`<button type="button" class="mm-key ${cls}" data-k="${k}">${k}</button>`).join("")}</div>`;
   dock.querySelectorAll(".mm-key").forEach(b=>{
     b.onclick=()=>{
@@ -1084,7 +1084,7 @@ function renderDock(){
       }
       if(k==="⌫"){mmExpr=mmExpr.slice(0,-1);const val=mmExpr?Math.max(0,evalMathExpr(mmExpr)):0;inp.value=val>0?val:"";}
       else if(k==="="){const val=Math.max(0,evalMathExpr(mmExpr));inp.value=val>0?val.toFixed(3):"";mmExpr=inp.value;}
-      else{if(k==="."&&/[0-9.]*\.[0-9]*$/.test(mmExpr.split(/[+\-*/]/).pop()||""))return;mmExpr+=k;if(/^[0-9.]+$/.test(mmExpr))inp.value=mmExpr;}
+      else{if(k==="×")k="*";if(k==="÷")k="/";if(k==="."&&/[0-9.]*\.[0-9]*$/.test(mmExpr.split(/[+\-*/]/).pop()||""))return;mmExpr+=k;if(/^[0-9.]+$/.test(mmExpr))inp.value=mmExpr;}
       syncAmountDisplays();if(inputTab==="transfer")calculateExchange();
     };
   });
@@ -1250,3 +1250,12 @@ async function renamePerson(oldName){const name=prompt("الاسم الجديد:
 </script>
 </body>
 </html>
+
+<script>
+function openSelectGrid(id,btn){
+  const sel=document.getElementById(id),dock=document.getElementById("mm-dock");
+  dock.style.display="";
+  dock.innerHTML='<div class="mm-cat-grid">'+[...sel.options].map(o=>`<button type="button" class="mm-cat-tile${o.value===sel.value?" selected":""}" data-v="${o.value.replace(/"/g,"")}">${o.textContent}</button>`).join("")+'</div>';
+  dock.querySelectorAll(".mm-cat-tile").forEach(b=>b.onclick=()=>{sel.value=b.dataset.v;btn.textContent=b.textContent;sel.dispatchEvent(new Event("change"));openDock("numpad");});
+}
+</script>
