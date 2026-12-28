@@ -1206,8 +1206,10 @@ function closeCalcSheet(apply){
     if(calcState.targetEl.classList.contains("beneficiary-amount"))calculateExchange();
     if(inputTab==="transfer")calculateExchange();
   }
+  const wasAmount=apply&&calcState?.mode==="calc";
   calcState=null;
   $("calc-backdrop")?.classList.add("hidden");
+  if(wasAmount&&inputTab==="expense")setTimeout(openCategorySheet,60);
   $("fullcalc-overlay")?.classList.add("hidden");
 }
 function onCalcBackdropClick(e){if(e.target===$("calc-backdrop"))closeCalcSheet(true);}
