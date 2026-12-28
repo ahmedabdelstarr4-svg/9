@@ -97,24 +97,39 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .mm-save-main.internal_transfer{background:var(--accent-internal)}.mm-save-main.debt{background:var(--accent-debt)}
 .mm-save-cont{border:1px solid var(--border-subtle);border-radius:12px;padding:11px 14px;font-size:12px;font-weight:800;background:#fff;color:var(--ink)}
 
-/* طبقة الآلة الحاسبة المستقلة (شبيهة بلوحة أرقام الموبايل) */
+/* ====== طبقة لوحة الأرقام ====== */
 .calc-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:160;display:flex;align-items:flex-end;justify-content:center}
-.calc-sheet{width:100%;max-width:var(--app-max);background:#fff;border-top-left-radius:18px;border-top-right-radius:18px;overflow:hidden;box-shadow:0 -10px 30px rgba(0,0,0,.28)}
-.calc-header{background:#18181b;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.calc-title-wrap{display:flex;flex-direction:column;gap:2px;min-width:0}
-.calc-field-name{font-size:12.5px;font-weight:800;color:#f4f4f5}
-.calc-expr{font-size:11px;color:#a1a1aa;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calc-header-actions{display:flex;align-items:center;gap:6px}
-.calc-icon-btn{background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:8px;min-height:32px;padding:0 10px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
-.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff}
-.calc-key{border:0;border-right:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7;background:#fff;color:#18181b;font-size:21px;font-weight:600;min-height:72px;display:flex;align-items:center;justify-content:center}
-.calc-key:active{background:#f4f4f5}
-.calc-key.side{background:#fafafa;color:#27272a;font-size:17px;font-weight:700}
-.calc-key.done{background:#f04438;color:#fff;font-size:16px;font-weight:800;border-bottom:0}
-.calc-key.done:active{background:#ea580c}
-.calc-ops-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#f4f4f5;border-bottom:1px solid #e4e4e7}
-.calc-op-chip{border:0;background:transparent;color:#0e7c6b;font-size:15px;font-weight:900;min-height:40px;border-left:1px solid #e4e4e7}
-.calc-op-chip:last-child{border-left:0}
+.calc-sheet{width:100%;max-width:var(--app-max);background:#fff;overflow:hidden;box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+.calc-header{background:#000;color:#fff;padding:0 16px;height:48px;display:flex;align-items:center;justify-content:space-between;direction:ltr}
+.calc-field-name{font-size:17px;font-weight:700;color:#fff;letter-spacing:0.2px}
+.calc-header-actions{display:flex;align-items:center;gap:14px}
+.calc-icon-btn{background:transparent;border:0;color:#fff;padding:4px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.calc-icon-btn svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8}
+.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;direction:ltr;border-top:1px solid #f0f0f0}
+.calc-key{border:0;border-right:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0;background:#fff;color:#111;font-size:22px;font-weight:600;height:68px;display:flex;align-items:center;justify-content:center;padding:0;user-select:none}
+.calc-key:nth-child(4n){border-right:0}
+.calc-key:active{background:#f1f1f1}
+.calc-key.side{background:#f9f9f9;color:#111;font-size:22px}
+.calc-key.done{background:#f26a5e;color:#fff;font-size:18px;font-weight:600;border-bottom:0;border-right:0}
+.calc-key.done:active{background:#e0564a}
+.calc-key.empty{background:#fff;pointer-events:none}
+.calc-key svg{width:24px;height:24px;stroke:#111;fill:none;stroke-width:1.6}
+
+/* ====== شاشة الآلة الحاسبة الكاملة (مصححة بدون inset:0 مع translateX) ====== */
+.fullcalc-overlay{position:fixed;top:0;bottom:0;left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:var(--app-max);background:#fff;z-index:200;display:flex;flex-direction:column;direction:ltr;box-shadow:0 0 40px rgba(0,0,0,.22)}
+.fullcalc-topbar{height:52px;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;background:#fff;flex-shrink:0}
+.fullcalc-close{background:transparent;border:0;font-size:26px;color:#111;min-height:36px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center}
+.fullcalc-display{flex:1;display:flex;align-items:center;justify-content:flex-end;padding:12px 24px;font-size:38px;font-weight:700;color:#111;word-break:break-all;text-align:right;overflow-y:auto}
+.fullcalc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-top:1px solid #ebebeb;flex-shrink:0;direction:ltr}
+.fc-key{border:0;border-right:1px solid #ebebeb;border-bottom:1px solid #ebebeb;background:#fff;color:#111;font-size:24px;font-weight:500;height:clamp(64px,11vh,88px);display:flex;align-items:center;justify-content:center;padding:0;user-select:none}
+.fc-key:nth-child(4n){border-right:0}
+.fc-key:active{background:#f1f1f1}
+.fc-key.top{background:#fafafa;font-size:22px;font-weight:600}
+.fc-key.side{background:#fafafa;font-size:26px;font-weight:500}
+.fc-key.done{background:#f26a5e;color:#fff;font-size:19px;font-weight:700;border-bottom:0;border-right:0}
+.fc-key.done:active{background:#e0564a}
+.fc-key svg{width:26px;height:26px;stroke:#111;fill:none;stroke-width:1.6}
+
 .calc-picker-body{padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:45vh;overflow-y:auto;background:#f8fafc}
 .calc-picker-tile{border:1px solid var(--border-subtle);border-radius:12px;background:#fff;color:var(--ink);padding:12px 8px;font-size:12px;font-weight:800;text-align:center;min-height:46px}
 .calc-picker-tile.selected{border-color:var(--emerald-neon);background:#dcfce7;color:#065f46}
@@ -305,7 +320,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <select id="expense-category" style="display:none"></select>
         <span class="small">›</span>
       </div>
-      <div class="mm-row active-field expense" id="mm-row-amount" onclick="openCalcSheet('expense-amount','المبلغ (د.ك)')">
+      <div class="mm-row active-field expense" id="mm-row-amount" onclick="openCalcSheet('expense-amount','Amount')">
         <span class="mm-row-lbl" id="expense-amount-label">المبلغ (د.ك)</span>
         <span class="mm-row-val mm-amount-val expense" id="mm-expense-display">0.000</span>
         <input id="expense-amount" type="number" min="0.001" step="0.001" style="display:none">
@@ -319,7 +334,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     </div>
 
     <div id="section-income" class="hidden">
-      <div class="mm-row active-field income" onclick="openCalcSheet('income-amount','المبلغ (د.ك)')">
+      <div class="mm-row active-field income" onclick="openCalcSheet('income-amount','Amount')">
         <span class="mm-row-lbl">المبلغ (د.ك)</span>
         <span class="mm-row-val mm-amount-val income" id="mm-income-display">0.000</span>
         <input id="income-amount" type="number" min="0.001" step="0.001" style="display:none">
@@ -348,7 +363,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
         <select id="int-to-account" style="display:none"></select>
         <span class="small">›</span>
       </div>
-      <div class="mm-row active-field internal_transfer" onclick="openCalcSheet('int-amount','المبلغ (د.ك)')">
+      <div class="mm-row active-field internal_transfer" onclick="openCalcSheet('int-amount','Amount')">
         <span class="mm-row-lbl">المبلغ (د.ك)</span>
         <span class="mm-row-val mm-amount-val internal_transfer" id="mm-int-display">0.000</span>
         <input id="int-amount" type="number" min="0.001" step="0.001" style="display:none">
@@ -357,7 +372,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 
     <div id="section-transfer" class="hidden" style="padding:10px 14px;display:flex;flex-direction:column;gap:8px">
       <button type="button" class="btn btn-primary" style="padding:6px" onclick="applyUsualTransfer()">⚡ الطبيعي</button>
-      <div class="mm-row active-field transfer" style="padding:8px 4px" onclick="openCalcSheet('total-kwd','إجمالي الحوالة (د.ك)')">
+      <div class="mm-row active-field transfer" style="padding:8px 4px" onclick="openCalcSheet('total-kwd','Amount')">
         <span class="mm-row-lbl">إجمالي (د.ك)</span>
         <span class="mm-row-val mm-amount-val transfer" id="mm-transfer-display">0.000</span>
         <input id="total-kwd" type="number" min="0.001" step="0.001" style="display:none">
@@ -372,7 +387,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 
     <div id="section-debt" class="hidden" style="padding:10px 14px;display:flex;flex-direction:column;gap:8px">
       <div><label>اسم الشخص / الجهة</label><div class="person-picker"><select id="debt-person-select"></select><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button></div><div class="field-note" id="debt-people-hint"></div></div>
-      <div class="mm-row active-field debt" style="padding:8px 4px" onclick="openCalcSheet('debt-amount','مبلغ الدين (د.ك)')">
+      <div class="mm-row active-field debt" style="padding:8px 4px" onclick="openCalcSheet('debt-amount','Amount')">
         <span class="mm-row-lbl">المبلغ (د.ك)</span>
         <span class="mm-row-val mm-amount-val debt" id="mm-debt-display">0.000</span>
         <input id="debt-amount" type="number" min="0.001" step="0.001" style="display:none">
@@ -408,20 +423,57 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
   </div>
 </div>
 
-<!-- طبقة الآلة الحاسبة / الاختيارات المستقلة -->
+<!-- طبقة لوحة الأرقام -->
 <div id="calc-backdrop" class="calc-backdrop hidden" onclick="onCalcBackdropClick(event)">
   <div class="calc-sheet" role="dialog" aria-modal="true">
     <div class="calc-header">
-      <div class="calc-title-wrap">
-        <span class="calc-field-name" id="calc-field-name">Amount</span>
-        <span class="calc-expr" id="calc-expr-preview">0.000</span>
-      </div>
-      <div class="calc-header-actions">
-        <button type="button" class="calc-icon-btn" id="calc-ops-toggle" onclick="toggleCalcOpsBar()" title="عمليات حسابية">+-×÷</button>
-        <button type="button" class="calc-icon-btn" onclick="closeCalcSheet(false)" title="إغلاق">✕</button>
+      <span class="calc-field-name" id="calc-field-name">Amount</span>
+      <div class="calc-header-actions" id="calc-header-actions">
+        <button type="button" class="calc-icon-btn" onclick="openFullCalc()" title="فتح الآلة الحاسبة">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        </button>
+        <button type="button" class="calc-icon-btn" onclick="closeCalcSheet(false)" title="إغلاق">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
       </div>
     </div>
     <div id="calc-body"></div>
+  </div>
+</div>
+
+<!-- شاشة الآلة الحاسبة الكاملة -->
+<div id="fullcalc-overlay" class="fullcalc-overlay hidden" role="dialog" aria-modal="true">
+  <div class="fullcalc-topbar">
+    <button type="button" class="fullcalc-close" onclick="closeFullCalc(false)" title="إغلاق">✕</button>
+  </div>
+  <div class="fullcalc-display" id="fullcalc-display">0</div>
+  <div class="fullcalc-grid">
+    <button type="button" class="fc-key top" data-fk="AC">AC</button>
+    <button type="button" class="fc-key top" data-fk="÷">÷</button>
+    <button type="button" class="fc-key top" data-fk="×">×</button>
+    <button type="button" class="fc-key side" data-fk="⌫" title="مسح">
+      <svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>
+    </button>
+
+    <button type="button" class="fc-key" data-fk="7">7</button>
+    <button type="button" class="fc-key" data-fk="8">8</button>
+    <button type="button" class="fc-key" data-fk="9">9</button>
+    <button type="button" class="fc-key side" data-fk="-">-</button>
+
+    <button type="button" class="fc-key" data-fk="4">4</button>
+    <button type="button" class="fc-key" data-fk="5">5</button>
+    <button type="button" class="fc-key" data-fk="6">6</button>
+    <button type="button" class="fc-key side" data-fk="+">+</button>
+
+    <button type="button" class="fc-key" data-fk="1">1</button>
+    <button type="button" class="fc-key" data-fk="2">2</button>
+    <button type="button" class="fc-key" data-fk="3">3</button>
+    <button type="button" class="fc-key side" data-fk="=">=</button>
+
+    <button type="button" class="fc-key" data-fk="00">00</button>
+    <button type="button" class="fc-key" data-fk="0">0</button>
+    <button type="button" class="fc-key" data-fk=".">,</button>
+    <button type="button" class="fc-key done" data-fk="DONE">DONE</button>
   </div>
 </div>
 
@@ -633,7 +685,7 @@ const BUDGET_MAP=Object.fromEntries(BUDGETS.map(b=>[b.key,b]));
 const {DEBT_TYPES,normalizeDebtTx,debtImpact,realAmt,toNum}=window.FinanceCore;
 
 let db=null,inputTab="expense",editId=null,personCb=null,toastT=null,privacyHidden=false,lastSmsEnStore="";
-let calcState=null,calcOpsVisible=false;
+let calcState=null;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -972,12 +1024,12 @@ async function applyBankSms(){const raw=($("bank-sms-input")?.value||"").trim();
 
 function amountInputForTab(){return $({expense:"expense-amount",income:"income-amount",internal_transfer:"int-amount",transfer:"total-kwd",debt:"debt-amount"}[inputTab]);}
 function syncAmountDisplays(){
-  [["expense-amount","mm-expense-display"],["income-amount","mm-income-display"],["int-amount","mm-int-display"],["total-kwd","mm-transfer-display"],["debt-amount","mm-debt-display"]].forEach(([inpId,dispId])=>{const v=toNum($(inpId)?.value);if($(dispId))$(dispId).textContent=v>0?String(Number(v.toFixed(3))):"0";});
+  [["expense-amount","mm-expense-display"],["income-amount","mm-income-display"],["int-amount","mm-int-display"],["total-kwd","mm-transfer-display"],["debt-amount","mm-debt-display"]].forEach(([inpId,dispId])=>{const v=toNum($(inpId)?.value);if($(dispId))$(dispId).textContent=v>0?String(Number(v.toFixed(3))):"0.000";});
 }
 
 /* تقييم رياضي صحيح يحترم أولوية الضرب والقسمة */
 function evalMathExpr(expr){
-  const clean=String(expr||"").replace(/×/g,"*").replace(/÷/g,"/").replace(/[^0-9+\-*/.]/g,"");
+  const clean=String(expr||"").replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,".").replace(/[^0-9+\-*/.]/g,"");
   if(!clean)return 0;
   const tokens=clean.match(/[0-9.]+|[+\-*/]/g)||[];
   if(!tokens.length)return 0;
@@ -1005,25 +1057,118 @@ function evalMathExpr(expr){
   return Number.isFinite(total)?total:0;
 }
 
-/* طبقة الآلة الحاسبة المستقلة */
+/* تحديث عرض المبلغ داخل النموذج مباشرة أثناء الكتابة */
+function updateLiveDisplay(){
+  if(!calcState||calcState.mode!=="calc"||!calcState.targetEl)return;
+  const val=calcState.expr?Math.max(0,evalMathExpr(calcState.expr)):0;
+  calcState.targetEl.value=val>0?String(Number(val.toFixed(3))):"";
+  syncAmountDisplays();
+  if(calcState.targetEl.classList.contains("beneficiary-amount")||inputTab==="transfer")calculateExchange();
+}
+
+/* ====== لوحة الأرقام ====== */
 function openCalcSheet(targetIdOrEl,label){
   const isEl=typeof targetIdOrEl==="object"&&targetIdOrEl!==null;
   const el=isEl?targetIdOrEl:$(targetIdOrEl);
   if(!el)return;
   const startVal=toNum(el.value);
-  calcState={mode:"calc",targetEl:el,label:label||"المبلغ",expr:startVal>0?String(Number(startVal.toFixed(3))):""};
-  calcOpsVisible=false;
+  calcState={mode:"calc",targetEl:el,label:label||"Amount",expr:startVal>0?String(Number(startVal.toFixed(3))):""};
+  $("fullcalc-overlay")?.classList.add("hidden");
+  $("calc-header-actions").classList.remove("hidden");
   renderCalcSheet();
   $("calc-backdrop").classList.remove("hidden");
 }
+
+function renderCalcSheet(){
+  if(!calcState||calcState.mode!=="calc")return;
+  $("calc-field-name").textContent=calcState.label||"Amount";
+  $("calc-body").innerHTML=`<div class="calc-grid">
+    <button type="button" class="calc-key" data-k="1">1</button>
+    <button type="button" class="calc-key" data-k="2">2</button>
+    <button type="button" class="calc-key" data-k="3">3</button>
+    <button type="button" class="calc-key side" data-k="⌫" title="مسح">
+      <svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>
+    </button>
+
+    <button type="button" class="calc-key" data-k="4">4</button>
+    <button type="button" class="calc-key" data-k="5">5</button>
+    <button type="button" class="calc-key" data-k="6">6</button>
+    <button type="button" class="calc-key side" data-k="-">-</button>
+
+    <button type="button" class="calc-key" data-k="7">7</button>
+    <button type="button" class="calc-key" data-k="8">8</button>
+    <button type="button" class="calc-key" data-k="9">9</button>
+    <button type="button" class="calc-key side" data-k="CALC" title="الآلة الحاسبة">
+      <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><line x1="8" y1="13" x2="8.01" y2="13"/><line x1="12" y1="13" x2="12.01" y2="13"/><line x1="16" y1="13" x2="16.01" y2="13"/><line x1="8" y1="17" x2="8.01" y2="17"/><line x1="12" y1="17" x2="12.01" y2="17"/><line x1="16" y1="17" x2="16.01" y2="17"/></svg>
+    </button>
+
+    <div class="calc-key empty"></div>
+    <button type="button" class="calc-key" data-k="0">0</button>
+    <button type="button" class="calc-key" data-k=".">,</button>
+    <button type="button" class="calc-key done" data-k="DONE">Done</button>
+  </div>`;
+  $("calc-body").querySelectorAll("[data-k]").forEach(btn=>{
+    btn.onclick=()=>{
+      const k=btn.dataset.k;
+      if(k==="CALC"){openFullCalc();return;}
+      if(k==="⌫"){calcState.expr=calcState.expr.slice(0,-1);updateLiveDisplay();return;}
+      if(k==="DONE"){closeCalcSheet(true);return;}
+      if(k==="."&&/[0-9.]*\.[0-9]*$/.test(calcState.expr.split(/[+\-×÷*/]/).pop()||""))return;
+      calcState.expr+=k;
+      updateLiveDisplay();
+    };
+  });
+}
+
+/* ====== الآلة الحاسبة الكاملة ====== */
+function openFullCalc(){
+  if(!calcState||calcState.mode!=="calc")return;
+  $("calc-backdrop")?.classList.add("hidden");
+  $("fullcalc-display").textContent=calcState.expr?calcState.expr.replace(/\./g,","):"0";
+  $("fullcalc-overlay").classList.remove("hidden");
+}
+function closeFullCalc(apply){
+  $("fullcalc-overlay")?.classList.add("hidden");
+  if(apply){
+    closeCalcSheet(true);
+    return;
+  }
+  if(calcState && calcState.mode==="calc"){
+    renderCalcSheet();
+    $("calc-backdrop")?.classList.remove("hidden");
+  }
+}
+document.querySelectorAll("#fullcalc-overlay [data-fk]").forEach(btn=>{
+  btn.onclick=()=>{
+    if(!calcState)return;
+    const k=btn.dataset.fk;
+    if(k==="AC"){calcState.expr="";}
+    else if(k==="⌫"){calcState.expr=calcState.expr.slice(0,-1);}
+    else if(k==="="){
+      const v=Math.max(0,evalMathExpr(calcState.expr));
+      calcState.expr=v?String(Number(v.toFixed(3))):"";
+    }
+    else if(k==="DONE"){
+      const v=Math.max(0,evalMathExpr(calcState.expr));
+      calcState.expr=v?String(Number(v.toFixed(3))):"";
+      updateLiveDisplay();
+      closeFullCalc(true);
+      return;
+    }
+    else if(k==="."&&/[0-9.]*\.[0-9]*$/.test(calcState.expr.split(/[+\-×÷*/]/).pop()||"")){}
+    else{calcState.expr+=k;}
+    $("fullcalc-display").textContent=calcState.expr?calcState.expr.replace(/\./g,","):"0";
+    updateLiveDisplay();
+  };
+});
+
 function openCategorySheet(){
   const isEg=!!$("expense-egypt")?.checked;
   const cats=isEg?getEgyptCats().map(n=>({name:n})):getCats();
   const cur=$("expense-category")?.value||"";
   calcState={mode:"picker",label:"اختر التصنيف"};
-  $("calc-field-name").textContent="Amount";
-  $("calc-expr-preview").textContent=cur||"غير محدد";
-  $("calc-ops-toggle").classList.add("hidden");
+  $("calc-field-name").textContent="اختر التصنيف";
+  $("calc-header-actions").classList.remove("hidden");
   $("calc-body").innerHTML=`<div class="calc-picker-body">${cats.length?cats.map(c=>`<button type="button" class="calc-picker-tile${c.name===cur?" selected":""}" data-v="${esc(c.name)}">${esc(c.name)}</button>`).join(""):`<span class="small" style="grid-column:1/-1;text-align:center">أضف تصنيفات من الإعدادات</span>`}</div>`;
   $("calc-body").querySelectorAll(".calc-picker-tile").forEach(btn=>{
     btn.onclick=()=>{
@@ -1038,9 +1183,8 @@ function openCategorySheet(){
 function openPickerSheet(selectId,label,btnEl){
   const sel=$(selectId);if(!sel)return;
   calcState={mode:"picker",label};
-  $("calc-field-name").textContent="Amount";
-  $("calc-expr-preview").textContent=sel.selectedOptions[0]?.textContent||"";
-  $("calc-ops-toggle").classList.add("hidden");
+  $("calc-field-name").textContent=label;
+  $("calc-header-actions").classList.remove("hidden");
   $("calc-body").innerHTML=`<div class="calc-picker-body">${[...sel.options].map(o=>`<button type="button" class="calc-picker-tile${o.value===sel.value?" selected":""}" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join("")}</div>`;
   $("calc-body").querySelectorAll(".calc-picker-tile").forEach(btn=>{
     btn.onclick=()=>{
@@ -1054,49 +1198,6 @@ function openPickerSheet(selectId,label,btnEl){
   });
   $("calc-backdrop").classList.remove("hidden");
 }
-function toggleCalcOpsBar(){
-  if(!calcState||calcState.mode!=="calc")return;
-  calcOpsVisible=!calcOpsVisible;
-  renderCalcSheet();
-}
-function renderCalcSheet(){
-  if(!calcState||calcState.mode!=="calc")return;
-  $("calc-ops-toggle").classList.remove("hidden");
-  $("calc-field-name").textContent="Amount";
-  const val=calcState.expr?Math.max(0,evalMathExpr(calcState.expr)):0;
-  $("calc-expr-preview").textContent=calcState.expr?`${calcState.expr}  =  ${val.toFixed(3)}`:"0.000";
-  const opsBar=calcOpsVisible?`<div class="calc-ops-bar"><button type="button" class="calc-op-chip" data-k="+">+</button><button type="button" class="calc-op-chip" data-k="-">−</button><button type="button" class="calc-op-chip" data-k="×">×</button><button type="button" class="calc-op-chip" data-k="÷">÷</button><button type="button" class="calc-op-chip" data-k="CLR">C</button></div>`:"";
-  $("calc-body").innerHTML=`${opsBar}<div class="calc-grid">
-    <button type="button" class="calc-key" data-k="1">1</button>
-    <button type="button" class="calc-key" data-k="2">2</button>
-    <button type="button" class="calc-key" data-k="3">3</button>
-    <button type="button" class="calc-key side" data-k="⌫">⌫</button>
-    <button type="button" class="calc-key" data-k="4">4</button>
-    <button type="button" class="calc-key" data-k="5">5</button>
-    <button type="button" class="calc-key" data-k="6">6</button>
-    <button type="button" class="calc-key side" data-k="-">−</button>
-    <button type="button" class="calc-key" data-k="7">7</button>
-    <button type="button" class="calc-key" data-k="8">8</button>
-    <button type="button" class="calc-key" data-k="9">9</button>
-    <button type="button" class="calc-key done" data-k="DONE">تم</button>
-    <button type="button" class="calc-key" data-k="0">0</button>
-    <button type="button" class="calc-key" data-k=".">.</button>
-    <button type="button" class="calc-key side" data-k="OPS" title="آلة حاسبة">＋－×÷</button>
-  </div>`;
-  $("calc-body").querySelectorAll("[data-k]").forEach(btn=>{
-    btn.onclick=()=>{
-      const k=btn.dataset.k;
-      if(k==="OPS"){toggleCalcOpsBar();return;}
-      if(k==="CLR"){calcState.expr="";renderCalcSheet();return;}
-      if(k==="⌫"){calcState.expr=calcState.expr.slice(0,-1);renderCalcSheet();return;}
-      if(k==="DONE"){closeCalcSheet(true);return;}
-      if(k==="="){const v=Math.max(0,evalMathExpr(calcState.expr));calcState.expr=v?String(Number(v.toFixed(3))):"";renderCalcSheet();return;}
-      if(k==="."&&/[0-9.]*\.[0-9]*$/.test(calcState.expr.split(/[+\-×÷*/]/).pop()||""))return;
-      calcState.expr+=k;
-      renderCalcSheet();
-    };
-  });
-}
 function closeCalcSheet(apply){
   if(apply&&calcState?.mode==="calc"&&calcState.targetEl){
     const val=calcState.expr?Math.max(0,evalMathExpr(calcState.expr)):0;
@@ -1105,8 +1206,9 @@ function closeCalcSheet(apply){
     if(calcState.targetEl.classList.contains("beneficiary-amount"))calculateExchange();
     if(inputTab==="transfer")calculateExchange();
   }
-  calcState=null;calcOpsVisible=false;
+  calcState=null;
   $("calc-backdrop")?.classList.add("hidden");
+  $("fullcalc-overlay")?.classList.add("hidden");
 }
 function onCalcBackdropClick(e){if(e.target===$("calc-backdrop"))closeCalcSheet(true);}
 
@@ -1142,7 +1244,7 @@ const cancelEdit=()=>resetInputForm();
 
 function addBeneficiary(){
   const el=$("beneficiaries-list");if(!el)return;const ppl=getPeople(),div=document.createElement("div");div.className="beneficiary";div.style.cssText="display:flex;gap:4px;align-items:center;margin-top:4px;flex-wrap:wrap";
-  div.innerHTML=`<select class="beneficiary-name-select">${ppl.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><input type="number" min="1" step="1" readonly placeholder="المبلغ (ج.م)" class="beneficiary-amount" onclick="openCalcSheet(this,'مبلغ المستفيد (ج.م)')"><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button><button type="button" class="btn btn-danger btn-del-beneficiary">✕</button><label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--amber-val);font-weight:700;width:100%">🤝 <select class="beneficiary-debt-role" style="width:auto;flex:1"><option value="">مستفيد عادي</option><option value="debtor">مدين</option><option value="creditor">دائن</option><option value="sender">إثبات دين</option></select></label>`;
+  div.innerHTML=`<select class="beneficiary-name-select">${ppl.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><input type="number" min="1" step="1" readonly placeholder="المبلغ (ج.م)" class="beneficiary-amount" onclick="openCalcSheet(this,'Amount')"><button type="button" class="btn btn-soft btn-plus" onclick="openPersonModal(this)" title="إضافة اسم جديد">+</button><button type="button" class="btn btn-danger btn-del-beneficiary">✕</button><label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--amber-val);font-weight:700;width:100%">🤝 <select class="beneficiary-debt-role" style="width:auto;flex:1"><option value="">مستفيد عادي</option><option value="debtor">مدين</option><option value="creditor">دائن</option><option value="sender">إثبات دين</option></select></label>`;
   el.appendChild(div);calculateExchange();
 }
 function calculateExchange(){
@@ -1263,7 +1365,7 @@ $("beneficiaries-list")?.addEventListener("change",e=>{if(e.target.classList.con
 $("beneficiaries-list")?.addEventListener("click",e=>{if(e.target.classList.contains("btn-del-beneficiary")){e.target.parentElement.remove();calculateExchange()}});
 $("person-modal")?.addEventListener("click",e=>{if(e.target===$("person-modal"))closePersonModal()});
 $("fund-detail-modal")?.addEventListener("click",e=>{if(e.target===$("fund-detail-modal"))closeFundModal()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("calc-backdrop").classList.contains("hidden"))closeCalcSheet(false);else if(!$("person-modal").classList.contains("hidden"))closePersonModal();else if(!$("view-quick").classList.contains("hidden"))closeQuickView();else if(!$("view-input").classList.contains("hidden"))cancelEdit();else if(!$("fund-detail-modal").classList.contains("hidden"))closeFundModal();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("fullcalc-overlay").classList.contains("hidden"))closeFullCalc(false);else if(!$("calc-backdrop").classList.contains("hidden"))closeCalcSheet(false);else if(!$("person-modal").classList.contains("hidden"))closePersonModal();else if(!$("view-quick").classList.contains("hidden"))closeQuickView();else if(!$("view-input").classList.contains("hidden"))cancelEdit();else if(!$("fund-detail-modal").classList.contains("hidden"))closeFundModal();}});
 
 window.addEventListener("DOMContentLoaded",async()=>{
   try{
