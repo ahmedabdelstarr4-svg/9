@@ -45,8 +45,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .balance-main-val{font-size:22px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.4px;text-align:center}
 .balance-meta-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;opacity:.96;font-weight:700;flex-wrap:wrap}
 
-.sum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.sum-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:10px 12px;box-shadow:0 2px 8px rgba(11,110,93,.05);display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0}
+.sum-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sum-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:6px 8px;box-shadow:0 2px 8px rgba(11,110,93,.05);display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0}
 .sum-card small{font-size:10.5px;color:var(--ink-muted);font-weight:800}
 .sum-card strong{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .sum-card.today-card{border-color:var(--border-neon)}
@@ -844,7 +844,7 @@ function syncPickerLabels(){
 function populateAccountSelects(){
   fillSelect($("tx-account"),visibleAccounts().map(a=>({id:a.id,label:`${a.icon} ${a.name}`})),"id","label");syncAccountLabel();
   const transferOpts=transferableAccounts().map(a=>({id:a.id,label:`${a.icon} ${a.name}`}));
-  fillSelect($("int-from-account"),transferOpts,"id","label");fillSelect($("int-to-account"),transferOpts,"id","label");
+  fillSelect($("int-from-account"),transferOpts,"id","label");fillSelect($("int-to-account"),transferOpts,"id","label");if($("int-from-account"))$("int-from-account").value="bank_default";if($("int-to-account"))$("int-to-account").value="cash_default";
   syncPickerLabels();populateReconcileSelect();
 }
 function populatePeopleSelects(){const opts=getPeople().map(p=>({v:p,l:p}));fillSelect($("debt-person-select"),opts,"v","l");document.querySelectorAll(".beneficiary-name-select").forEach(s=>fillSelect(s,opts,"v","l"));renderPeopleHints();}
