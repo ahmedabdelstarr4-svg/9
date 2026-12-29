@@ -215,6 +215,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
   </div>
 
   <div class="sum-grid">
+    <div class="sum-card"><small>💵 رصيد الكاش</small><strong id="sum-cash">0.000 د.ك</strong></div>
+    <div class="sum-card"><small>🚬 آخر علبة سجاير</small><strong id="sum-cig-timer">—</strong></div>
     <div class="sum-card"><small>🧾 المصروفات</small><strong id="sum-expenses">0.000 د.ك</strong></div>
     <div class="sum-card"><small>✈️ الحوالات</small><strong id="sum-transfers">0.000 د.ك</strong></div>
     <div class="sum-card"><small>🤝 ديون اتسددت</small><strong id="sum-repaid">0.000 د.ك</strong></div>
@@ -973,7 +975,7 @@ let obligationsState=null;
 function renderObligationsPanel(txs,items){
   const obs=getObligations(),cyc=modeCycle(txs);obligationsState={obs,cyc,txs};
   const wealthEl=$("dash-total-wealth"),noteEl=$("wealth-obligations-note"),savEl=$("dash-savings-inline");
-  const{totalLiquid}=getActualLiquidSavings(txs);if(savEl)savEl.textContent=`الادخار: ${money(totalLiquid)}`;renderAlertStrip(items);
+  const{totalLiquid,cashBal}=getActualLiquidSavings(txs);const cashEl=$("sum-cash");if(cashEl)cashEl.textContent=money(cashBal);const cigEl=$("sum-cig-timer");if(cigEl){const last=[...txs].filter(t=>t.type==="expense"&&t.category==="سجاير").sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1).pop();if(last){const diff=Date.now()-new Date(last.date+"T"+(last.time||"00:00")+":00");const h=Math.floor(diff/36e5),m=Math.floor(diff%36e5/6e4);cigEl.textContent=h>0?`من ${h} ساعة و${m} دقيقة`:`من ${m} دقيقة`;}else cigEl.textContent="مفيش تسجيل";}if(savEl)savEl.textContent=`الادخار: ${money(totalLiquid)}`;renderAlertStrip(items);
   if(!obs.length||!cyc){if(wealthEl)wealthEl.textContent=money(totalLiquid);if(noteEl)noteEl.classList.add("hidden");renderObligationsStrip(null);return;}
   let paidCount=0,unpaidCount=0,reservedEgp=0,reservedKwd=0;
   const lastTr=[...txs].filter(t=>t.type==="transfer").sort((a,b)=>a.date<b.date?-1:1).pop();
