@@ -712,7 +712,7 @@ const K_PRIVACY="pf_privacy_hidden",K_EDIT_TX="pf_edit_tx_id",K_QUICK="pf_quick_
 const OUTSIDE="outside",CYCLE_DAYS_FALLBACK=35;
 const SUB_ITEMS=[{key:"fixed",label:"📌 المصروفات الثابتة"},{key:"regular",label:"📊 المصروفات العادية"},{key:"personal",label:"🛍️ المشتريات والنثريات"}];
 const SUB_LABEL={fixed:"ثابتة",regular:"عادية",personal:"شخصية ونثريات"};
-const BUDGETS=[{key:"living",icon:"🏠",short:"المعيشة",color:"#10b981"},{key:"transfer",icon:"✈️",short:"التحويلات",color:"#f59e0b"},{key:"debt",icon:"🤝",short:"الديون والادخار",color:"#fb7185"},{key:"emergency",icon:"📋",short:"الملخص",color:"#0ea5e9"}];
+const BUDGETS=[{key:"living",icon:"🏠",short:"المعيشة",color:"#10b981"},{key:"transfer",icon:"✈️",short:"التحويلات",color:"#f59e0b"},{key:"debt",icon:"🤝",short:"الديون",color:"#fb7185"},{key:"emergency",icon:"📋",short:"الملخص",color:"#0ea5e9"}];
 const BUDGET_MAP=Object.fromEntries(BUDGETS.map(b=>[b.key,b]));
 const {DEBT_TYPES,normalizeDebtTx,debtImpact,realAmt,toNum}=window.FinanceCore;
 
@@ -937,7 +937,7 @@ function renderSegmentedBar(items){
 }
 function renderBudgetRow(d){
   const b=BUDGET_MAP[d.budgetId],noLimit=d.max<=0,st=budgetStatus(d.max,d.spent),level=d.remaining<0?"bad":st.level,pctTxt=noLimit?(d.spent>0?"—":"0%"):st.pct.toFixed(0)+"%",cls=level==="bad"?"bad":level==="warning"?"warning":"good";
-  const rightMeta=d.budgetId==="debt"?`لسه ليّ: <strong>${money(d.dueAll||0)}</strong> · لسه عليّ: <strong>${money(d.owedAll||0)}</strong> · رصيدي: <strong class="${(d.dueAll||0)-(d.owedAll||0)>=0?"good":"bad"}">${money((d.dueAll||0)-(d.owedAll||0))}</strong>`:d.budgetId==="emergency"?`صرف: <strong>${money(d.spent)}</strong> · صافي: <strong class="${cls}">${money(d.remaining)}</strong>`:`صرف: <strong>${money(d.spent)}</strong> · متبقي: <strong class="${cls}">${money(d.remaining)}</strong>`;
+  const rightMeta=d.budgetId==="debt"?`ليّ: <strong>${money(d.dueAll||0)}</strong> · عليّ: <strong>${money(d.owedAll||0)}</strong> · رصيدي: <strong class="${(d.dueAll||0)-(d.owedAll||0)>=0?"good":"bad"}">${money((d.dueAll||0)-(d.owedAll||0))}</strong>`:d.budgetId==="emergency"?`صرف: <strong>${money(d.spent)}</strong> · صافي: <strong class="${cls}">${money(d.remaining)}</strong>`:`صرف: <strong>${money(d.spent)}</strong> · متبقي: <strong class="${cls}">${money(d.remaining)}</strong>`;
   return`<div class="seg-row" onclick="openFundDetailModal('${d.budgetId}')"><div style="display:flex;align-items:center;gap:6px;min-width:0"><i style="width:8px;height:8px;border-radius:50%;background:${b.color};display:inline-block;flex-shrink:0"></i><strong style="white-space:nowrap">${b.icon} ${b.short}</strong><span class="small">${pctTxt}</span></div><div class="small" style="text-align:left">${rightMeta} ›</div></div>`;
 }
 async function openFundDetailModal(budgetId){
