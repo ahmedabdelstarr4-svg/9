@@ -823,8 +823,9 @@ function calcBudgetItem(txs,cyc,income,budgetId){
   if(budgetId==="debt"){
     const debtPct=tg.debt||0,savingsPct=tg.savings||0,debtMax=income*debtPct/100,savingsTarget=income*savingsPct/100;
     const spent=spentInCycle(txs,cyc,"debt"),debtRemaining=debtMax-spent;
-    const owedAll=txs.filter(t=>t.type==="debt").reduce((s,t)=>s+debtImpact(t).owed,0);
-    const dueAll=txs.filter(t=>t.type==="debt").reduce((s,t)=>s+debtImpact(t).due,0);
+    const byPerson={};txs.filter(t=>t.type==="debt").forEach(t=>{const n=normalizeDebtTx(t),name=n?.person||t.person||"";if(!name)return;const imp=debtImpact(t);byPerson[name]=byPerson[name]||{owed:0,due:0};byPerson[name].owed+=imp.owed;byPerson[name].due+=imp.due;});
+    const owedAll=Object.values(byPerson).reduce((s,p)=>s+Math.max(0,p.owed-p.due),0);
+    const dueAll=Object.values(byPerson).reduce((s,p)=>s+Math.max(0,p.due-p.owed),0);
     const netAfterDebts=totalLiquid+dueAll-owedAll;
     const lentAll=txs.filter(t=>t.type==="debt"&&normalizeDebtTx(t)?.debtType==="lend").reduce((a,t)=>a+realAmt(t),0);
     const borrowedAll=txs.filter(t=>t.type==="debt"&&normalizeDebtTx(t)?.debtType==="borrow").reduce((a,t)=>a+realAmt(t),0);
@@ -936,7 +937,7 @@ function renderSegmentedBar(items){
 }
 function renderBudgetRow(d){
   const b=BUDGET_MAP[d.budgetId],noLimit=d.max<=0,st=budgetStatus(d.max,d.spent),level=d.remaining<0?"bad":st.level,pctTxt=noLimit?(d.spent>0?"—":"0%"):st.pct.toFixed(0)+"%",cls=level==="bad"?"bad":level==="warning"?"warning":"good";
-  const rightMeta=d.budgetId==="debt"?`لسه ليّ: <strong>${money(d.dueAll||0)}</strong> · لسه عليّ: <strong>${money(d.owedAll||0)}</strong> · رصيدي: <strong class="${(d.dueAll||0)-(d.owedAll||0)>=0?"good":"bad"}">${money((d.dueAll||0)-(d.owedAll||0))}</strong> · ادخار: <strong>${money(Math.max(0,(d.totalLiquid||0)-(d.savingsTarget||0)))}</strong>`:d.budgetId==="emergency"?`صرف: <strong>${money(d.spent)}</strong> · صافي: <strong class="${cls}">${money(d.remaining)}</strong>`:`صرف: <strong>${money(d.spent)}</strong> · متبقي: <strong class="${cls}">${money(d.remaining)}</strong>`;
+  const rightMeta=d.budgetId==="debt"?`لسه ليّ: <strong>${money(d.dueAll||0)}</strong> · لسه عليّ: <strong>${money(d.owedAll||0)}</strong> · رصيدي: <strong class="${(d.dueAll||0)-(d.owedAll||0)>=0?"good":"bad"}">${money((d.dueAll||0)-(d.owedAll||0))}</strong>`:d.budgetId==="emergency"?`صرف: <strong>${money(d.spent)}</strong> · صافي: <strong class="${cls}">${money(d.remaining)}</strong>`:`صرف: <strong>${money(d.spent)}</strong> · متبقي: <strong class="${cls}">${money(d.remaining)}</strong>`;
   return`<div class="seg-row" onclick="openFundDetailModal('${d.budgetId}')"><div style="display:flex;align-items:center;gap:6px;min-width:0"><i style="width:8px;height:8px;border-radius:50%;background:${b.color};display:inline-block;flex-shrink:0"></i><strong style="white-space:nowrap">${b.icon} ${b.short}</strong><span class="small">${pctTxt}</span></div><div class="small" style="text-align:left">${rightMeta} ›</div></div>`;
 }
 async function openFundDetailModal(budgetId){
