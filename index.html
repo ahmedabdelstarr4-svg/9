@@ -64,8 +64,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .seg-bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:rgba(15,23,42,.08);gap:2px}
 .seg-part{height:100%;transition:width .3s}
 .seg-rows{display:flex;flex-direction:column;gap:4px}
-.seg-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-app);cursor:pointer;font-size:11px;min-width:0}
+.seg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-app);cursor:pointer;font-size:11px;min-width:0}
 .seg-row:hover{border-color:var(--emerald-neon);background:var(--bg-card-hover)}
+.seg-left{display:flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap}
+.seg-right{min-width:0;text-align:end;display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.25}
 .cap-track{height:3.5px;background:rgba(15,23,42,.08);border-radius:99px;overflow:hidden}
 .cap-bar{height:100%;width:0;transition:width .3s,background .3s}
 .tx-item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;background:var(--bg-card);border-radius:10px;border:1px solid var(--border-subtle);font-size:11px;min-width:0}
@@ -163,7 +165,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .fab:active,.fab-quick:active{transform:scale(.94)}
 
 /* شريط التنقل السفلي */
-.nav-bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--app-max);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px 8px calc(4px + var(--safe-bottom));border-top:1px solid var(--border-neon);background:var(--nav-bg);backdrop-filter:blur(12px);box-shadow:0 -2px 12px rgba(15,23,42,.08);z-index:30}
+.nav-bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--app-max);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px 8px calc(4px + var(--safe-bottom));border-top:1px solid var(--border-neon);background:var(--nav-bg);box-shadow:0 -2px 12px rgba(15,23,42,.08);z-index:30}
 .nav-bottom .nav-btn{background:transparent;border:0;color:var(--ink-muted);padding:4px 2px;min-height:42px;font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:11px;text-decoration:none}
 .nav-bottom .nav-btn span:first-child{font-size:14px;line-height:1.1}
 .nav-bottom .nav-btn.active{background:#dcefe9;color:#0b6e5d}
@@ -175,7 +177,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 .btn-plus{padding:0 10px;font-size:14px;font-weight:800;min-width:34px}
 .persons-manage-list{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto}
 .person-item{display:flex;justify-content:space-between;align-items:center;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:8px;padding:5px 8px;font-size:11px}
-.modal-overlay{position:fixed;inset:0;background:var(--modal-overlay);backdrop-filter:blur(4px);z-index:180;display:flex;align-items:center;justify-content:center;padding:10px}
+.modal-overlay{position:fixed;inset:0;background:var(--modal-overlay);z-index:180;display:flex;align-items:center;justify-content:center;padding:10px}
 .modal-box{background:var(--bg-app);border-radius:15px;border:1px solid var(--border-neon);padding:12px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .good{color:var(--green-val)!important}.bad{color:var(--red-val)!important}.warning{color:var(--amber-val)!important}
@@ -256,7 +258,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     <div class="sum-card"><small>💵 الكاش</small><strong id="sum-cash">0.000 د.ك</strong></div>
     <div class="sum-card"><small>🏦 البنك</small><strong id="sum-bank">0.000 د.ك</strong></div>
     <div class="sum-card today-card"><small>⚡ المتاح اليوم</small><strong id="dash-today-val">0.000 د.ك</strong><div class="cap-track"><div class="cap-bar" id="dash-today-bar" style="width:0%"></div></div><span class="small" id="dash-today-note">من الحد اليومي 0.000 د.ك</span></div>
-    <div class="sum-card" style="grid-column:1/-1"><small>🚬 آخر علبة سجاير</small><strong id="sum-cig-timer">—</strong><div class="cap-track"><div class="cap-bar" id="sum-cig-bar" style="width:0%;background:#ef4444"></div></div></div>
   </div>
 
   <div class="panel">
@@ -275,6 +276,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
     </div>
     <div id="dash-recent-transactions" class="stack" style="gap:4px"><span class="small">لا توجد معاملات محفوظة بعد.</span></div>
     <button type="button" class="btn btn-muted" style="min-height:32px;font-size:11px" onclick="window.location.href='reports.html'">فتح التقارير والكشوفات الكاملة 📊</button>
+  </div>
+
+  <div class="sum-card" style="padding:6px 10px;flex-direction:row;align-items:center;justify-content:space-between;gap:8px">
+    <div style="min-width:0;flex:1">
+      <small>🚬 آخر علبة سجاير</small>
+      <strong id="sum-cig-timer" style="display:block">—</strong>
+      <div class="cap-track" style="margin-top:3px"><div class="cap-bar" id="sum-cig-bar" style="width:0%;background:#ef4444"></div></div>
+    </div>
   </div>
 </section>
 
@@ -463,7 +472,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
       <span class="calc-field-name" id="calc-field-name">Amount</span>
       <div class="calc-header-actions" id="calc-header-actions">
         <button type="button" class="calc-icon-btn" onclick="openFullCalc()" title="فتح الآلة الحاسبة">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><line x1="8" y1="13" x2="8.01" y2="13"/><line x1="12" y1="13" x2="12.01" y2="13"/><line x1="16" y1="13" x2="16.01" y2="13"/><line x1="8" y1="17" x2="8.01" y2="17"/><line x1="12" y1="17" x2="12.01" y2="17"/><line x1="16" y1="17" x2="16.01" y2="17"/></svg>
         </button>
         <button type="button" class="calc-icon-btn" onclick="closeCalcSheet(false)" title="إغلاق">
           <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -505,7 +514,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
 
     <button type="button" class="fc-key" data-fk="00">00</button>
     <button type="button" class="fc-key" data-fk="0">0</button>
-    <button type="button" class="fc-key" data-fk=".">,</button>
+    <button type="button" class="fc-key" data-fk=".">.</button>
     <button type="button" class="fc-key done" data-fk="DONE">DONE</button>
   </div>
 </div>
@@ -530,7 +539,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--emerald-neon);box-sha
           <div><label>المصروفات الثابتة (%)</label><input id="target-fixed-pct" type="number" min="0" max="100" oninput="renderTargetValuesPreview()"><small class="small" data-target-hint="fixed"></small></div>
           <div><label>المصروفات العادية (%)</label><input id="target-regular-pct" type="number" min="0" max="100" oninput="renderTargetValuesPreview()"><small class="small" data-target-hint="regular"></small></div>
         </div>
-        <div><label>المشتريات ة والنثريات (%)</label><input id="target-personal-pct" type="number" min="0" max="100" oninput="renderTargetValuesPreview()"><small class="small" data-target-hint="personal"></small></div>
+        <div><label>المشتريات والنثريات (%)</label><input id="target-personal-pct" type="number" min="0" max="100" oninput="renderTargetValuesPreview()"><small class="small" data-target-hint="personal"></small></div>
         <div class="grid2">
           <div><label>الحوالات (%)</label><input id="target-transfer-pct" type="number" min="0" max="100" oninput="renderTargetValuesPreview()"><small class="small" data-target-hint="transfer"></small></div>
           <div><label>الديون (%)</label><input id="target-debt-pct" type="number" min="0" max="100" oninput="renderTargetValuesPreview()"><small class="small" data-target-hint="debt"></small></div>
@@ -716,7 +725,7 @@ const BUDGETS=[{key:"living",icon:"🏠",short:"المعيشة",color:"#10b981"}
 const BUDGET_MAP=Object.fromEntries(BUDGETS.map(b=>[b.key,b]));
 const {DEBT_TYPES,normalizeDebtTx,debtImpact,realAmt,toNum}=window.FinanceCore;
 
-let db=null,inputTab="expense",editId=null,personCb=null,toastT=null,privacyHidden=false,calcState=null,obligationsState=null;
+let db=null,txCache=null,inputTab="expense",editId=null,personCb=null,toastT=null,privacyHidden=false,calcState=null,obligationsState=null;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -755,7 +764,7 @@ function toggleNonCashSide(){
 }
 
 function initTheme(){document.documentElement.setAttribute("data-theme","light");localStorage.removeItem("pf_theme_pref");}
-function togglePrivacy(){privacyHidden=!privacyHidden;localStorage.setItem(K_PRIVACY,privacyHidden?"1":"0");const b=$("privacy-toggle-btn");if(b)b.textContent=privacyHidden?"🙈":"👁️";refreshDashboard();}
+function togglePrivacy(){privacyHidden=!privacyHidden;localStorage.setItem(K_PRIVACY,privacyHidden?"1":"0");const b=$("privacy-toggle-btn");if(b)b.textContent=privacyHidden?"🙈":"👁️";refreshDashboard(txCache);}
 
 const getAccounts=()=>[{id:"cash_default",name:"الكاش",icon:"💵"},{id:"bank_default",name:"الحساب البنكي",icon:"🏦"},{id:OUTSIDE,name:"خارج النظام",icon:"🌐",hidden:true}];
 const accById=id=>getAccounts().find(a=>a.id===id)||getAccounts()[0];
@@ -850,7 +859,7 @@ const isAhmedName=n=>/احمد/.test(String(n||"").replace(/[أإآ]/g,"ا").rep
 function egyptDataset(all){
   const out=(all||[]).filter(x=>x.egypt);
   (all||[]).filter(x=>x.type==="transfer").forEach(t=>{
-    (t.beneficiaries||[]).filter(b=>isAhmedName(b.name)).forEach(b=>{
+    (t.beneficiaries||[]).filter(b=>isAhmedName(b.name)&&b.debtRole!=="sender").forEach(b=>{
       out.push({id:"egsal_"+t.id,date:t.date,time:t.time||"00:00",type:"income",category:"حوالة أحمد",isSalaryBase:true,amount:toNum(b.shareKwd),egpAmount:toNum(b.egp),egypt:true,account:"cash_default",notes:"راتب الدورة المصرية"});
     });
   });
@@ -858,9 +867,20 @@ function egyptDataset(all){
 }
 const modeCycle=data=>currentCycle(data);
 const openDB=()=>db?Promise.resolve(db):new Promise((res,rej)=>{const req=indexedDB.open(DB_NAME,DB_VER);req.onupgradeneeded=e=>{const t=e.target.result;if(!t.objectStoreNames.contains(STORE))t.createObjectStore(STORE,{keyPath:"id"}).createIndex("date","date");};req.onsuccess=e=>{db=e.target.result;res(db)};req.onerror=e=>rej(e.target.error);});
-async function allTx(){if(!db)await openDB();return new Promise((res,rej)=>{const r=db.transaction(STORE,"readonly").objectStore(STORE).getAll();r.onsuccess=()=>res(r.result.map(e=>({...e,date:normIso(e?.date)||e.date})).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||"").localeCompare(a.time||"")||String(b.id).localeCompare(String(a.id))));r.onerror=()=>rej(r.error);});}
-const putTx=tx=>new Promise((res,rej)=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).put(tx);t.oncomplete=res;t.onerror=()=>rej(t.error);});
-const deleteTxById=id=>new Promise((res,rej)=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error);});
+async function allTx(force=false){
+  if(txCache&&!force)return txCache;
+  if(!db)await openDB();
+  return new Promise((res,rej)=>{
+    const r=db.transaction(STORE,"readonly").objectStore(STORE).getAll();
+    r.onsuccess=()=>{
+      txCache=r.result.map(e=>({...e,date:normIso(e?.date)||e.date})).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||"").localeCompare(a.time||"")||String(b.id).localeCompare(String(a.id)));
+      res(txCache);
+    };
+    r.onerror=()=>rej(r.error);
+  });
+}
+const putTx=tx=>new Promise((res,rej)=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).put(tx);t.oncomplete=()=>{txCache=null;res()};t.onerror=()=>rej(t.error);});
+const deleteTxById=id=>new Promise((res,rej)=>{const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).delete(id);t.oncomplete=()=>{txCache=null;res()};t.onerror=()=>rej(t.error);});
 
 const getPeople=()=>readJson(K_PEOPLE,[]);
 const savePeople=arr=>{localStorage.setItem(K_PEOPLE,JSON.stringify([...new Set(arr)]));populatePeopleSelects();renderPeopleList()};
@@ -926,7 +946,7 @@ function renderRecentTx(txs){
   }).join("");
 }
 
-async function deleteTransaction(id){if(!confirm("هل أنت متأكد من حذف هذه المعاملة؟"))return;try{if(!db)await openDB();const linked=(await allTx()).filter(t=>t.linkedTransferId===id);for(const t of linked)await deleteTxById(t.id);await deleteTxById(id);toast("تم الحذف بنجاح ✅");await refreshAllViews();}catch(e){toast("تعذر حذف المعاملة ❌")}}
+async function deleteTransaction(id){if(!confirm("هل أنت متأكد من حذف هذه المعاملة؟"))return;try{if(!db)await openDB();const linked=(await allTx()).filter(t=>t.linkedTransferId===id);for(const t of linked)await deleteTxById(t.id);await deleteTxById(id);toast("تم الحذف بنجاح ✅");await refreshAllViews(await allTx(true));}catch(e){toast("تعذر حذف المعاملة ❌")}}
 
 function renderSegmentedBar(items){
   const bar=$("dash-seg-bar");if(!bar)return;
@@ -937,22 +957,38 @@ function renderSegmentedBar(items){
 }
 function renderBudgetRow(d){
   const b=BUDGET_MAP[d.budgetId],noLimit=d.max<=0,st=budgetStatus(d.max,d.spent),level=d.remaining<0?"bad":st.level,pctTxt=noLimit?(d.spent>0?"—":"0%"):st.pct.toFixed(0)+"%",cls=level==="bad"?"bad":level==="warning"?"warning":"good";
-  const rightMeta=d.budgetId==="debt"?`ليّ: <strong>${money(d.dueAll||0)}</strong> · عليّ: <strong>${money(d.owedAll||0)}</strong> · رصيدي: <strong class="${(d.dueAll||0)-(d.owedAll||0)>=0?"good":"bad"}">${money((d.dueAll||0)-(d.owedAll||0))}</strong>`:d.budgetId==="emergency"?`صرف: <strong>${money(d.spent)}</strong> · صافي: <strong class="${cls}">${money(d.remaining)}</strong>`:`صرف: <strong>${money(d.spent)}</strong> · متبقي: <strong class="${cls}">${money(d.remaining)}</strong>`;
-  return`<div class="seg-row" onclick="openFundDetailModal('${d.budgetId}')"><div style="display:flex;align-items:center;gap:6px;min-width:0"><i style="width:8px;height:8px;border-radius:50%;background:${b.color};display:inline-block;flex-shrink:0"></i><strong style="white-space:nowrap">${b.icon} ${b.short}</strong><span class="small">${pctTxt}</span></div><div class="small" style="text-align:left">${rightMeta} ›</div></div>`;
+  const netDebt=(d.dueAll||0)-(d.owedAll||0);
+  const rightMeta=d.budgetId==="debt"
+    ?`<span class="small">ليّ: <strong>${money(d.dueAll||0)}</strong> · عليّ: <strong>${money(d.owedAll||0)}</strong></span><span class="small">صافي: <strong class="${netDebt>=0?"good":"bad"}">${money(netDebt)}</strong></span>`
+    :d.budgetId==="emergency"
+      ?`<span class="small">صرف: <strong>${money(d.spent)}</strong></span><span class="small">صافي: <strong class="${cls}">${money(d.remaining)}</strong></span>`
+      :`<span class="small">صرف: <strong>${money(d.spent)}</strong></span><span class="small">متبقي: <strong class="${cls}">${money(d.remaining)}</strong></span>`;
+  return`<div class="seg-row" onclick="openFundDetailModal('${d.budgetId}')"><div class="seg-left"><i style="width:8px;height:8px;border-radius:50%;background:${b.color};display:inline-block;flex-shrink:0"></i><strong>${b.icon} ${b.short}</strong><span class="small">${pctTxt}</span></div><div class="seg-right">${rightMeta}</div></div>`;
 }
 async function openFundDetailModal(budgetId){
   const modal=$("fund-detail-modal"),title=$("fund-modal-title"),content=$("fund-modal-content");if(!modal||!title||!content)return;
-  const txs=await allTx(),cyc=currentCycle(txs);if(!cyc)return;
-  const{items}=calcAllBudgets(txs,cyc),d=items.find(i=>i.budgetId===budgetId);if(!d)return;
+  const all=await allTx(),t=isEgyptMode()?egyptDataset(all):all.filter(x=>!x.egypt),cyc=modeCycle(t);if(!cyc)return;
+  const{items}=calcAllBudgets(t,cyc),d=items.find(i=>i.budgetId===budgetId);if(!d)return;
   title.textContent=`${BUDGET_MAP[budgetId].icon} تفاصيل ${BUDGET_MAP[budgetId].short}`;
   let html="";
   if(budgetId==="living"){
     html+=`<div class="row-between"><span>المستهدف:</span><strong>${money(d.max)}</strong></div><div class="row-between"><span>المصروف الفعلي:</span><strong class="bad">${money(d.spent)}</strong></div><div class="row-between"><span>المتبقي:</span><strong class="${d.remaining<0?"bad":"good"}">${money(d.remaining)}</strong></div><hr style="border:0;border-top:1px dashed var(--border-subtle);margin:4px 0">`;
     (d.subItems||[]).forEach(s=>{html+=`<div class="row-between small"><span>${s.label}:</span><span>مستهدف ${money(s.max)} | صرف ${money(s.spent)} | متبقي <strong class="${s.remaining<0?"bad":"good"}">${money(s.remaining)}</strong></span></div>`});
   }else if(budgetId==="transfer"){
-    const transfers=txs.filter(t=>inPeriod(t,cyc)&&t.type==="transfer");
+    const transfers=t.filter(tx=>inPeriod(tx,cyc)&&tx.type==="transfer");
     let totalEgpAll=0,totalTransKwd=0;const beneficiaryMap={};
-    transfers.forEach(t=>{totalTransKwd+=realAmt(t);const txEgp=(t.beneficiaries||[]).filter(b=>b.debtRole!=="sender").reduce((s,b)=>s+toNum(b.egp),0);(t.beneficiaries||[]).forEach(b=>{const egp=toNum(b.egp);totalEgpAll+=egp;if(!beneficiaryMap[b.name])beneficiaryMap[b.name]={egp:0,kwd:0};beneficiaryMap[b.name].egp+=egp;beneficiaryMap[b.name].kwd+=toNum(b.shareKwd||(txEgp>0?egp/txEgp*realAmt(t):0));});});
+    transfers.forEach(tx=>{
+      totalTransKwd+=realAmt(tx);
+      const activeBeneficiaries=(tx.beneficiaries||[]).filter(b=>b.debtRole!=="sender");
+      const txEgp=activeBeneficiaries.reduce((s,b)=>s+toNum(b.egp),0);
+      activeBeneficiaries.forEach(b=>{
+        const egp=toNum(b.egp);
+        totalEgpAll+=egp;
+        if(!beneficiaryMap[b.name])beneficiaryMap[b.name]={egp:0,kwd:0};
+        beneficiaryMap[b.name].egp+=egp;
+        beneficiaryMap[b.name].kwd+=toNum(b.shareKwd||(txEgp>0?egp/txEgp*realAmt(tx):0));
+      });
+    });
     const avgRate=totalEgpAll>0?(totalTransKwd/totalEgpAll*1000).toFixed(3):"0.000",cycLen=cycleLength(cyc);
     html+=`<div class="row-between"><span>المستهدف:</span><strong>${money(d.max)}</strong></div><div class="row-between"><span>متوسط تكلفة الألف جنيه:</span><strong>${avgRate} د.ك / 1000 ج.م</strong></div>`;
     html+=Object.entries(beneficiaryMap).map(([name,vals])=>`<div class="row-between small" style="background:rgba(15,23,42,.03);padding:4px;border-radius:6px;margin-bottom:2px"><span>• ${esc(name)}:</span><span><strong>${vals.egp.toLocaleString()} ج.م</strong> (${money(vals.kwd)}) · ${(vals.egp/cycLen).toFixed(1)}/يوم</span></div>`).join("");
@@ -1006,7 +1042,7 @@ function updateObligationForm(){const kind=$("ob-kind")?.value||"transfer",meta=
 function addObligation(){const name=$("ob-name")?.value.trim(),amount=toNum($("ob-amount")?.value),kind=$("ob-kind")?.value||"transfer",sub=$("ob-sub")?.value.trim();if(!name||!sub||amount<=0)return void toast("كمّل بيانات الالتزام ⚠️");const obs=getObligations();obs.push({id:"ob_"+Date.now(),name,amount,kind,sub,dueAfterSalaryDays:3});saveObligations(obs);$("ob-name").value="";$("ob-amount").value="";$("ob-sub").value="";toast("اتضاف الالتزام 📌");allTx().then(t=>renderObligationsPanel(t));}
 function deleteObligation(id){saveObligations(getObligations().filter(o=>o.id!==id));allTx().then(t=>renderObligationsPanel(t));}
 function renderObligationsList(){const el=$("obligations-list");if(!el)return;const obs=getObligations();el.innerHTML=obs.length?obs.map(o=>{const m=OB_KINDS[o.kind]||OB_KINDS.expense;return `<div class="person-item"><span>${m.icon} ${esc(o.name)} — <strong>${o.amount} ${m.cur}</strong></span><button type="button" class="btn btn-danger btn-xs" onclick="deleteObligation('${o.id}')">حذف</button></div>`}).join(""):`<span class="small">لا التزامات ثابتة بعد.</span>`;updateObligationForm();}
-function obligationMatch(txs,ob,cyc){const inC=txs.filter(t=>inPeriod(t,cyc));if(inC.some(t=>t.obligationId===ob.id))return true;if(ob.kind==="transfer")return inC.some(t=>t.type==="transfer"&&(t.beneficiaries||[]).some(b=>b.name===ob.sub&&Math.abs((Number(b.egp)||0)-ob.amount)<=1));if(ob.kind==="debt")return inC.some(t=>t.type==="debt"&&t.person===ob.sub&&normalizeDebtTx(t)?.debtType==="repay"&&Math.abs(realAmt(t)-ob.amount)<0.001);return inC.some(t=>t.type==="expense"&&t.category===ob.sub&&Math.abs(realAmt(t)-ob.amount)<0.001);}
+function obligationMatch(txs,ob,cyc){const inC=txs.filter(t=>inPeriod(t,cyc));if(inC.some(t=>t.obligationId===ob.id))return true;if(ob.kind==="transfer")return inC.some(t=>t.type==="transfer"&&(t.beneficiaries||[]).some(b=>b.debtRole!=="sender"&&b.name===ob.sub&&Math.abs((Number(b.egp)||0)-ob.amount)<=1));if(ob.kind==="debt")return inC.some(t=>t.type==="debt"&&t.person===ob.sub&&normalizeDebtTx(t)?.debtType==="repay"&&Math.abs(realAmt(t)-ob.amount)<0.001);return inC.some(t=>t.type==="expense"&&t.category===ob.sub&&Math.abs(realAmt(t)-ob.amount)<0.001);}
 function renderObligationsPanel(txs,items){
   const obs=getObligations(),cyc=modeCycle(txs);obligationsState={obs,cyc,txs};
   const wealthEl=$("dash-total-wealth"),noteEl=$("wealth-obligations-note"),savEl=$("dash-savings-inline");
@@ -1023,9 +1059,8 @@ function renderObligationsPanel(txs,items){
   renderAlertStrip(items);
   if(!obs.length||!cyc){if(wealthEl)wealthEl.textContent=money(totalLiquid);if(noteEl)noteEl.classList.add("hidden");renderObligationsStrip(null);return;}
   let unpaidCount=0,reservedEgp=0,reservedKwd=0;
-  const lastTr=[...txs].filter(t=>t.type==="transfer").sort((a,b)=>a.date<b.date?-1:1).pop();
-  const lastEgp=lastTr?(lastTr.beneficiaries||[]).filter(b=>b.debtRole!=="sender").reduce((a,b)=>a+(Number(b.egp)||0),0):0;
-  const ratePer1000=lastTr&&lastEgp>0?realAmt(lastTr)/lastEgp*1000:0;
+  const lastTr=[...txs].filter(t=>t.type==="transfer"&&toNum(t.exchangeRate)>0).sort((a,b)=>a.date<b.date?-1:1).pop();
+  const ratePer1000=lastTr?toNum(lastTr.exchangeRate):toNum(localStorage.getItem("pf_last_rate"));
   obs.forEach(ob=>{if(!obligationMatch(txs,ob,cyc)){unpaidCount++;if(ob.kind==="transfer"){reservedEgp+=ob.amount;if(ratePer1000>0)reservedKwd+=ob.amount/1000*ratePer1000;}else reservedKwd+=ob.amount;}});
   if(wealthEl)wealthEl.textContent=money(totalLiquid-reservedKwd);
   if(noteEl){const parts=[];if(reservedKwd>0)parts.push(`محجوز: ${money(reservedKwd)}`);if(reservedEgp>0)parts.push(`حوالات محجوزة: ${reservedEgp.toLocaleString()} ج.م`);if(parts.length){noteEl.textContent=`المتاح بعد الحجز · ${parts.join(" · ")}`;noteEl.classList.remove("hidden");}else noteEl.classList.add("hidden");}
@@ -1042,7 +1077,7 @@ function deleteQuick(id){localStorage.setItem(K_QUICK,JSON.stringify(getQuick().
 function openQuickEntry(){const qs=getQuick(),grid=$("quick-view-grid");if(!grid)return;grid.innerHTML=qs.length?qs.map(q=>`<div class="quick-card" onclick="runQuick('${q.id}')"><div class="row-between"><strong>${q.kind==="transfer"?"✈️":"🧾"} ${esc(q.name)}</strong><button type="button" class="btn btn-muted" style="padding:2px 6px;min-height:24px;font-size:10px" onclick="event.stopPropagation();editQuickBeforeSave('${q.id}')">✏️</button></div><span class="q-amt">${q.amount} ${q.kind==="transfer"?"ج.م":"د.ك"}</span><span class="small">${esc(q.sub)}</span></div>`).join(""):`<div style="grid-column:1/-1;text-align:center;padding:24px" class="stack"><span class="small">لسه مفيش قوالب إدخال سريع.</span><button type="button" class="btn btn-primary" onclick="closeQuickView();switchMainView('backup');toggleAccordion('acc-quick')">إضافة قالب ⚡</button></div>`;$("view-quick").classList.remove("hidden");syncFabsVisibility();}
 function closeQuickView(){$("view-quick")?.classList.add("hidden");syncFabsVisibility();}
 async function editQuickBeforeSave(id){const q=getQuick().find(x=>x.id===id);if(!q)return;closeQuickView();if(q.kind==="transfer"){openInputForm("transfer");setTimeout(()=>{const sel=document.querySelector(".beneficiary-name-select"),amt=document.querySelector(".beneficiary-amount");if(sel){if(![...sel.options].some(o=>o.value===q.sub))sel.add(new Option(q.sub,q.sub));sel.value=q.sub;}if(amt)amt.value=q.amount;},50);}else{openInputForm("expense");$("expense-amount").value=q.amount;if([...$("expense-category").options].some(o=>o.value===q.sub)){$("expense-category").value=q.sub;$("expense-cat-btn").textContent=q.sub;}$("tx-notes").value=q.name;syncAmountDisplays();}}
-async function runQuick(id){const q=getQuick().find(x=>x.id===id);if(!q)return;if(q.kind==="transfer"){editQuickBeforeSave(id);toast("كمّل إجمالي الحوالة وسعر الصرف ✈️");return;}if(!db)await openDB();const now=new Date();await putTx({id:`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,type:"expense",date:todayISO(),time:`${pad2(now.getHours())}:${pad2(now.getMinutes())}`,amount:toNum(q.amount),category:q.sub,budgetId:budgetIdForCat(q.sub),account:"cash_default",notes:q.name});toast(`اتسجل ${q.name} ⚡`);closeQuickView();await refreshAllViews();}
+async function runQuick(id){const q=getQuick().find(x=>x.id===id);if(!q)return;if(q.kind==="transfer"){editQuickBeforeSave(id);toast("كمّل إجمالي الحوالة وسعر الصرف ✈️");return;}if(!db)await openDB();const now=new Date();await putTx({id:`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,type:"expense",date:todayISO(),time:`${pad2(now.getHours())}:${pad2(now.getMinutes())}`,amount:toNum(q.amount),category:q.sub,budgetId:budgetIdForCat(q.sub),account:"cash_default",notes:q.name});toast(`اتسجل ${q.name} ⚡`);closeQuickView();await refreshAllViews(await allTx(true));}
 
 function usualRowHTML(b){const opts=getPeople().map(n=>`<option value="${esc(n)}"${n===b.name?" selected":""}>${esc(n)}</option>`).join("");return `<div class="usual-row" style="display:flex;gap:4px"><select class="usual-name" style="flex:1">${opts}</select><input class="usual-egp" type="number" min="1" step="1" placeholder="ج.م" value="${b.egp||""}" style="width:90px"><button type="button" class="btn btn-danger" style="padding:2px 8px;font-size:10px" onclick="this.parentElement.remove()">✕</button></div>`;}
 function renderUsualSettings(){const el=$("usual-list");if(!el)return;const list=readJson(K_USUAL,[]);el.innerHTML=(list.length?list:[{name:"",egp:""},{name:"",egp:""}]).map(usualRowHTML).join("");}
@@ -1134,7 +1169,7 @@ function renderCalcSheet(){
     <button type="button" class="calc-key side" data-k="CALC" title="الآلة الحاسبة"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><line x1="8" y1="13" x2="8.01" y2="13"/><line x1="12" y1="13" x2="12.01" y2="13"/><line x1="16" y1="13" x2="16.01" y2="13"/><line x1="8" y1="17" x2="8.01" y2="17"/><line x1="12" y1="17" x2="12.01" y2="17"/><line x1="16" y1="17" x2="16.01" y2="17"/></svg></button>
     <div class="calc-key empty"></div>
     <button type="button" class="calc-key" data-k="0">0</button>
-    <button type="button" class="calc-key" data-k=".">,</button>
+    <button type="button" class="calc-key" data-k=".">.</button>
     <button type="button" class="calc-key done" data-k="DONE">Done</button>
   </div>`;
   $("calc-body").querySelectorAll("[data-k]").forEach(btn=>{
@@ -1188,22 +1223,25 @@ function showPicker(label,items,currentVal,onSelect){
 }
 function openCategorySheet(){
   const cats=($("expense-egypt")?.checked?getEgyptCats().map(n=>({name:n})):getCats()).map(c=>({value:c.name,label:c.name}));
+  const isEditing=Boolean(editId);
   showPicker("اختر التصنيف",cats,$("expense-category")?.value||"",val=>{
     $("expense-category").value=val;$("expense-cat-btn").textContent=val;updateExpenseBudgetHint();closeCalcSheet(false);
-    setTimeout(()=>openPickerSheet("tx-account","الحساب"),60);
+    if(!isEditing)setTimeout(()=>openPickerSheet("tx-account","الحساب"),60);
   });
 }
 function openPickerSheet(selectId,label,btnEl){
   const sel=$(selectId);if(!sel)return;
   const items=[...sel.options].map(o=>({value:o.value,label:o.textContent}));
+  const isEditing=Boolean(editId);
   showPicker(label,items,sel.value,(val,txt)=>{
     sel.value=val;
     if(selectId==="tx-account")syncAccountLabel();else if(btnEl)btnEl.textContent=txt;else syncPickerLabels();
     sel.dispatchEvent(new Event("change"));closeCalcSheet(false);
-    if(selectId==="tx-account")setTimeout(()=>$("tx-notes")?.focus(),60);
+    if(!isEditing&&selectId==="tx-account")setTimeout(()=>$("tx-notes")?.focus(),60);
   });
 }
 function closeCalcSheet(apply){
+  const wasEditing=Boolean(editId);
   if(apply&&calcState?.mode==="calc"&&calcState.targetEl){
     const val=calcState.expr?Math.max(0,evalMathExpr(calcState.expr)):0;
     calcState.targetEl.value=val>0?String(Number(val.toFixed(3))):"";
@@ -1215,7 +1253,7 @@ function closeCalcSheet(apply){
   calcState=null;
   $("calc-backdrop")?.classList.add("hidden");
   $("fullcalc-overlay")?.classList.add("hidden");
-  if(wasAmount&&inputTab==="expense")setTimeout(openCategorySheet,60);
+  if(!wasEditing&&wasAmount&&inputTab==="expense")setTimeout(openCategorySheet,60);
 }
 function onCalcBackdropClick(e){if(e.target===$("calc-backdrop"))closeCalcSheet(true);}
 
@@ -1259,13 +1297,13 @@ function calculateExchange(){
   const total=toNum($("total-kwd")?.value);let sumEGP=0;
   document.querySelectorAll(".beneficiary").forEach(el=>{const n=el.querySelector(".beneficiary-name-select")?.value,role=el.querySelector(".beneficiary-debt-role")?.value||"",v=toNum(el.querySelector(".beneficiary-amount")?.value);if(n&&v>0&&role!=="sender")sumEGP+=v;});
   const rateEl=$("exchange-rate-display");if(rateEl)rateEl.textContent=sumEGP>0&&total>0?`${(total/sumEGP*1000).toFixed(3)} د.ك / 1000 ج.م`:"0 د.ك / 1000 ج.م";
-  document.querySelectorAll(".beneficiary").forEach(el=>{const v=toNum(el.querySelector(".beneficiary-amount")?.value);let k=el.querySelector(".beneficiary-kwd");if(!k){k=document.createElement("div");k.className="beneficiary-kwd small";el.appendChild(k);}k.textContent=sumEGP>0&&total>0&&v>0?`= ${String(Number((v/sumEGP*total).toFixed(3)))} د.ك`:"";});
+  document.querySelectorAll(".beneficiary").forEach(el=>{const role=el.querySelector(".beneficiary-debt-role")?.value||"",v=toNum(el.querySelector(".beneficiary-amount")?.value);let k=el.querySelector(".beneficiary-kwd");if(!k){k=document.createElement("div");k.className="beneficiary-kwd small";el.appendChild(k);}if(role==="sender"){k.textContent="إثبات دين (بدون حصة كويتي)";return;}k.textContent=sumEGP>0&&total>0&&v>0?`= ${String(Number((v/sumEGP*total).toFixed(3)))} د.ك`:"";});
 }
 
 const getEgyptCats=()=>{const a=readJson(K_EGYPT_CATS,null);return Array.isArray(a)&&a.length?a:["أكل وشرب","مواصلات","زيارات وعزومات","هدايا","صيانة بيت","علاج","مصاريف عيال","أخرى"];};
-async function lastTransferRate(){const txs=await allTx();const ahmed=txs.find(x=>x.type==="transfer"&&(x.beneficiaries||[]).some(b=>isAhmedName(b.name))&&toNum(x.exchangeRate)>0);const t=ahmed||txs.find(x=>x.type==="transfer"&&toNum(x.exchangeRate)>0);const r=t?toNum(t.exchangeRate):0;if(r)localStorage.setItem("pf_last_rate",r);return r}
+async function lastTransferRate(){const txs=await allTx();const t=txs.find(x=>x.type==="transfer"&&toNum(x.exchangeRate)>0);const r=t?toNum(t.exchangeRate):toNum(localStorage.getItem("pf_last_rate"));if(r)localStorage.setItem("pf_last_rate",r);return r}
 function applyCountryMode(){const eg=isEgyptMode();const pill=$("hdr-pill");if(pill)pill.textContent=eg?"مصر · ج.م":"الكويت · د.ك";const chk=$("expense-egypt");if(chk&&chk.checked!==eg){chk.checked=eg;toggleEgyptExpense();}}
-async function toggleCountryMode(){await lastTransferRate();localStorage.setItem(K_COUNTRY,isEgyptMode()?"kuwait":"egypt");applyCountryMode();refreshAllViews();toast(isEgyptMode()?"🇪🇬 البرنامج بقى في وضع مصر":"🇰🇼 البرنامج رجع وضع الكويت");}
+async function toggleCountryMode(){await lastTransferRate();localStorage.setItem(K_COUNTRY,isEgyptMode()?"kuwait":"egypt");applyCountryMode();refreshAllViews(txCache);toast(isEgyptMode()?"🇪🇬 البرنامج بقى في وضع مصر":"🇰🇼 البرنامج رجع وضع الكويت");}
 async function toggleEgyptExpense(){const on=$("expense-egypt")?.checked;$("expense-amount-label").textContent=on?"المبلغ (ج.م)":"المبلغ (د.ك)";populateCategorySelects();if(on){const r=await lastTransferRate();$("expense-egypt-hint").textContent=r?`هيتحسب بسعر آخر حوالة: ${r.toFixed(3)} د.ك لكل 1000 ج.م`:"⚠️ مفيش حوالة مسجلة قبل كده";}else $("expense-egypt-hint").textContent="";}
 
 async function saveTransaction(continueAfter=false){
@@ -1286,7 +1324,9 @@ async function saveTransaction(continueAfter=false){
       document.querySelectorAll(".beneficiary").forEach(el=>{const nm=el.querySelector(".beneficiary-name-select").value,v=toNum(el.querySelector(".beneficiary-amount").value);if(v>0&&nm)bs.push({name:nm,egp:v,debtRole:el.querySelector(".beneficiary-debt-role")?.value||""});});
       if(!bs.length)return void toast("أضف مستفيدًا واحدًا على الأقل.");
       const totalEGP=bs.filter(b=>b.debtRole!=="sender").reduce((s,b)=>s+b.egp,0);if(!(totalEGP>0))return void toast("أضف مستفيدًا واحدًا على الأقل غير «إثبات دين» ⚠️");
-      Object.assign(tx,{totalKwd:amt,amount:amt,budgetId:"transfer",account:acc,exchangeRate:amt/totalEGP*1000,beneficiaries:bs.map(b=>({...b,shareKwd:b.egp/totalEGP*amt}))});
+      const rate=amt/totalEGP*1000;
+      localStorage.setItem("pf_last_rate",String(rate));
+      Object.assign(tx,{totalKwd:amt,amount:amt,budgetId:"transfer",account:acc,exchangeRate:rate,beneficiaries:bs.map(b=>({...b,shareKwd:b.debtRole==="sender"?0:(b.egp/totalEGP*amt)}))});
     }else if(inputTab==="debt"){
       const amt=toNum($("debt-amount").value),person=$("debt-person-select").value,debtType=$("debt-type").value;if(!person)return void toast("حدد الشخص.");if(amt<=0)return void toast("أدخل مبلغًا صحيحًا.");
       const isNonCash=debtType==="non_cash"||debtType==="agreement",dir=isNonCash?($("debt-noncash-side")?.value||"debtor"):(DEBT_TYPES[debtType]?.dir||"debtor"),cashImp=isNonCash?0:(DEBT_TYPES[debtType]?.cashImpact??0);
@@ -1296,10 +1336,10 @@ async function saveTransaction(continueAfter=false){
     }
     if(!db)await openDB();await putTx(tx);
     if(tx.type==="transfer"){
-      const oldLinked=(await allTx()).filter(t=>t.linkedTransferId===tx.id);for(const t of oldLinked)await deleteTxById(t.id);
-      for(const b of (tx.beneficiaries||[]).filter(b=>b.debtRole)){const isDebtor=b.debtRole==="debtor",isSender=b.debtRole==="sender";await putTx({id:`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,date:tx.date,time:tx.time,type:"debt",person:b.name,amount:b.shareKwd,debtType:isSender?"non_cash":isDebtor?"lend":"repay",debtDirection:isDebtor?"creditor":"debtor",account:"outside",viaTransfer:true,linkedTransferId:tx.id,notes:(isSender?"إثبات دين عبر حوالة — ":isDebtor?"دين عليه عبر حوالة — ":"سداد دين عبر حوالة — ")+b.egp.toLocaleString()+" ج.م"});}
+      const oldLinked=(await allTx(true)).filter(t=>t.linkedTransferId===tx.id);for(const t of oldLinked)await deleteTxById(t.id);
+      for(const b of (tx.beneficiaries||[]).filter(b=>b.debtRole)){const isDebtor=b.debtRole==="debtor",isSender=b.debtRole==="sender";await putTx({id:`tx_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,date:tx.date,time:tx.time,type:"debt",person:b.name,amount:isSender?b.egp:b.shareKwd,debtType:isSender?"non_cash":isDebtor?"lend":"repay",debtDirection:isDebtor?"creditor":"debtor",account:"outside",viaTransfer:true,linkedTransferId:tx.id,notes:(isSender?"إثبات دين عبر حوالة — ":isDebtor?"دين عليه عبر حوالة — ":"سداد دين عبر حوالة — ")+b.egp.toLocaleString()+(isSender?" ج.م":" ج.م")});}
     }
-    toast("تم حفظ المعاملة بنجاح ✅");await refreshAllViews();
+    toast("تم حفظ المعاملة بنجاح ✅");await refreshAllViews(await allTx(true));
     if(continueAfter){const keepType=inputTab,keepEg=$("expense-egypt")?.checked;resetInputForm();openInputForm(keepType);if(keepType==="expense"&&keepEg){$("expense-egypt").checked=true;await toggleEgyptExpense();}}
     else{resetInputForm();switchMainView("dashboard");}
   }catch(e){console.error(e);toast("فشل حفظ المعاملة")}finally{btn.disabled=false}
@@ -1307,7 +1347,7 @@ async function saveTransaction(continueAfter=false){
 
 const TARGET_KEYS=["fixed","regular","personal","transfer","debt","savings"];
 function loadTargetPercentages(){const t=getTargets();TARGET_KEYS.forEach(k=>{if($("target-"+k+"-pct"))$("target-"+k+"-pct").value=t[k]||0});}
-function saveTargetPercentages(){const t={},sum=TARGET_KEYS.reduce((s,k)=>s+toNum($("target-"+k+"-pct")?.value),0);if(sum>100)return void toast("مجموع النسب "+sum+"% تجاوز 100% ⚠️");TARGET_KEYS.forEach(k=>t[k]=toNum($("target-"+k+"-pct")?.value));localStorage.setItem(targetsKey(),JSON.stringify(t));toast("تم حفظ النسب المستهدفة ✅");renderTargetValuesPreview();renderDashBudget();}
+function saveTargetPercentages(){const t={},sum=TARGET_KEYS.reduce((s,k)=>s+toNum($("target-"+k+"-pct")?.value),0);if(sum>100)return void toast("مجموع النسب "+sum+"% تجاوز 100% ⚠️");TARGET_KEYS.forEach(k=>t[k]=toNum($("target-"+k+"-pct")?.value));localStorage.setItem(targetsKey(),JSON.stringify(t));toast("تم حفظ النسب المستهدفة ✅");renderTargetValuesPreview();renderDashBudget(txCache);}
 async function renderTargetValuesPreview(){
   try{const txs=await allTx(),cyc=currentCycle(txs),income=cyc?baseSalaryIncome(txs,cyc):0,{totalLiquid}=getActualLiquidSavings(txs),s={};TARGET_KEYS.forEach(k=>s[k]=toNum($("target-"+k+"-pct")?.value));Object.entries(s).forEach(([k,v])=>{const el=document.querySelector(`[data-target-hint="${k}"]`);if(el)el.textContent=(v<=0||income<=0)?"":`≈ ${money(income*v/100)}`;});const sum=$("target-values-summary");if(!sum)return;if(!cyc||income<=0)return void(sum.innerHTML='<span class="small">لا توجد دورة مسجّلة.</span>');const totalPct=Object.values(s).reduce((a,b)=>a+b,0);sum.innerHTML=`<div class="row-between"><span>الراتب الأساسي:</span><strong>${money(income)}</strong></div><div class="row-between"><span>السيولة الفعلية:</span><strong class="good">${money(totalLiquid)}</strong></div><div class="row-between"><span>مجموع النسب:</span><strong>${totalPct}%</strong></div>`;}catch(e){}
 }
@@ -1324,18 +1364,18 @@ function closePersonModal(){$("person-modal").classList.add("hidden");personCb=n
 function confirmAddPerson(){const name=$("person-modal-input").value.trim();if(!name)return;const arr=getPeople();if(!arr.includes(name)){arr.push(name);savePeople(arr);}populatePeopleSelects();if(personCb&&[...personCb.options].some(o=>o.value===name))personCb.value=name;closePersonModal();}
 
 async function updateReconcileCurrentBalance(){const sel=$("reconcile-account-select"),sys=$("reconcile-system-val"),act=$("reconcile-actual-val");if(!sel||!sys)return;const bal=getAccountBalance(await allTx(),sel.value);sys.textContent=money(bal);if(act&&!act.value)act.value=bal.toFixed(3);}
-async function executeReconciliation(){const sel=$("reconcile-account-select"),act=$("reconcile-actual-val");if(!sel||!act)return;const actual=Number(act.value);if(!Number.isFinite(actual))return void toast("أدخل قيمة صحيحة.");const diff=actual-getAccountBalance(await allTx(),sel.value);if(Math.abs(diff)<0.0005)return void toast("الرصيد مطابق.");const now=new Date,tx={id:`tx_recon_${Date.now()}`,date:todayISO(),time:`${pad2(now.getHours())}:${pad2(now.getMinutes())}`,account:sel.value,isReconciliation:true};if(diff>0)Object.assign(tx,{type:"income",category:"أخرى",amount:diff,notes:"تسوية رصيد (زيادة)"});else Object.assign(tx,{type:"expense",category:"نثريات ومتفرقات",amount:Math.abs(diff),budgetId:"regular",notes:"تسوية رصيد (عجز)"});if(!db)await openDB();await putTx(tx);toast(`تمت التسوية: ${money(diff)} ✅`);await refreshAllViews();}
+async function executeReconciliation(){const sel=$("reconcile-account-select"),act=$("reconcile-actual-val");if(!sel||!act)return;const actual=Number(act.value);if(!Number.isFinite(actual))return void toast("أدخل قيمة صحيحة.");const diff=actual-getAccountBalance(await allTx(),sel.value);if(Math.abs(diff)<0.0005)return void toast("الرصيد مطابق.");const now=new Date,tx={id:`tx_recon_${Date.now()}`,date:todayISO(),time:`${pad2(now.getHours())}:${pad2(now.getMinutes())}`,account:sel.value,isReconciliation:true};if(diff>0)Object.assign(tx,{type:"income",category:"أخرى",amount:diff,notes:"تسوية رصيد (زيادة)"});else Object.assign(tx,{type:"expense",category:"نثريات ومتفرقات",amount:Math.abs(diff),budgetId:"regular",notes:"تسوية رصيد (عجز)"});if(!db)await openDB();await putTx(tx);toast(`تمت التسوية: ${money(diff)} ✅`);await refreshAllViews(await allTx(true));}
 
 const backupPayload=txs=>({version:20,savedAt:new Date().toISOString(),transactions:txs,people:getPeople(),expenseCategories:getCats(),accounts:getAccounts(),targetPercentages:readJson(K_TARGET,null),targetPercentagesEgypt:readJson(K_TARGET+"_egypt",null),obligations:readJson(K_OBLIGATIONS,[]),obligationsEgypt:readJson(K_OBLIGATIONS+"_egypt",[]),quickTemplates:getQuick(),usualTransfer:readJson(K_USUAL,[]),storeMemory:getStoreMem(),egyptCats:getEgyptCats()});
 async function downloadBackup(){try{const json=JSON.stringify(backupPayload(await allTx()),null,2),fname=`نسخة_احتياطية_${todayISO()}.json`,file=new File([json],fname,{type:"application/json"});if(navigator.canShare?.({files:[file]}))await navigator.share({title:"النسخة الاحتياطية",files:[file]});else{const url=URL.createObjectURL(new Blob([json],{type:"application/json;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}$("backup-status").textContent="آخر تنزيل: "+new Date().toLocaleTimeString("en-US");toast("تم الحفظ ✅");}catch(e){if(e?.name!=="AbortError")toast("تعذر التنزيل ❌")}}
-function restoreBackup(){const el=$("restore-file");if(!el?.files.length)return void toast("اختر ملف النسخة أولاً");const fr=new FileReader;fr.onload=async ev=>{try{const data=JSON.parse(ev.target.result);if(!Array.isArray(data.transactions))return void toast("ملف غير صالح");if(!confirm("استبدال كل البيانات الحالية؟"))return;const cats=Array.isArray(data.expenseCategories)?data.expenseCategories:getCats(),txs=data.transactions.map(x=>window.FinanceCore.migrateTx({...x,date:normIso(x?.date)||x.date},cats));if(!db)await openDB();const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);store.clear();txs.forEach(x=>store.put(x));tx.oncomplete=async()=>{if(Array.isArray(data.people))savePeople(data.people);if(Array.isArray(data.expenseCategories))saveCats(data.expenseCategories);if(data.targetPercentages)localStorage.setItem(K_TARGET,JSON.stringify(data.targetPercentages));if(data.targetPercentagesEgypt)localStorage.setItem(K_TARGET+"_egypt",JSON.stringify(data.targetPercentagesEgypt));loadTargetPercentages();if(Array.isArray(data.obligations))localStorage.setItem(K_OBLIGATIONS,JSON.stringify(data.obligations));if(Array.isArray(data.obligationsEgypt))localStorage.setItem(K_OBLIGATIONS+"_egypt",JSON.stringify(data.obligationsEgypt));if(Array.isArray(data.quickTemplates))localStorage.setItem(K_QUICK,JSON.stringify(data.quickTemplates));if(Array.isArray(data.usualTransfer))localStorage.setItem(K_USUAL,JSON.stringify(data.usualTransfer));if(data.storeMemory)saveStoreMem(data.storeMemory);if(Array.isArray(data.egyptCats))localStorage.setItem(K_EGYPT_CATS,JSON.stringify(data.egyptCats));toast("تمت الاستعادة ✅");await refreshAllViews();};}catch(e){toast("ملف غير صالح")}};fr.readAsText(el.files[0]);}
-async function clearAllTransactions(){if(!confirm("حذف كل المعاملات نهائيًا؟"))return;if(!db)await openDB();const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).clear();t.oncomplete=async()=>{editId=null;localStorage.removeItem(K_EDIT_TX);toast("تم التفريغ");await refreshAllViews()};}
+function restoreBackup(){const el=$("restore-file");if(!el?.files.length)return void toast("اختر ملف النسخة أولاً");const fr=new FileReader;fr.onload=async ev=>{try{const data=JSON.parse(ev.target.result);if(!Array.isArray(data.transactions))return void toast("ملف غير صالح");if(!confirm("استبدال كل البيانات الحالية؟"))return;const cats=Array.isArray(data.expenseCategories)?data.expenseCategories:getCats(),txs=data.transactions.map(x=>window.FinanceCore.migrateTx({...x,date:normIso(x?.date)||x.date},cats));if(!db)await openDB();const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);store.clear();txs.forEach(x=>store.put(x));tx.oncomplete=async()=>{txCache=null;if(Array.isArray(data.people))savePeople(data.people);if(Array.isArray(data.expenseCategories))saveCats(data.expenseCategories);if(data.targetPercentages)localStorage.setItem(K_TARGET,JSON.stringify(data.targetPercentages));if(data.targetPercentagesEgypt)localStorage.setItem(K_TARGET+"_egypt",JSON.stringify(data.targetPercentagesEgypt));loadTargetPercentages();if(Array.isArray(data.obligations))localStorage.setItem(K_OBLIGATIONS,JSON.stringify(data.obligations));if(Array.isArray(data.obligationsEgypt))localStorage.setItem(K_OBLIGATIONS+"_egypt",JSON.stringify(data.obligationsEgypt));if(Array.isArray(data.quickTemplates))localStorage.setItem(K_QUICK,JSON.stringify(data.quickTemplates));if(Array.isArray(data.usualTransfer))localStorage.setItem(K_USUAL,JSON.stringify(data.usualTransfer));if(data.storeMemory)saveStoreMem(data.storeMemory);if(Array.isArray(data.egyptCats))localStorage.setItem(K_EGYPT_CATS,JSON.stringify(data.egyptCats));toast("تمت الاستعادة ✅");await refreshAllViews(await allTx(true));};}catch(e){toast("ملف غير صالح")}};fr.readAsText(el.files[0]);}
+async function clearAllTransactions(){if(!confirm("حذف كل المعاملات نهائيًا؟"))return;if(!db)await openDB();const t=db.transaction(STORE,"readwrite");t.objectStore(STORE).clear();t.oncomplete=async()=>{txCache=null;editId=null;localStorage.removeItem(K_EDIT_TX);toast("تم التفريغ");await refreshAllViews(await allTx(true))}}
 
 function switchMainView(view){
   ["dashboard","backup"].forEach(v=>$("view-"+v).classList.toggle("hidden",v!==view));
   $("nav-dashboard")?.classList.toggle("active",view==="dashboard");
   syncFabsVisibility();
-  if(view==="dashboard")refreshDashboard();
+  if(view==="dashboard")refreshDashboard(txCache);
   else{renderCatsList();renderEgyptCatsList();renderPeopleList();renderObligationsList();renderQuickList();renderUsualSettings();loadTargetPercentages();renderTargetValuesPreview();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateReconcileSelect();}
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -1347,8 +1387,8 @@ async function loadTransactionForEdit(id){
   if(t.account&&[...$("tx-account").options].some(o=>o.value===t.account)){$("tx-account").value=t.account;syncAccountLabel();}
   if(t.type==="expense"){const isEg=!!t.egypt;$("expense-egypt").checked=isEg;await toggleEgyptExpense();const displayAmt=isEg?(t.egpAmount??t.amount):t.amount;$("expense-amount").value=displayAmt;if([...$("expense-category").options].some(o=>o.value===t.category)){$("expense-category").value=t.category;$("expense-cat-btn").textContent=t.category;}updateExpenseBudgetHint();}
   else if(t.type==="income"){$("income-amount").value=t.amount;if([...$("income-category").options].some(o=>o.value===t.category))$("income-category").value=t.category;$("is-salary-base").checked=!!t.isSalaryBase;}
-  else if(t.type==="transfer"){const amt=t.totalKwd??t.amount??"";$("total-kwd").value=amt;const el=$("beneficiaries-list");el.innerHTML="";(t.beneficiaries||[]).forEach(b=>{addBeneficiary();const last=el.querySelectorAll(".beneficiary")[el.querySelectorAll(".beneficiary").length-1],sel=last.querySelector(".beneficiary-name-select");if(![...sel.options].some(o=>o.value===b.name))sel.add(new Option(b.name,b.name));sel.value=b.name;last.querySelector(".beneficiary-amount").value=b.egp;});calculateExchange();}
-  else if(t.type==="debt"){$("debt-amount").value=t.amount;if([...$("debt-person-select").options].some(o=>o.value===t.person))$("debt-person-select").value=t.person;const norm=normalizeDebtTx(t),dtVal=norm?.debtType||"borrow";if([...$("debt-type").options].some(o=>o.value===dtVal))$("debt-type").value=dtVal;toggleNonCashSide();}
+  else if(t.type==="transfer"){const amt=t.totalKwd??t.amount??"";$("total-kwd").value=amt;const el=$("beneficiaries-list");el.innerHTML="";(t.beneficiaries||[]).forEach(b=>{addBeneficiary();const last=el.querySelectorAll(".beneficiary")[el.querySelectorAll(".beneficiary").length-1],sel=last.querySelector(".beneficiary-name-select");if(![...sel.options].some(o=>o.value===b.name))sel.add(new Option(b.name,b.name));sel.value=b.name;last.querySelector(".beneficiary-amount").value=b.egp;const roleSel=last.querySelector(".beneficiary-debt-role");if(roleSel&&b.debtRole)roleSel.value=b.debtRole;});calculateExchange();}
+  else if(t.type==="debt"){$("debt-amount").value=t.amount;if([...$("debt-person-select").options].some(o=>o.value===t.person))$("debt-person-select").value=t.person;const norm=normalizeDebtTx(t),dtVal=norm?.debtType||"borrow";if([...$("debt-type").options].some(o=>o.value===dtVal))$("debt-type").value=dtVal;if($("debt-noncash-side")&&norm?.debtDirection)$("debt-noncash-side").value=norm.debtDirection;toggleNonCashSide();}
   else if(t.type==="internal_transfer"){$("int-amount").value=t.amount;if([...$("int-from-account").options].some(o=>o.value===t.account))$("int-from-account").value=t.account;if([...$("int-to-account").options].some(o=>o.value===t.toAccount))$("int-to-account").value=t.toAccount;}
   syncPickerLabels();syncAmountDisplays();$("edit-banner").classList.remove("hidden");$("save-transaction").textContent="تحديث المعاملة ✏️";
 }
@@ -1356,7 +1396,7 @@ async function loadTransactionForEdit(id){
 const ACTION_HANDLERS={"del-person":deletePerson,"rename-person":renamePerson,"del-cat":deleteCategory,"rename-cat":renameCategory,"del-egypt-cat":deleteEgyptCategory,"rename-egypt-cat":renameEgyptCategory};
 document.addEventListener("click",e=>{
   const act=e.target.closest("[data-action]");
-  if(act){const fn=ACTION_HANDLERS[act.dataset.action];if(fn)return void fn(act.dataset.person||act.dataset.cat);}
+  if(act){const fn=ACTION_HANDLERS[act.dataset.action];if(fn)return void fn(act.dataset.person||act.dataset.cat||act.dataset.egyptCat);}
   const editBtn=e.target.closest("[data-edit-id]");if(editBtn)return void loadTransactionForEdit(editBtn.dataset.editId);
   const delBtn=e.target.closest("[data-del-id]");if(delBtn)return void deleteTransaction(delBtn.dataset.delId);
 });
@@ -1384,15 +1424,15 @@ window.addEventListener("DOMContentLoaded",async()=>{
   try{
     initTheme();privacyHidden=localStorage.getItem(K_PRIVACY)==="1";if($("privacy-toggle-btn"))$("privacy-toggle-btn").textContent=privacyHidden?"🙈":"👁️";
     initDates();loadTargetPercentages();fillSelect($("new-expense-cat-budget"),SUB_ITEMS,"key","label");populateCategorySelects();applyCountryMode();populatePeopleSelects();populateAccountSelects();
-    renderPeopleList();renderCatsList();addBeneficiary();syncAmountDisplays();await openDB();await lastTransferRate();await refreshAllViews();
+    renderPeopleList();renderCatsList();addBeneficiary();syncAmountDisplays();await openDB();await lastTransferRate();await refreshAllViews(await allTx(true));
     const params=new URLSearchParams(window.location.search);if(params.get("view")==="backup")switchMainView("backup");const editQ=params.get("edit")||localStorage.getItem(K_EDIT_TX);if(editQ)await loadTransactionForEdit(editQ);else if(params.get("debt")){try{const pf=readJson("pf_debt_prefill",null);localStorage.removeItem("pf_debt_prefill");if(pf){openInputForm("debt");if([...$("debt-person-select").options].some(o=>o.value===pf.person))$("debt-person-select").value=pf.person;$("debt-amount").value=pf.amount;const dt=pf.kind==="agreement"?"agreement":pf.kind;if([...$("debt-type").options].some(o=>o.value===dt))$("debt-type").value=dt;toggleNonCashSide();syncPickerLabels();syncAmountDisplays();}}catch(e){}}
   }catch(e){console.warn("Init:",e)}
 });
 
-async function migrateTxField(match,apply){const txs=await allTx();let n=0;if(!db)await openDB();const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);txs.forEach(x=>{if(match(x)){apply(x);store.put(x);n++;}});return new Promise(res=>{tx.oncomplete=()=>res(n);tx.onerror=tx.onabort=()=>res(-1);});}
-async function renameCategory(oldName){const name=prompt("الاسم الجديد للتصنيف:",oldName)?.trim();if(!name||name===oldName)return;saveCats(getCats().map(c=>c.name===oldName?{...c,name}:c));await migrateTxField(x=>x.category===oldName&&!x.egypt,x=>x.category=name);toast("تم التعديل ✅");refreshAllViews();}
-async function renameEgyptCategory(oldName){const name=prompt("الاسم الجديد لتصنيف مصر:",oldName)?.trim();if(!name||name===oldName)return;localStorage.setItem(K_EGYPT_CATS,JSON.stringify(getEgyptCats().map(c=>c===oldName?name:c)));renderEgyptCatsList();await migrateTxField(x=>x.category===oldName&&x.egypt,x=>x.category=name);toast("تم التعديل ✅");refreshAllViews();}
-async function renamePerson(oldName){const name=prompt("الاسم الجديد:",oldName)?.trim();if(!name||name===oldName)return;savePeople(getPeople().map(p=>p===oldName?name:p));await migrateTxField(x=>x.person===oldName||(x.beneficiaries||[]).some(b=>b.name===oldName),x=>{if(x.person===oldName)x.person=name;(x.beneficiaries||[]).forEach(b=>{if(b.name===oldName)b.name=name;});});toast("تم التعديل ✅");refreshAllViews();}
+async function migrateTxField(match,apply){const txs=await allTx();let n=0;if(!db)await openDB();const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);txs.forEach(x=>{if(match(x)){apply(x);store.put(x);n++;}});return new Promise(res=>{tx.oncomplete=()=>{txCache=null;res(n)};tx.onerror=tx.onabort=()=>res(-1);});}
+async function renameCategory(oldName){const name=prompt("الاسم الجديد للتصنيف:",oldName)?.trim();if(!name||name===oldName)return;saveCats(getCats().map(c=>c.name===oldName?{...c,name}:c));await migrateTxField(x=>x.category===oldName&&!x.egypt,x=>x.category=name);toast("تم التعديل ✅");refreshAllViews(await allTx(true));}
+async function renameEgyptCategory(oldName){const name=prompt("الاسم الجديد لتصنيف مصر:",oldName)?.trim();if(!name||name===oldName)return;localStorage.setItem(K_EGYPT_CATS,JSON.stringify(getEgyptCats().map(c=>c===oldName?name:c)));renderEgyptCatsList();await migrateTxField(x=>x.category===oldName&&x.egypt,x=>x.category=name);toast("تم التعديل ✅");refreshAllViews(await allTx(true));}
+async function renamePerson(oldName){const name=prompt("الاسم الجديد:",oldName)?.trim();if(!name||name===oldName)return;savePeople(getPeople().map(p=>p===oldName?name:p));await migrateTxField(x=>x.person===oldName||(x.beneficiaries||[]).some(b=>b.name===oldName),x=>{if(x.person===oldName)x.person=name;(x.beneficiaries||[]).forEach(b=>{if(b.name===oldName)b.name=name;});});toast("تم التعديل ✅");refreshAllViews(await allTx(true));}
 </script>
 </body>
 </html>
